@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>パンダチェッカー | wakayama.ninja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="site-header">
+      <p class="site-label">wakayama.ninja</p>
+      <h1>パンダチェッカー</h1>
+      <p class="subtitle">アドベンチャーワールドのパンダ、今何頭？</p>
+    </header>
+
+    <section class="current-count" aria-label="現在のパンダ数">
+      <div class="count-display">
+        <span class="count-number" id="currentCount">0</span>
+        <span class="count-unit">頭</span>
+      </div>
+      <p class="count-message" id="countMessage"></p>
+      <p class="count-date" id="countDate"></p>
+    </section>
+
+    <section class="absence-counter" aria-label="不在カウンター">
+      <h2>パンダ在園カウンター</h2>
+      <div class="counter-grid">
+        <div class="counter-card counter-present">
+          <span class="counter-label">パンダがいた日数</span>
+          <span class="counter-value" id="daysPresent">--</span>
+          <span class="counter-sub">日</span>
+        </div>
+        <div class="counter-vs">vs</div>
+        <div class="counter-card counter-absent">
+          <span class="counter-label">パンダがいない日数</span>
+          <span class="counter-value" id="daysAbsent">--</span>
+          <span class="counter-sub">日</span>
+        </div>
+      </div>
+      <p class="counter-note" id="counterNote"></p>
+    </section>
+
+    <section class="timeline" aria-label="歴代パンダ">
+      <h2>浜家のあゆみ</h2>
+      <p class="timeline-intro">1994年の永明・蓉浜来園から始まった、アドベンチャーワールドとパンダの30年の歴史。</p>
+      <div class="timeline-track" id="timelineTrack">
+        <!-- JS generates -->
+      </div>
+    </section>
+
+    <section class="trivia" aria-label="パンダ豆知識">
+      <h2>今日のパンダ豆知識</h2>
+      <blockquote class="trivia-card" id="triviaCard">
+        <p id="triviaText"></p>
+      </blockquote>
+      <button class="trivia-btn" id="triviaBtn">もう一つ知りたい</button>
+    </section>
+
+    <footer class="site-footer">
+      <p>データは公開情報をもとに作成しています。（2026年3月28日作成）</p>
+      <p class="footer-link">wakayama.ninja</p>
+    </footer>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>

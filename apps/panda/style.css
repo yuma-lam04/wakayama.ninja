@@ -1,0 +1,383 @@
+:root {
+  --wa-orange: #FF9900;
+  --wa-orange-light: #FFB84D;
+  --wa-orange-pale: #FFF3E0;
+  --wa-orange-dark: #CC7A00;
+
+  /* Accent — Kii Channel sea */
+  --wa-sea: #2B7A9E;
+  --wa-sea-light: #E3F2F8;
+
+  /* Accent — Kii Mountains green */
+  --wa-green: #4A7C59;
+  --wa-green-light: #E8F0EA;
+
+  /* Neutral — ink tones */
+  --wa-ink: #1A1A1A;
+  --wa-ink-light: #4A4A4A;
+  --wa-gray: #6B7280;
+  --wa-gray-light: #E5E7EB;
+  --wa-bg: #FAFAF8;
+  --wa-white: #FFFFFF;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "palt";
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  color: var(--wa-ink);
+  background-color: var(--wa-bg);
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+/* ========== Header ========== */
+
+.site-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.site-label {
+  font-size: 0.75rem;
+  color: var(--wa-gray);
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  margin-bottom: 0.5rem;
+}
+
+.site-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: var(--wa-ink-light);
+  font-size: 0.95rem;
+}
+
+/* ========== Current Count ========== */
+
+.current-count {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  margin-bottom: 2.5rem;
+  background-color: var(--wa-white);
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+}
+
+.count-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.count-number {
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wa-ink);
+}
+
+.count-unit {
+  font-size: 1.5rem;
+  color: var(--wa-gray);
+  font-weight: 700;
+}
+
+.count-message {
+  font-size: 0.95rem;
+  color: var(--wa-ink-light);
+  margin-bottom: 0.5rem;
+}
+
+.count-date {
+  font-size: 0.8rem;
+  color: var(--wa-gray);
+}
+
+/* ========== Absence Counter ========== */
+
+.absence-counter {
+  margin-bottom: 3rem;
+}
+
+.absence-counter h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.counter-grid {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.counter-card {
+  flex: 1;
+  text-align: center;
+  padding: 1.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--wa-gray-light);
+  background-color: var(--wa-white);
+}
+
+.counter-present {
+  border-left: 3px solid var(--wa-green);
+}
+
+.counter-absent {
+  border-left: 3px solid var(--wa-orange);
+}
+
+.counter-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--wa-gray);
+  margin-bottom: 0.5rem;
+}
+
+.counter-value {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.counter-present .counter-value {
+  color: var(--wa-green);
+}
+
+.counter-absent .counter-value {
+  color: var(--wa-orange-dark);
+}
+
+.counter-sub {
+  font-size: 0.85rem;
+  color: var(--wa-gray);
+}
+
+.counter-vs {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--wa-gray);
+  flex-shrink: 0;
+}
+
+.counter-note {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--wa-gray);
+}
+
+/* ========== Timeline ========== */
+
+.timeline {
+  margin-bottom: 3rem;
+}
+
+.timeline h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.timeline-intro {
+  font-size: 0.9rem;
+  color: var(--wa-ink-light);
+  margin-bottom: 1.5rem;
+}
+
+.timeline-track {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--wa-gray-light);
+}
+
+.tl-item {
+  position: relative;
+  padding-bottom: 1.75rem;
+}
+
+.tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -1.5rem;
+  top: 0.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--wa-gray-light);
+  transform: translateX(-50%);
+  border: 2px solid var(--wa-bg);
+}
+
+.tl-dot.dot-birth {
+  background-color: var(--wa-green);
+}
+
+.tl-dot.dot-arrival {
+  background-color: var(--wa-sea);
+}
+
+.tl-dot.dot-departure {
+  background-color: var(--wa-orange);
+}
+
+.tl-dot.dot-death {
+  background-color: var(--wa-ink-light);
+}
+
+.tl-year {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--wa-gray);
+  margin-bottom: 0.15rem;
+}
+
+.tl-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.tl-desc {
+  font-size: 0.8rem;
+  color: var(--wa-ink-light);
+  line-height: 1.6;
+}
+
+.tl-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  margin-right: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.tag-male {
+  background-color: var(--wa-sea-light);
+  color: var(--wa-sea);
+}
+
+.tag-female {
+  background-color: var(--wa-orange-pale);
+  color: var(--wa-orange-dark);
+}
+
+.tag-status {
+  background-color: var(--wa-green-light);
+  color: var(--wa-green);
+}
+
+.tag-passed {
+  background-color: #F3F4F6;
+  color: var(--wa-gray);
+}
+
+/* ========== Trivia ========== */
+
+.trivia {
+  margin-bottom: 3rem;
+}
+
+.trivia h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.trivia-card {
+  background-color: var(--wa-white);
+  border: 1px solid var(--wa-gray-light);
+  border-left: 3px solid var(--wa-sea);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.trivia-btn {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--wa-sea);
+  background: none;
+  border: 1px solid var(--wa-sea);
+  border-radius: 4px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.trivia-btn:hover {
+  background-color: var(--wa-sea);
+  color: var(--wa-white);
+}
+
+/* ========== Footer ========== */
+
+.site-footer {
+  text-align: center;
+  padding-top: 2rem;
+  border-top: 1px solid var(--wa-gray-light);
+  font-size: 0.75rem;
+  color: var(--wa-gray);
+}
+
+.site-footer p {
+  margin-bottom: 0.25rem;
+}
+
+.footer-link {
+  margin-top: 0.5rem;
+  color: var(--wa-orange-dark);
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 480px) {
+  .count-number {
+    font-size: 3.5rem;
+  }
+
+  .counter-grid {
+    flex-direction: column;
+  }
+
+  .counter-card {
+    width: 100%;
+  }
+
+  .counter-vs {
+    font-size: 0.8rem;
+  }
+
+  .counter-value {
+    font-size: 1.75rem;
+  }
+}
