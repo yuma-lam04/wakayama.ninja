@@ -1,3 +1,31 @@
+// ========== グローバルナビ（ハンバーガーメニュー） ==========
+
+function initGlobalNav() {
+  const nav = document.getElementById('globalNav');
+  const toggle = document.getElementById('navToggle');
+  const overlay = document.getElementById('navOverlay');
+  const close = document.getElementById('navClose');
+
+  if (!toggle || !overlay) return;
+
+  toggle.addEventListener('click', () => {
+    nav.classList.add('is-open');
+    overlay.classList.add('is-open');
+  });
+
+  close.addEventListener('click', () => {
+    nav.classList.remove('is-open');
+    overlay.classList.remove('is-open');
+  });
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      nav.classList.remove('is-open');
+      overlay.classList.remove('is-open');
+    }
+  });
+}
+
 // ========== データプール ==========
 
 const FORTUNES = ['大吉', '吉', '中吉', '小吉', '末吉', '凶', '大凶'];
@@ -438,6 +466,7 @@ function createFallbackIcon(service) {
 // ========== 初期化 ==========
 
 function init() {
+  initGlobalNav();
   const fortune = generateFortune();
   renderFortune(fortune);
   renderShareButtons(fortune);

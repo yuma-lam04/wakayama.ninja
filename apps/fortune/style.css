@@ -45,6 +45,139 @@ main {
   padding: 2rem 1.25rem 3rem;
 }
 
+/* ========== Global Nav (Hamburger) ========== */
+
+.global-nav {
+  position: relative;
+  z-index: 1000;
+}
+
+.nav-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1010;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.global-nav.is-open .nav-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-toggle.is-hidden {
+  display: none;
+}
+
+.nav-toggle-line {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: var(--wa-ink);
+  border-radius: 1px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nav-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1005;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nav-overlay.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.nav-overlay::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nav-overlay.is-open::before {
+  opacity: 1;
+}
+
+.nav-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  max-width: 80%;
+  height: 100%;
+  background-color: var(--wa-white);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  padding: 3rem 1.5rem 2rem;
+}
+
+.nav-overlay.is-open .nav-panel {
+  transform: translateX(0);
+}
+
+.nav-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--wa-ink);
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-links a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: var(--wa-ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.nav-links a:hover {
+  background-color: var(--wa-orange-pale);
+}
+
+.nav-active a {
+  color: var(--wa-orange);
+  font-weight: 700;
+  border-left: 3px solid var(--wa-orange);
+  padding-left: calc(0.75rem - 3px);
+}
+
 /* ========== Header ========== */
 
 .site-header {
@@ -98,7 +231,6 @@ main {
 }
 
 /* -- 運勢ランク別カラー -- */
-/* アンダーラインは基本オレンジ。大吉・凶・大凶だけ差し替え */
 
 .fortune-result[data-rank="大吉"] .rank-text {
   color: #B8860B;
@@ -255,23 +387,52 @@ img.share-btn-icon {
   text-overflow: ellipsis;
 }
 
-/* ========== Footer ========== */
+/* ========== Share Note ========== */
 
-.site-footer {
+.share-note {
   text-align: center;
-  padding-top: 2rem;
-  border-top: 1px solid var(--wa-gray-light);
   font-size: 0.75rem;
   color: var(--wa-gray);
+  margin-bottom: 1rem;
 }
 
-.site-footer p {
-  margin-bottom: 0.25rem;
+/* ========== Global Footer ========== */
+
+.global-footer {
+  background-color: var(--wa-orange);
+  color: var(--wa-white);
+  padding: 2rem 1.25rem 1.5rem;
+  text-align: center;
 }
 
-.footer-link {
-  margin-top: 0.5rem;
-  color: var(--wa-orange-dark);
+.footer-inner {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.footer-links a {
+  color: var(--wa-white);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-brand {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
 }
 
 /* ========== Responsive ========== */
