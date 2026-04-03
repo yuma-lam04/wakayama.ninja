@@ -1,0 +1,452 @@
+:root {
+  /* Primary — Wakayama University Orange (mikan) */
+  --wa-orange: #FF9900;
+  --wa-orange-light: #FFB84D;
+  --wa-orange-pale: #FFF3E0;
+  --wa-orange-dark: #CC7A00;
+
+  /* Accent — Kii Channel sea */
+  --wa-sea: #2B7A9E;
+  --wa-sea-light: #E3F2F8;
+
+  /* Accent — Kii Mountains green */
+  --wa-green: #4A7C59;
+  --wa-green-light: #E8F0EA;
+
+  /* Neutral — ink tones */
+  --wa-ink: #1A1A1A;
+  --wa-ink-light: #4A4A4A;
+  --wa-gray: #6B7280;
+  --wa-gray-light: #E5E7EB;
+  --wa-bg: #F3F2EE;
+  --wa-white: #FFFFFF;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "palt";
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  color: var(--wa-ink);
+  background-color: var(--wa-bg);
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+/* ========== Global Nav (Hamburger) ========== */
+
+.global-nav {
+  position: relative;
+  z-index: 1000;
+}
+
+.nav-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1010;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.global-nav.is-open .nav-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-toggle.is-hidden {
+  display: none;
+}
+
+.nav-toggle-line {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: var(--wa-ink);
+  border-radius: 1px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nav-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1005;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.nav-overlay.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.nav-overlay::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nav-overlay.is-open::before {
+  opacity: 1;
+}
+
+.nav-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  max-width: 80%;
+  height: 100%;
+  background-color: var(--wa-white);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  padding: 3rem 1.5rem 2rem;
+}
+
+.nav-overlay.is-open .nav-panel {
+  transform: translateX(0);
+}
+
+.nav-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--wa-ink);
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-links a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: var(--wa-ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.nav-links a:hover {
+  background-color: var(--wa-orange-pale);
+}
+
+.nav-active a {
+  color: var(--wa-orange);
+  font-weight: 700;
+  border-left: 3px solid var(--wa-orange);
+  padding-left: calc(0.75rem - 3px);
+}
+
+/* ========== Header ========== */
+
+.site-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.site-label {
+  font-size: 0.75rem;
+  color: var(--wa-gray);
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  margin-bottom: 0.5rem;
+}
+
+.site-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: var(--wa-ink-light);
+  font-size: 0.95rem;
+}
+
+/* ========== Fortune Result ========== */
+
+.fortune-result {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  margin-bottom: 3rem;
+  background-color: var(--wa-white);
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+}
+
+.fortune-rank {
+  margin-bottom: 1.25rem;
+}
+
+.rank-text {
+  display: inline-block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--wa-ink);
+  padding: 0.2em 0.5em;
+  border-bottom: 3px solid var(--wa-orange);
+}
+
+/* -- 運勢ランク別カラー -- */
+
+.fortune-result[data-rank="大吉"] .rank-text {
+  color: #B8860B;
+  border-bottom-color: #DAA520;
+}
+.fortune-result[data-rank="大吉"] {
+  border-color: #F0E4C8;
+  background-color: #FFFDF7;
+}
+
+.fortune-result[data-rank="吉"] {
+  border-color: #F5E0C0;
+  background-color: #FFFCF5;
+}
+
+.fortune-result[data-rank="中吉"] {
+  border-color: #D5E5D9;
+  background-color: #FBFDF9;
+}
+
+.fortune-result[data-rank="小吉"] {
+  border-color: #D0E5ED;
+  background-color: #FAFCFD;
+}
+
+.fortune-result[data-rank="凶"] .rank-text {
+  color: #8B6E60;
+  border-bottom-color: #A0877B;
+}
+.fortune-result[data-rank="凶"] {
+  background-color: var(--wa-white);
+  border-color: #D9D3CC;
+}
+
+.fortune-result[data-rank="大凶"] .rank-text {
+  color: #6B5B5B;
+  border-bottom-color: #7A6A6A;
+}
+.fortune-result[data-rank="大凶"] {
+  background-color: var(--wa-white);
+  border-color: #CCC8C2;
+}
+
+.fortune-comment {
+  font-size: 1rem;
+  color: var(--wa-ink-light);
+  margin-bottom: 2rem;
+  line-height: 1.8;
+}
+
+.fortune-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  text-align: left;
+  max-width: 24rem;
+  margin: 0 auto 1.5rem;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--wa-gray-light);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 0.8rem;
+  color: var(--wa-gray);
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--wa-ink);
+  text-align: right;
+}
+
+.fortune-date {
+  font-size: 0.8rem;
+  color: var(--wa-gray);
+}
+
+/* ========== Share Zone ========== */
+
+.share-zone {
+  margin-bottom: 3rem;
+}
+
+.share-heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 4px;
+  background-color: var(--wa-white);
+  text-decoration: none;
+  color: var(--wa-ink);
+  font-size: 0.8rem;
+  font-family: inherit;
+  line-height: 1.4;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+
+.share-btn:hover {
+  border-color: var(--wa-gray);
+}
+
+.share-btn-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+img.share-btn-icon {
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.share-btn-icon-fallback {
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wa-white);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.share-btn-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========== Share Note ========== */
+
+.share-note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--wa-gray);
+  margin-bottom: 1rem;
+}
+
+/* ========== Global Footer ========== */
+
+.global-footer {
+  background-color: var(--wa-orange);
+  color: var(--wa-white);
+  padding: 2rem 1.25rem 1.5rem;
+  text-align: center;
+}
+
+.footer-inner {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.footer-links a {
+  color: var(--wa-white);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-brand {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 480px) {
+  .rank-text {
+    font-size: 2rem;
+  }
+
+  .share-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .fortune-result {
+    padding: 2rem 1rem;
+  }
+}
