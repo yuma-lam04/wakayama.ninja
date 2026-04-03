@@ -1,26 +1,88 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>メインページ</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wakayama.ninja</title>
+  <meta name="description" content="和歌山に関する、特に必要のないウェブサイトを集めたところ。">
+  <meta property="og:title" content="wakayama.ninja">
+  <meta property="og:description" content="和歌山に関する、特に必要のないウェブサイトを集めたところ。">
+  <meta property="og:url" content="https://wakayama.ninja">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
-    <header>
-        <h1>準備中</h1>
-        <p>github action テスト中</p>
+  <nav class="global-nav" id="globalNav">
+    <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+      <span class="nav-toggle-line"></span>
+      <span class="nav-toggle-line"></span>
+      <span class="nav-toggle-line"></span>
+    </button>
+    <div class="nav-overlay" id="navOverlay">
+      <div class="nav-panel">
+        <button class="nav-close" id="navClose" aria-label="メニューを閉じる">&times;</button>
+        <ul class="nav-links">
+          <li class="nav-active"><a href="/">トップ</a></li>
+          <li><a href="/panda">パンダチェッカー</a></li>
+          <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+          <li><a href="/mikan-quiz">みかんクイズ</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <header class="site-header">
+      <h1 class="site-title">wakayama.ninja</h1>
+      <p class="site-tagline">和歌山に関する、特に必要のないウェブサイトを集めたところ。</p>
     </header>
 
-    <main>
-        <p></p>
-    </main>
+    <section class="sites" aria-label="サイト一覧">
+      <a href="/panda" class="site-card">
+        <span class="card-icon">🐼</span>
+        <div class="card-body">
+          <h2 class="card-title">パンダチェッカー</h2>
+          <p class="card-desc">アドベンチャーワールドのパンダ、今何頭いるか確認できます。ずっと0頭です。</p>
+        </div>
+      </a>
 
-    <footer>
-        <p>wakayama.ninja</p>
-    </footer>
+      <a href="/fortune" class="site-card">
+        <span class="card-icon">🎋</span>
+        <div class="card-body">
+          <h2 class="card-title">今日の和歌山おみくじ</h2>
+          <p class="card-desc">毎日変わる和歌山テイストのおみくじ。ラッキーみかんとシェアボタンの暴力。</p>
+        </div>
+      </a>
 
-    <script src="script.js"></script>
+      <a href="/mikan-quiz" class="site-card site-card--wip">
+        <span class="card-icon">🍊</span>
+        <div class="card-body">
+          <h2 class="card-title">みかんクイズ<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">写真から和歌山の柑橘品種を当てるクイズ。みかんの神を目指せ。</p>
+        </div>
+      </a>
+    </section>
+
+    <section class="about" aria-label="このサイトについて">
+      <h2 class="about-heading">これは何？</h2>
+      <p class="about-text">和歌山のことを考えながら、思いつきで作っているウェブサイト群です。役に立つかどうかは保証しません。和歌山県の観光振興に貢献したい気持ちだけは本物です。たぶん。</p>
+    </section>
+  </main>
+
+  <footer class="global-footer">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/">トップ</a></li>
+        <li><a href="/panda">パンダチェッカー</a></li>
+        <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li><a href="/mikan-quiz">みかんクイズ</a></li>
+      </ul>
+      <p class="footer-brand">wakayama.ninja</p>
+    </div>
+  </footer>
+  <script src="script.js" defer></script>
 </body>
 </html>
