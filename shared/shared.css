@@ -163,6 +163,17 @@
   padding-left: calc(0.75rem - 3px);
 }
 
+/* ========== Site Label (Brand) ========== */
+
+.site-label {
+  font-size: 0.75rem;
+  color: var(--wa-gray);
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  text-align: center;
+  margin: 0 0 0.5rem 0;
+}
+
 /* ========== Global Footer ========== */
 
 .global-footer {
