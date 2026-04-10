@@ -7,31 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav class="global-nav" id="globalNav">
-    <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
-      <span class="nav-toggle-line"></span>
-      <span class="nav-toggle-line"></span>
-      <span class="nav-toggle-line"></span>
-    </button>
-    <div class="nav-overlay" id="navOverlay">
-      <div class="nav-panel">
-        <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
-        <ul class="nav-links">
-          <li><a href="/">トップ</a></li>
-          <li><a href="/panda">パンダチェッカー</a></li>
-          <li><a href="/fortune">今日の和歌山おみくじ</a></li>
-          <li class="nav-active"><a href="/kenmindo">和歌山県民度診断</a></li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+<!-- PARTIAL:nav active=kenmindo -->
+<!-- /PARTIAL:nav -->
 
   <main class="container">
     <!-- スタート画面 -->
     <section class="screen" id="startScreen">
+      <!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
       <h1 class="title">和歌山県民度診断</h1>
       <p class="lead">7問の質問に答えて、アナタの和歌山県民度を測定します。</p>
       <p class="sub">所要時間: 1分程度</p>
@@ -57,17 +44,8 @@
     </section>
   </main>
 
-  <footer class="global-footer">
-    <div class="footer-inner">
-      <ul class="footer-links">
-        <li><a href="/">トップ</a></li>
-        <li><a href="/panda">パンダチェッカー</a></li>
-        <li><a href="/fortune">今日の和歌山おみくじ</a></li>
-        <li><a href="/kenmindo">和歌山県民度診断</a></li>
-      </ul>
-      <p class="footer-brand">wakayama.ninja</p>
-    </div>
-  </footer>
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
 
   <script src="script.js" defer></script>
 </body>
