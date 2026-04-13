@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - wakayama.ninja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="/shared/404.css">
+</head>
+<body>
+<!-- PARTIAL:nav -->
+<!-- /PARTIAL:nav -->
+
+  <main class="container">
+    <p class="code">404</p>
+    <h1 class="message">ページが見つかりません</h1>
+    <p class="sub">URLを確認して、もう一度試してみてください。</p>
+    <a href="/" class="back-link">トップへ戻る</a>
+  </main>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('navToggle');
+      const close = document.getElementById('navClose');
+      const overlay = document.getElementById('navOverlay');
+      const nav = document.getElementById('globalNav');
+      if (!toggle || !close || !overlay || !nav) return;
+
+      const open = () => {
+        nav.classList.add('is-open');
+        overlay.classList.add('is-open');
+      };
+      const shut = () => {
+        nav.classList.remove('is-open');
+        overlay.classList.remove('is-open');
+      };
+
+      toggle.addEventListener('click', open);
+      close.addEventListener('click', shut);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) shut();
+      });
+    })();
+  </script>
+</body>
+</html>
