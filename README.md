@@ -1,8 +1,127 @@
-# サイトの説明
-Github Educationの特典で、VPSとドメイン名がある程度無料で使える（一年間）ため、サイトを作ってみた
+# wakayama.ninja
 
-# URL一覧
-[トップページ](https://wakayama.ninja/top)  
-[パンダチェッカー](https://wakayama.ninja/panda)  
-[和歌山占い](https://wakayama.ninja/fortune)
-[和歌山県民診断](https://wakayama.ninja/kenmindo)
+和歌山関係のウェブサイトやアプリを置いてくリポジトリ。GitHub Educationの特典でVPSとドメインが一年間無料で使えるから、遊び場として立ち上げた。
+
+## サブサイト一覧
+
+| パス | 名前 | 内容 |
+|------|------|------|
+| [/top](https://wakayama.ninja/top) | トップ | サイトカード一覧 |
+| [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
+| [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日付シードの擬似ランダムで日替わり、同年内重複なし |
+| [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 7問の質問で県民度を%判定(適当) |
+
+`https://wakayama.ninja/` へのアクセスは nginx で `/top` に301リダイレクト。
+存在しないURLは `shared/404.html` を表示(nginxの `error_page` 設定)。
+
+## ディレクトリ構成
+
+```
+wakayama.ninja/
+├── .github/workflows/deploy.yml   # GitHub Actions: build → rsync
+├── _partials/                      # nav/footer/brand の共通HTML断片
+├── shared/
+│   ├── shared.css                  # 全サイト共通のスタイル
+│   ├── 404.html                    # 全サイト共通の404ページ(partials対応)
+│   └── 404.css                     # 404ページ専用スタイル
+├── tools/build-partials.js         # マーカー展開スクリプト
+├── apps/                           # 各サブサイト(/panda, /fortune, /kenmindo, /top)
+└── README.md
+```
+
+各 `apps/<site>/` は原則 `index.html` / `style.css` / `script.js` の3点セット。
+
+## Partialsの仕組み
+
+各 `index.html` 内にマーカーを書くと、ビルド時に `_partials/` の中身に置換される。nav・footer・brand は1ヶ所直したら全サイト反映される。
+
+```html
+<!-- PARTIAL:nav active=fortune -->
+<!-- /PARTIAL:nav -->
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+```
+
+`active=KEY` は nav 専用で、`_partials/nav.html` の `<li data-key="KEY">` に `nav-active` クラスを付ける。冪等なので何回ビルドしても同じ結果。
+
+ビルド対象は `apps/**/index.html` に加えて `shared/404.html` も含む(`tools/build-partials.js` の `EXTRA_FILES` で明示指定)。
+
+リポジトリ上は「マーカー入りの素のHTML」、サーバー上は「展開済みHTML」という住み分け。ローカルビルドすると対象ファイルが展開済みに書き換わるから、コミット前に `git checkout apps/ shared/404.html` で戻す。
+
+## 新サブサイト追加時の手順
+
+1. `apps/<site>/` ディレクトリ作って `index.html` / `style.css` / `script.js` を置く
+2. `index.html` の `<head>` に共通CSS読み込みを入れる(`style.css`より前)
+   ```html
+   <link rel="stylesheet" href="/shared/shared.css">
+   ```
+3. nav と footer をマーカーに置き換え、必要なら brand も
+4. **`_partials/nav.html` の `<ul>` に新サイトのリンクを追加**
+   - `data-key="<site>"` を必ず付ける(active判定で使う)
+5. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
+6. `apps/top/` のサイトカードにも追加
+7. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
+
+4と5は両方更新が必要。どっちか片方忘れがちなので注意。
+
+この仕組みで `shared/404.html` のnav/footerにも自動反映される。404を手動で触る必要はない。
+
+## デプロイ
+
+`main` への push をトリガーに GitHub Actions が走る。
+
+1. `node tools/build-partials.js` でマーカー展開
+2. `apps/` を `/var/www/html/` に rsync (apps/ 自体は剥がれて配下のディレクトリが直接展開される)
+3. `shared/` を `/var/www/html/shared/` に rsync
+
+## インフラ
+
+- VPS: DigitalOcean Droplet ($6/mo, Singapore)
+- OS: Ubuntu 24.04 LTS
+- Webサーバー: nginx 1.24
+- TLS: certbot (Let's Encrypt)
+- ドメイン: Name.com
+
+## nginx設定メモ
+
+サーバー側で手動設定した項目(リポジトリには含まれない)：
+
+- `/etc/nginx/sites-available/wakayama.ninja` の server ブロック
+  ```nginx
+  error_page 404 /shared/404.html;
+  ```
+  ルートから `/top` への301リダイレクトも同ファイル内で設定済み。
+
+- `/etc/nginx/nginx.conf` の `http` ブロック
+  ```nginx
+  server_tokens off;
+  ```
+
+設定変更時は `sudo nginx -t` でsyntax確認 → `sudo systemctl reload nginx`。
+
+## ローカル確認
+
+リポジトリのルートでサーバー起動。`apps/<site>/` の中で立てると `/shared/shared.css` が解決できんで崩れる。
+
+```bash
+python -m http.server 8000
+```
+
+ブラウザで `http://localhost:8000/apps/<site>/` にアクセス。404ページ単体の確認は `http://localhost:8000/shared/404.html`。スタイル反映されん時はまずスーパーリロード(`Ctrl+Shift+R`)。
+
+## デザイン方針
+
+- フォントは Noto Sans JP のみ
+- メインカラーはみかんオレンジ(`#FF9900`)
+- ガラスモーフィズム・グラデーション乱用・過度なアニメは禁止
+- モバイルファースト
+
+詳細は `wakayama-ninja-ui` SKILL.md を参照。
+
+## 運用メモ
+
+- 機密情報は GitHub Secrets 管理、リポジトリには含めない
+- 新機能は feature ブランチで開発してから main にマージ
+- ビルド後は `git checkout apps/ shared/404.html` で展開済みファイルをコミットしないよう注意
+- 静的サイト前提。動的機能が必要になったら FastAPI/Flask 導入を検討
