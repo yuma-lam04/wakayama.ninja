@@ -2,7 +2,8 @@
 /**
  * build-partials.js
  *
- * apps/ 配下の各 index.html にあるマーカーを _partials/ の中身で置き換える。
+ * apps/ 配下の各 index.html と、shared/404.html にあるマーカーを
+ * _partials/ の中身で置き換える。
  *
  * マーカー仕様:
  *   <!-- PARTIAL:nav active=kenmindo -->
@@ -18,7 +19,7 @@
  * - active 指定がない、またはマッチするキーがなければそのまま埋め込む。
  *
  * 使い方:
- *   node tools/build-partials.js                    # apps/ 全体を処理
+ *   node tools/build-partials.js                    # apps/ 全体 + shared/404.html
  *   node tools/build-partials.js apps/kenmindo      # 特定ディレクトリだけ
  */
 
@@ -28,6 +29,12 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
+const SHARED_DIR = path.join(ROOT, "shared");
+
+// apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
+const EXTRA_FILES = [
+  "shared/404.html",
+];
 
 // _partials/ を読み込んでキャッシュ
 const partials = {};
@@ -70,6 +77,24 @@ function transform(content) {
 }
 
 /**
+ * 1ファイルに対して変換を実行。
+ */
+function processFile(filePath) {
+  if (!fs.existsSync(filePath)) {
+    console.warn(`  [skip] not found: ${path.relative(ROOT, filePath)}`);
+    return;
+  }
+  const before = fs.readFileSync(filePath, "utf8");
+  const after = transform(before);
+  if (before !== after) {
+    fs.writeFileSync(filePath, after, "utf8");
+    console.log(`  updated: ${path.relative(ROOT, filePath)}`);
+  } else {
+    console.log(`  no change: ${path.relative(ROOT, filePath)}`);
+  }
+}
+
+/**
  * apps/ 以下を再帰的にたどって index.html を処理。
  */
 function processDir(dir) {
@@ -79,24 +104,25 @@ function processDir(dir) {
     if (entry.isDirectory()) {
       processDir(full);
     } else if (entry.name === "index.html") {
-      const before = fs.readFileSync(full, "utf8");
-      const after = transform(before);
-      if (before !== after) {
-        fs.writeFileSync(full, after, "utf8");
-        console.log(`  updated: ${path.relative(ROOT, full)}`);
-      } else {
-        console.log(`  no change: ${path.relative(ROOT, full)}`);
-      }
+      processFile(full);
     }
   }
 }
 
 // エントリポイント
-const target = process.argv[2]
-  ? path.resolve(ROOT, process.argv[2])
-  : APPS_DIR;
+const arg = process.argv[2];
+const target = arg ? path.resolve(ROOT, arg) : APPS_DIR;
 
 console.log(`build-partials: ${path.relative(ROOT, target) || "."}`);
 console.log(`partials loaded: ${Object.keys(partials).join(", ")}`);
 processDir(target);
+
+// 引数なし(=apps/全体処理)の時だけ、EXTRA_FILES も処理する。
+// 個別ディレクトリ指定時は範囲外扱い。
+if (!arg) {
+  for (const rel of EXTRA_FILES) {
+    processFile(path.join(ROOT, rel));
+  }
+}
+
 console.log("done.");
