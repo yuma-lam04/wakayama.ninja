@@ -33,7 +33,7 @@ wakayama.ninja/
 
 ## Partialsの仕組み
 
-各 `index.html` 内にマーカーを書くと、ビルド時に `_partials/` の中身に置換される。nav・footer・brand は1ヶ所直したら全サイト反映される。
+各 `index.html` 内にマーカーを書くと、ビルド時に `_partials/` の中身や `apps/top/sites.json` のデータに置換される。nav・footer・brand・サイトカード一覧は1ヶ所直したら全サイト反映される。
 
 ```html
 <!-- PARTIAL:nav active=fortune -->
@@ -41,9 +41,12 @@ wakayama.ninja/
 
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
+
+<!-- SITES:cards -->
+<!-- /SITES:cards -->
 ```
 
-`active=KEY` は nav 専用で、`_partials/nav.html` の `<li data-key="KEY">` に `nav-active` クラスを付ける。冪等なので何回ビルドしても同じ結果。
+`active=KEY` は nav 専用で、`_partials/nav.html` の `<li data-key="KEY">` に `nav-active` クラスを付ける。`SITES:cards` は `apps/top/sites.json` を読んでカードHTMLを生成する(トップページ専用)。冪等なので何回ビルドしても同じ結果。
 
 ビルド対象は `apps/**/index.html` に加えて `shared/404.html` も含む(`tools/build-partials.js` の `EXTRA_FILES` で明示指定)。
 
@@ -60,7 +63,7 @@ wakayama.ninja/
 4. **`_partials/nav.html` の `<ul>` に新サイトのリンクを追加**
    - `data-key="<site>"` を必ず付ける(active判定で使う)
 5. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
-6. `apps/top/` のサイトカードにも追加
+6. **`apps/top/sites.json` に新サイトのエントリを追加**(トップページのカードに反映される)
 7. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
 
 4と5は両方更新が必要。どっちか片方忘れがちなので注意。
@@ -114,8 +117,13 @@ python -m http.server 8000
 
 - フォントは Noto Sans JP のみ
 - メインカラーはみかんオレンジ(`#FF9900`)
+- 背景色は和紙色(`#F7F5F0`)。カードの白が浮き上がるコントラストを優先
 - ガラスモーフィズム・グラデーション乱用・過度なアニメは禁止
 - モバイルファースト
+
+### CSS変数の扱い
+
+`shared/shared.css` の `:root` が**唯一の真実の源**。各サイトの `style.css` では再定義しない。特定サイトだけ色を変えたい場合のみ、そのサイトの `style.css` で個別に再定義する(カスケード上書き)。
 
 詳細は `wakayama-ninja-ui` SKILL.md を参照。
 
