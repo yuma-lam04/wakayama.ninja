@@ -1,0 +1,46 @@
+[
+  {
+    "key": "panda",
+    "title": "パンダチェッカー",
+    "icon": "🐼",
+    "description": "アドベンチャーワールドのパンダ、今何頭いるか確認できます。",
+    "url": "/panda",
+    "category": "counter",
+    "tags": ["和歌山", "動物", "アドベンチャーワールド"],
+    "added": "2026-03-29",
+    "wip": false
+  },
+  {
+    "key": "fortune",
+    "title": "今日の和歌山おみくじ",
+    "icon": "🎋",
+    "description": "毎日変わる和歌山テイストのおみくじ。結果をシェアしよう。",
+    "url": "/fortune",
+    "category": "daily",
+    "tags": ["和歌山", "占い", "毎日更新"],
+    "added": "2026-04-02",
+    "wip": false
+  },
+  {
+    "key": "kenmindo",
+    "title": "和歌山県民度診断",
+    "icon": "🗾",
+    "description": "7問で和歌山県民度を診断します。あなたはどれくらい和歌山県民？",
+    "url": "/kenmindo",
+    "category": "quiz",
+    "tags": ["和歌山", "診断", "県民度"],
+    "added": "2026-04-10",
+    "wip": false
+  },
+  {
+    "key": "mikan-quiz",
+    "title": "みかんクイズ",
+    "icon": "🍊",
+    "description": "写真から和歌山の柑橘品種を当てるクイズ。みかん好き必見！",
+    "url": "#",
+    "category": "quiz",
+    "tags": ["和歌山", "クイズ", "みかん"],
+    "added": null,
+    "wip": true
+  }
+]

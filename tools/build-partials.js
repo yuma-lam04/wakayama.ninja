@@ -3,9 +3,10 @@
  * build-partials.js
  *
  * apps/ 配下の各 index.html と、shared/404.html にあるマーカーを
- * _partials/ の中身で置き換える。
+ * _partials/ の中身や sites.json のデータで置き換える。
  *
- * マーカー仕様:
+ * 対応マーカー:
+ *
  *   <!-- PARTIAL:nav active=kenmindo -->
  *   ...(展開済みの中身。初回はカラ)...
  *   <!-- /PARTIAL:nav -->
@@ -13,10 +14,14 @@
  *   <!-- PARTIAL:footer -->
  *   <!-- /PARTIAL:footer -->
  *
+ *   <!-- SITES:cards -->
+ *   ...(展開済みのカード群。初回はカラ)...
+ *   <!-- /SITES:cards -->
+ *
  * - 開始タグと終了タグの間を毎回まるごと置換するから、何回ビルドしても冪等。
  * - nav は active=KEY を見て、_partials/nav.html 内の <li data-key="KEY"> に
  *   class="nav-active" を付けてから埋め込む。
- * - active 指定がない、またはマッチするキーがなければそのまま埋め込む。
+ * - SITES:cards は apps/top/sites.json を読んでカードHTMLを生成する。
  *
  * 使い方:
  *   node tools/build-partials.js                    # apps/ 全体 + shared/404.html
@@ -29,7 +34,7 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
-const SHARED_DIR = path.join(ROOT, "shared");
+const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
@@ -45,6 +50,29 @@ for (const file of fs.readdirSync(PARTIALS_DIR)) {
   }
 }
 
+// sites.json を読み込んでキャッシュ(トップページ用)
+let sites = [];
+if (fs.existsSync(SITES_JSON)) {
+  try {
+    sites = JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
+  } catch (e) {
+    console.warn(`  [warn] sites.json parse error: ${e.message}`);
+  }
+}
+
+/**
+ * HTMLエスケープ(テキストノード・属性値共通で使える簡易版)
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
  * nav パーシャルに active クラスを差し込む。
  * data-key="KEY" を持つ <li> に nav-active クラスを付ける。
@@ -56,24 +84,75 @@ function applyActive(html, activeKey) {
 }
 
 /**
+ * sites.json の1エントリからカードHTMLを生成する。
+ */
+function renderCard(site) {
+  const classes = ["site-card"];
+  if (site.wip) classes.push("site-card--wip");
+
+  const dataAttrs = [
+    `data-key="${escapeHtml(site.key)}"`,
+    `data-category="${escapeHtml(site.category || "")}"`,
+    `data-tags="${escapeHtml((site.tags || []).join(","))}"`,
+    `data-added="${escapeHtml(site.added || "")}"`,
+  ].join(" ");
+
+  // wip かつ url が # の場合はクリック無効化
+  const isDisabled = site.wip && site.url === "#";
+  const hrefAttr = `href="${escapeHtml(site.url)}"`;
+  const disabledAttrs = isDisabled
+    ? ' aria-disabled="true" onclick="return false;"'
+    : "";
+
+  const wipBadge = site.wip
+    ? '<span class="wip-badge">準備中</span>'
+    : "";
+
+  return [
+    `      <a ${hrefAttr} class="${classes.join(" ")}" ${dataAttrs}${disabledAttrs}>`,
+    `        <span class="card-icon">${escapeHtml(site.icon || "")}</span>`,
+    `        <div class="card-body">`,
+    `          <h2 class="card-title">${escapeHtml(site.title)}${wipBadge}</h2>`,
+    `          <p class="card-desc">${escapeHtml(site.description)}</p>`,
+    `        </div>`,
+    `      </a>`,
+  ].join("\n");
+}
+
+/**
+ * SITES:cards マーカーに流し込むHTMLを生成する。
+ */
+function renderSitesCards() {
+  return sites.map(renderCard).join("\n\n");
+}
+
+/**
  * 1ファイルの中身を変換する。
  */
 function transform(content) {
   // <!-- PARTIAL:NAME [attrs] --> ... <!-- /PARTIAL:NAME -->
-  const re = /<!--\s*PARTIAL:(\w+)([^>]*)-->[\s\S]*?<!--\s*\/PARTIAL:\1\s*-->/g;
-  return content.replace(re, (match, name, attrs) => {
+  const partialRe = /<!--\s*PARTIAL:(\w+)([^>]*)-->[\s\S]*?<!--\s*\/PARTIAL:\1\s*-->/g;
+  let result = content.replace(partialRe, (match, name, attrs) => {
     const partial = partials[name];
     if (partial === undefined) {
       console.warn(`  [warn] unknown partial: ${name}`);
       return match;
     }
-    // attrs から active=xxx を抽出
     const activeMatch = attrs.match(/active=(\w+)/);
     const activeKey = activeMatch ? activeMatch[1] : null;
     const body = name === "nav" ? applyActive(partial, activeKey) : partial;
     const attrStr = attrs.trim() ? ` ${attrs.trim()}` : "";
     return `<!-- PARTIAL:${name}${attrStr} -->\n${body}\n<!-- /PARTIAL:${name} -->`;
   });
+
+  // <!-- SITES:cards --> ... <!-- /SITES:cards -->
+  const sitesRe = /<!--\s*SITES:cards\s*-->[\s\S]*?<!--\s*\/SITES:cards\s*-->/g;
+  result = result.replace(sitesRe, () => {
+    const body = renderSitesCards();
+    return `<!-- SITES:cards -->\n${body}\n      <!-- /SITES:cards -->`;
+  });
+
+  return result;
 }
 
 /**
@@ -115,6 +194,7 @@ const target = arg ? path.resolve(ROOT, arg) : APPS_DIR;
 
 console.log(`build-partials: ${path.relative(ROOT, target) || "."}`);
 console.log(`partials loaded: ${Object.keys(partials).join(", ")}`);
+console.log(`sites loaded: ${sites.length} entries`);
 processDir(target);
 
 // 引数なし(=apps/全体処理)の時だけ、EXTRA_FILES も処理する。
