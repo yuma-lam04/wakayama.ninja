@@ -10,6 +10,7 @@
 | [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
 | [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日付シードの擬似ランダムで日替わり、同年内重複なし |
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 7問の質問で県民度を%判定(適当) |
+| [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが画面に降ってくる電卓(物理演算) |
 
 `https://wakayama.ninja/` へのアクセスは nginx で `/top` に301リダイレクト。
 存在しないURLは `shared/404.html` を表示(nginxの `error_page` 設定)。
@@ -25,7 +26,7 @@ wakayama.ninja/
 │   ├── 404.html                    # 全サイト共通の404ページ(partials対応)
 │   └── 404.css                     # 404ページ専用スタイル
 ├── tools/build-partials.js         # マーカー展開スクリプト
-├── apps/                           # 各サブサイト(/panda, /fortune, /kenmindo, /top)
+├── apps/                           # 各サブサイト(/panda, /fortune, /kenmindo, /mikan-calc, /top)
 └── README.md
 ```
 
@@ -46,7 +47,7 @@ wakayama.ninja/
 <!-- /SITES:cards -->
 ```
 
-`active=KEY` は nav 専用で、`_partials/nav.html` の `<li data-key="KEY">` に `nav-active` クラスを付ける。`SITES:cards` は `apps/top/sites.json` を読んでカードHTMLを生成する(トップページ専用)。冪等なので何回ビルドしても同じ結果。
+`active=KEY` は nav 専用で、`_partials/nav.html` の `<li data-key="KEY">` に `nav-active` クラスを付ける。KEYには英数字・アンダースコア・ハイフンが使える(例: `mikan-calc`)。`SITES:cards` は `apps/top/sites.json` を読んでカードHTMLを生成する(トップページ専用)。冪等なので何回ビルドしても同じ結果。
 
 ビルド対象は `apps/**/index.html` に加えて `shared/404.html` も含む(`tools/build-partials.js` の `EXTRA_FILES` で明示指定)。
 
@@ -59,12 +60,13 @@ wakayama.ninja/
    ```html
    <link rel="stylesheet" href="/shared/shared.css">
    ```
-3. nav と footer をマーカーに置き換え、必要なら brand も
+3. nav と footer をマーカーに置き換え、必要なら brand も(フッター不要のサイトはマーカーごと省略可)
 4. **`_partials/nav.html` の `<ul>` に新サイトのリンクを追加**
    - `data-key="<site>"` を必ず付ける(active判定で使う)
 5. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
 6. **`apps/top/sites.json` に新サイトのエントリを追加**(トップページのカードに反映される)
-7. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
+7. `script.js` の冒頭で `initGlobalNav()` を定義し、`DOMContentLoaded` で呼び出す(ハンバーガーメニューの開閉処理)
+8. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
 
 4と5は両方更新が必要。どっちか片方忘れがちなので注意。
 
