@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>みかん電卓 | wakayama.ninja</title>
+  <meta name="description" content="計算するとみかんが降ってくる電卓。和歌山県民の必需品。">
+  <meta property="og:title" content="みかん電卓">
+  <meta property="og:description" content="計算するとみかんが降ってくる電卓。和歌山県民の必需品。">
+  <meta property="og:url" content="https://wakayama.ninja/mikan-calc">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=mikan-calc -->
+<!-- /PARTIAL:nav -->
+
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <main>
+    <div class="calc-wrap">
+      <!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
+      <h1 class="calc-title">みかん電卓</h1>
+      <p class="calc-subtitle">計算するとみかんが降ってきます</p>
+
+      <section class="calc" aria-label="電卓">
+        <div class="calc-display">
+          <div class="calc-expr" id="expr">&nbsp;</div>
+          <div class="calc-result" id="result">0</div>
+        </div>
+
+        <div class="calc-keys">
+          <button class="key key--util" data-act="clear">AC</button>
+          <button class="key" data-val="(">(</button>
+          <button class="key" data-val=")">)</button>
+          <button class="key key--op" data-val="/">÷</button>
+
+          <button class="key" data-val="7">7</button>
+          <button class="key" data-val="8">8</button>
+          <button class="key" data-val="9">9</button>
+          <button class="key key--op" data-val="*">×</button>
+
+          <button class="key" data-val="4">4</button>
+          <button class="key" data-val="5">5</button>
+          <button class="key" data-val="6">6</button>
+          <button class="key key--op" data-val="-">−</button>
+
+          <button class="key" data-val="1">1</button>
+          <button class="key" data-val="2">2</button>
+          <button class="key" data-val="3">3</button>
+          <button class="key key--op" data-val="+">+</button>
+
+          <button class="key" data-val="0">0</button>
+          <button class="key" data-val=".">.</button>
+          <button class="key key--eq" data-act="equals">=</button>
+        </div>
+
+        <button class="calc-reset" data-act="reset">みかんをリセット</button>
+        <p class="calc-counter" id="counter">みかん 0個</p>
+      </section>
+
+      <p class="calc-note">マイナスの計算結果は、積もったみかんが天に召されます。</p>
+    </div>
+  </main>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
