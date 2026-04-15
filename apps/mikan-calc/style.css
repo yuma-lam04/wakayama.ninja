@@ -77,8 +77,8 @@ main {
 }
 
 .calc-display {
-  background-color: var(--wa-bg);
-  border: 1px solid var(--wa-gray-light);
+  background-color: var(--wa-sea-light);
+  border: 1px solid var(--wa-ink);
   border-radius: 4px;
   padding: 0.75rem 0.875rem;
   margin-bottom: 0.875rem;
@@ -121,17 +121,16 @@ main {
   padding: 0.875rem 0;
   background-color: var(--wa-white);
   color: var(--wa-ink);
-  border: 1px solid var(--wa-gray-light);
+  border: 1px solid var(--wa-ink);
   border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s;
+  transition: background-color 0.12s;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .key:hover {
   background-color: var(--wa-orange-pale);
-  border-color: var(--wa-orange-light);
 }
 
 .key:active {
@@ -170,8 +169,8 @@ main {
   margin-top: 0.6rem;
   padding: 0.55rem 0;
   background: transparent;
-  color: var(--wa-gray);
-  border: 1px solid var(--wa-gray-light);
+  color: var(--wa-ink-light);
+  border: 1px solid var(--wa-ink);
   border-radius: 4px;
   font-family: inherit;
   font-size: 0.8rem;
@@ -181,8 +180,8 @@ main {
 }
 
 .calc-reset:hover {
-  background-color: var(--wa-gray-light);
-  color: var(--wa-ink);
+  background-color: var(--wa-ink);
+  color: var(--wa-white);
 }
 
 .calc-counter {
