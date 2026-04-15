@@ -33,6 +33,17 @@
     "wip": false
   },
   {
+    "key": "mikan-calc",
+    "title": "みかん電卓",
+    "icon": "🧮",
+    "description": "計算するとみかんが降ってくる電卓。和歌山県民の必需品。",
+    "url": "/mikan-calc",
+    "category": "tool",
+    "tags": ["和歌山", "みかん", "電卓"],
+    "added": "2026-04-15",
+    "wip": false
+  },
+  {
     "key": "mikan-quiz",
     "title": "みかんクイズ",
     "icon": "🍊",
