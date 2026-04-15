@@ -39,8 +39,8 @@ main {
   z-index: 2;
   max-width: 48rem;
   margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
-  min-height: calc(100vh - 6rem);
+  padding: 2rem 1.25rem;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
