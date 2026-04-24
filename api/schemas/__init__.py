@@ -1,0 +1,2 @@
+"""Quiz API schemas."""
+

@@ -1,0 +1,9 @@
+/data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.codex-python-deps/
+.test-tmp/
+.venv/
+.venv-api/
+vendor_py/

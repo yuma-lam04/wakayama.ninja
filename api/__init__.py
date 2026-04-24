@@ -1,0 +1,2 @@
+"""Wakayama quiz API package."""
+
