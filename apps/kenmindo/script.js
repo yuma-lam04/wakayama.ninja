@@ -108,18 +108,17 @@ const comments = [
 let currentIndex = 0;
 let totalScore = 0;
 
-// ===== 要素取得 =====
-const startScreen = document.getElementById("startScreen");
-const questionScreen = document.getElementById("questionScreen");
-const resultScreen = document.getElementById("resultScreen");
-const startBtn = document.getElementById("startBtn");
-const retryBtn = document.getElementById("retryBtn");
-const progressText = document.getElementById("progressText");
-const progressFill = document.getElementById("progressFill");
-const questionText = document.getElementById("questionText");
-const choicesList = document.getElementById("choicesList");
-const scoreValue = document.getElementById("scoreValue");
-const resultComment = document.getElementById("resultComment");
+let startScreen;
+let questionScreen;
+let resultScreen;
+let startBtn;
+let retryBtn;
+let progressText;
+let progressFill;
+let questionText;
+let choicesList;
+let scoreValue;
+let resultComment;
 
 // ===== 画面遷移 =====
 function showScreen(screen) {
@@ -181,7 +180,24 @@ function showResult() {
   resultComment.textContent = matched ? matched.text : "";
 }
 
-startBtn.addEventListener("click", startQuiz);
-retryBtn.addEventListener("click", startQuiz);
+function cacheElements() {
+  startScreen = document.getElementById("startScreen");
+  questionScreen = document.getElementById("questionScreen");
+  resultScreen = document.getElementById("resultScreen");
+  startBtn = document.getElementById("startBtn");
+  retryBtn = document.getElementById("retryBtn");
+  progressText = document.getElementById("progressText");
+  progressFill = document.getElementById("progressFill");
+  questionText = document.getElementById("questionText");
+  choicesList = document.getElementById("choicesList");
+  scoreValue = document.getElementById("scoreValue");
+  resultComment = document.getElementById("resultComment");
+}
 
-initGlobalNav();
+function init() {
+  cacheElements();
+  startBtn.addEventListener("click", startQuiz);
+  retryBtn.addEventListener("click", startQuiz);
+}
+
+onReady(init);

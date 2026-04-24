@@ -507,7 +507,6 @@
   // ============================
 
   function init() {
-    initGlobalNav();
     renderCurrentCount();
     renderAbsenceCounter();
     renderTimeline();
@@ -518,9 +517,5 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  onReady(init);
 })();

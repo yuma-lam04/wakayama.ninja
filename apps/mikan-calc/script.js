@@ -1,5 +1,3 @@
-document.addEventListener('DOMContentLoaded', initGlobalNav);
-
 /* ========== Matter.js セットアップ ========== */
 const { Engine, Bodies, Body, Composite } = Matter;
 const engine = Engine.create({

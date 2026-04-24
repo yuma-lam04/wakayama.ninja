@@ -1,6 +1,14 @@
 (function () {
   "use strict";
 
+  function onReady(callback) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", callback, { once: true });
+    } else {
+      callback();
+    }
+  }
+
   function initGlobalNav() {
     var nav = document.getElementById("globalNav");
     var toggle = document.getElementById("navToggle");
@@ -36,5 +44,7 @@
     });
   }
 
+  onReady(initGlobalNav);
+  window.onReady = onReady;
   window.initGlobalNav = initGlobalNav;
 })();

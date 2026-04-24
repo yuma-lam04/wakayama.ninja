@@ -438,10 +438,9 @@ function createFallbackIcon(service) {
 // ========== 初期化 ==========
 
 function init() {
-  initGlobalNav();
   const fortune = generateFortune();
   renderFortune(fortune);
   renderShareButtons(fortune);
 }
 
-document.addEventListener('DOMContentLoaded', init);
+onReady(init);
