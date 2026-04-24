@@ -1,12 +1,4 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
 body {
-  font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
-  font-feature-settings: "palt";
-  line-height: 1.8;
-  letter-spacing: 0.02em;
-  color: var(--wa-ink);
-  background-color: var(--wa-bg);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -19,8 +11,6 @@ body {
   margin: 0 auto;
   padding: 4rem 1.5rem 3rem;
 }
-
-.hidden { display: none !important; }
 
 /* スタート画面 */
 .title {
@@ -44,23 +34,6 @@ body {
   margin-bottom: 2.5rem;
   text-align: center;
 }
-
-.btn-primary {
-  display: block;
-  margin: 0 auto;
-  padding: 0.9rem 2.5rem;
-  background-color: var(--wa-orange);
-  color: var(--wa-white);
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.btn-primary:hover { background-color: var(--wa-orange-dark); }
 
 /* 質問画面 */
 .progress {

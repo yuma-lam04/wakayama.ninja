@@ -1,23 +1,9 @@
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 html, body {
   width: 100%;
   min-height: 100vh;
 }
 
 body {
-  font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
-  font-feature-settings: "palt";
-  line-height: 1.8;
-  letter-spacing: 0.02em;
-  color: var(--wa-ink);
-  background-color: var(--wa-bg);
   overflow-x: hidden;
 }
 

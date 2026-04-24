@@ -1,43 +1,5 @@
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
-  font-feature-settings: "palt";
-  line-height: 1.8;
-  letter-spacing: 0.02em;
-  color: var(--wa-ink);
-  background-color: var(--wa-bg);
-}
-
-main {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
-}
-
-/* ========== Header ========== */
-
 .site-header {
-  text-align: center;
   margin-bottom: 2.5rem;
-}
-
-.site-header h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.25rem;
-}
-
-.subtitle {
-  color: var(--wa-ink-light);
-  font-size: 0.95rem;
 }
 
 /* ========== Fortune Result ========== */

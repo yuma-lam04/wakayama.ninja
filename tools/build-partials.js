@@ -35,6 +35,12 @@ const ROOT = path.resolve(__dirname, "..");
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
 const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
+const CATEGORY_LABELS = {
+  counter: "カウンター",
+  daily: "デイリー",
+  quiz: "クイズ",
+  tool: "ツール",
+};
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
@@ -51,14 +57,7 @@ for (const file of fs.readdirSync(PARTIALS_DIR)) {
 }
 
 // sites.json を読み込んでキャッシュ(トップページ用)
-let sites = [];
-if (fs.existsSync(SITES_JSON)) {
-  try {
-    sites = JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
-  } catch (e) {
-    console.warn(`  [warn] sites.json parse error: ${e.message}`);
-  }
-}
+const sites = loadSites();
 
 /**
  * HTMLエスケープ(テキストノード・属性値共通で使える簡易版)
@@ -71,6 +70,48 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function loadSites() {
+  if (!fs.existsSync(SITES_JSON)) {
+    return [];
+  }
+
+  try {
+    return JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
+  } catch (e) {
+    console.warn(`  [warn] sites.json parse error: ${e.message}`);
+    return [];
+  }
+}
+
+function getCategoryLabel(category) {
+  if (!category) return "";
+  return CATEGORY_LABELS[category] || category;
+}
+
+function renderCardMeta(site) {
+  const metaParts = [];
+  const categoryLabel = getCategoryLabel(site.category);
+
+  if (categoryLabel) {
+    metaParts.push(
+      `<span class="card-meta-chip">${escapeHtml(categoryLabel)}</span>`
+    );
+  }
+  if (site.added) {
+    metaParts.push(
+      `<span class="card-meta-date">公開 ${escapeHtml(site.added)}</span>`
+    );
+  } else if (site.wip) {
+    metaParts.push('<span class="card-meta-date">公開前</span>');
+  }
+
+  if (metaParts.length === 0) {
+    return "";
+  }
+
+  return `          <div class="card-meta">${metaParts.join("")}</div>`;
 }
 
 /**
@@ -107,6 +148,7 @@ function renderCard(site) {
   const wipBadge = site.wip
     ? '<span class="wip-badge">準備中</span>'
     : "";
+  const metaHtml = renderCardMeta(site);
 
   return [
     `      <a ${hrefAttr} class="${classes.join(" ")}" ${dataAttrs}${disabledAttrs}>`,
@@ -114,6 +156,7 @@ function renderCard(site) {
     `        <div class="card-body">`,
     `          <h2 class="card-title">${escapeHtml(site.title)}${wipBadge}</h2>`,
     `          <p class="card-desc">${escapeHtml(site.description)}</p>`,
+    metaHtml,
     `        </div>`,
     `      </a>`,
   ].join("\n");

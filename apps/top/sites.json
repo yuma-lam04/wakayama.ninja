@@ -25,7 +25,7 @@
     "key": "kenmindo",
     "title": "和歌山県民度診断",
     "icon": "🗾",
-    "description": "7問で和歌山県民度を診断します。あなたはどれくらい和歌山県民？",
+    "description": "10問で和歌山県民度を診断します。あなたはどれくらい和歌山県民？",
     "url": "/kenmindo",
     "category": "quiz",
     "tags": ["和歌山", "診断", "県民度"],

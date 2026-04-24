@@ -34,6 +34,52 @@ wakayama.ninja/
 各 `apps/<site>/` は原則 `index.html` / `style.css` / `script.js` の3点セット。
 共通ナビの開閉処理は `shared/nav.js` に寄せてある。
 
+## sites.json のルール
+
+`apps/top/sites.json` はトップページのカード一覧のソース。
+**配列の並び順がそのまま表示順**になる。
+
+各エントリの基本形:
+
+```json
+{
+  "key": "mikan-quiz",
+  "title": "みかんクイズ",
+  "icon": "🍊",
+  "description": "写真から和歌山の柑橘品種を当てるクイズ。",
+  "url": "#",
+  "category": "quiz",
+  "tags": ["和歌山", "クイズ", "みかん"],
+  "added": null,
+  "wip": true
+}
+```
+
+フィールドの意味:
+
+- `key`: 一意な識別子。`_partials/nav.html` の `data-key` と揃える。英小文字・数字・ハイフン・アンダースコアのみ
+- `title`: カードの表示名
+- `icon`: カード左上に出す短い絵文字や記号
+- `description`: カード本文。1〜2文くらいに収める
+- `url`: 公開済みサイトは `/<site>`、準備中サイトは `#`
+- `category`: 今のところ `counter` / `daily` / `quiz` / `tool`
+- `tags`: 検索や分類用の文字列配列。現状UIでは直接使ってないが、将来の拡張用に入れておく
+- `added`: 公開日。`YYYY-MM-DD` 形式。未公開なら `null`
+- `wip`: 準備中なら `true`
+
+運用ルール:
+
+- 公開済みサイト: `wip: false` かつ `url` は `#` 以外
+- 準備中サイト: `wip: true` かつ `url: "#"`
+- トップカードに出すだけで、常設ナビやフッターに載せるとは限らない
+- `mikan-quiz` のような未実装サイトは、WIPカードとして先に載せてよい
+
+形式確認だけしたい時は:
+
+```bash
+node tools/validate-sites.js
+```
+
 ## Partialsの仕組み
 
 各 `index.html` 内にマーカーを書くと、ビルド時に `_partials/` の中身や `apps/top/sites.json` のデータに置換される。nav・footer・brand・サイトカード一覧は1ヶ所直したら全サイト反映される。
@@ -62,19 +108,19 @@ wakayama.ninja/
    node tools/create-site.js mikan-quiz "みかんクイズ" "写真から柑橘品種を当てるクイズ"
    ```
    手で作る場合も `apps/<site>/index.html` / `style.css` / `script.js` の3点セットにする
-2. `index.html` の `<head>` に共通CSS読み込みを入れる(`style.css`より前)
+2. `apps/top/sites.json` に新サイトのエントリを追加する。形式確認は `node tools/validate-sites.js`
+3. `index.html` の `<head>` に共通CSS読み込みを入れる(`style.css`より前)
    ```html
    <link rel="stylesheet" href="/shared/shared.css">
    ```
-3. nav と footer をマーカーに置き換え、必要なら brand も(フッター不要のサイトはマーカーごと省略可)
-4. **`_partials/nav.html` の `<ul>` に新サイトのリンクを追加**
+4. nav と footer をマーカーに置き換え、必要なら brand も(フッター不要のサイトはマーカーごと省略可)
+5. **`_partials/nav.html` の `<ul>` に新サイトのリンクを追加**
    - `data-key="<site>"` を必ず付ける(active判定で使う)
-5. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
-6. **`apps/top/sites.json` に新サイトのエントリを追加**(トップページのカードに反映される)
+6. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
 7. ページ固有の初期化は `script.js` で `onReady(initPage)` の形にする(`shared/nav.js` が読み込み済みなら使える)
 8. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
 
-4と5は両方更新が必要。どっちか片方忘れがちなので注意。
+5と6は両方更新が必要。どっちか片方忘れがちなので注意。
 
 この仕組みで `shared/404.html` のnav/footerにも自動反映される。404を手動で触る必要はない。
 
