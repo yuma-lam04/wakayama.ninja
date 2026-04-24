@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和歌山クイズ | wakayama.ninja</title>
+  <meta name="description" content="和歌山県の知識を試す本格クイズ。10ジャンル×4難易度、エンドレスモードも。">
+  <meta property="og:title" content="和歌山クイズ">
+  <meta property="og:description" content="和歌山県の知識を試す本格クイズ。10ジャンル×4難易度、エンドレスモードも。">
+  <meta property="og:url" content="https://wakayama.ninja/quiz">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=quiz -->
+<!-- /PARTIAL:nav -->
+
+  <main class="quiz-app">
+    <section class="screen" id="screen-top">
+<!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
+      <header class="site-header quiz-hero">
+        <h1>和歌山クイズ</h1>
+        <p class="subtitle">和歌山の知識、どこまでいける？</p>
+        <p class="hero-note">10ジャンル×4難易度。気軽な1本勝負から、終わらない地元力チャレンジまで。</p>
+      </header>
+
+      <div class="mode-cards">
+        <button class="mode-card" type="button" data-mode="genre">
+          <span class="mode-icon">📚</span>
+          <span class="mode-title">ジャンル別</span>
+          <span class="mode-desc">好きなジャンルと難易度を選んで10問</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="tour">
+          <span class="mode-icon">🚌</span>
+          <span class="mode-title">和歌山ツアー</span>
+          <span class="mode-desc">全ジャンルからバランスよく10問</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="endless">
+          <span class="mode-icon">🔥</span>
+          <span class="mode-title">エンドレス</span>
+          <span class="mode-desc">1ミスで終了。何問連続でいける？</span>
+        </button>
+      </div>
+
+      <button class="ranking-link" id="toRankingBtn" type="button">ランキングを見る</button>
+    </section>
+
+    <section class="screen hidden" id="screen-genre">
+      <button class="back-btn" id="genreBackBtn" type="button">← 戻る</button>
+      <div class="screen-heading">
+        <h2 class="screen-title">ジャンルを選ぶ</h2>
+        <p class="screen-subtitle">今の気分に合う分野から始めてください。</p>
+      </div>
+
+      <div class="genre-grid" id="genreGrid"></div>
+    </section>
+
+    <section class="screen hidden" id="screen-difficulty">
+      <button class="back-btn" id="difficultyBackBtn" type="button">← 戻る</button>
+      <div class="screen-heading">
+        <h2 class="screen-title">難易度を選ぶ</h2>
+        <p class="screen-subtitle" id="difficultyContext"></p>
+      </div>
+
+      <div class="difficulty-list" id="difficultyList"></div>
+    </section>
+
+    <section class="screen hidden" id="screen-question">
+      <div class="quiz-header">
+        <div class="quiz-progress">
+          <span id="questionProgress">1 / 10</span>
+          <div class="progress-bar" id="questionProgressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="quiz-score hidden" id="quizScore"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-image hidden" id="questionImage">
+          <img id="questionImg" src="" alt="問題画像">
+        </div>
+        <p class="question-text" id="questionText"></p>
+      </div>
+
+      <div class="choices" id="choicesContainer"></div>
+
+      <div class="input-area hidden" id="inputContainer">
+        <p class="input-hint hidden" id="inputHint"></p>
+        <input type="text" class="input-field" id="answerInput" placeholder="回答を入力" autocomplete="off">
+        <button class="btn-primary" id="submitInputBtn" type="button">回答する</button>
+      </div>
+    </section>
+
+    <section class="screen hidden" id="screen-answer">
+      <div class="answer-result" id="answerResult">
+        <div class="result-icon" id="resultIcon">○</div>
+        <p class="result-label" id="resultLabel">正解！</p>
+      </div>
+
+      <div class="answer-detail">
+        <div class="answer-row">
+          <span class="answer-key">あなたの回答</span>
+          <span class="answer-value" id="userAnswerText"></span>
+        </div>
+        <div class="answer-row">
+          <span class="answer-key">正解</span>
+          <span class="answer-value answer-correct" id="correctAnswerText"></span>
+        </div>
+      </div>
+
+      <div class="explanation-box" id="explanationBox">
+        <p class="explanation-title">解説</p>
+        <p class="explanation-text" id="explanationText"></p>
+        <p class="explanation-source hidden" id="explanationSource"></p>
+      </div>
+
+      <button class="btn-primary" id="nextQuestionBtn" type="button">次の問題へ</button>
+    </section>
+
+    <section class="screen hidden" id="screen-result">
+      <header class="result-header" id="resultHeader">
+        <p class="result-mode" id="resultMode">地理・中級</p>
+        <div class="result-score-display" id="resultScoreDisplay">
+          <span class="result-score-num" id="resultScoreNum">8</span>
+          <span class="result-score-sep" id="resultScoreSep">/</span>
+          <span class="result-score-total" id="resultScoreTotal">10</span>
+        </div>
+        <p class="result-score-label" id="resultScoreLabel">問正解</p>
+      </header>
+
+      <div class="ranking-register hidden" id="rankingRegister">
+        <p class="ranking-register-title">ランキングに登録する</p>
+        <div class="ranking-register-form">
+          <input type="text" class="input-field" id="nicknameInput" placeholder="ニックネーム（20文字以内）" maxlength="20">
+          <button class="btn-primary" id="registerRankingBtn" type="button">登録</button>
+        </div>
+        <p class="ranking-register-result hidden" id="rankingResult"></p>
+      </div>
+
+      <div class="answer-review">
+        <button class="review-toggle" id="reviewToggle" type="button">回答一覧を見る</button>
+        <div class="review-list hidden" id="reviewList"></div>
+      </div>
+
+      <div class="share-area">
+        <a class="share-btn share-x" id="shareXBtn" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-primary" id="retryBtn" type="button">もう一度やる</button>
+        <button class="btn-secondary" id="backToTopBtn" type="button">トップに戻る</button>
+      </div>
+    </section>
+
+    <section class="screen hidden" id="screen-ranking">
+      <button class="back-btn" id="rankingBackBtn" type="button">← 戻る</button>
+      <div class="screen-heading">
+        <h2 class="screen-title">エンドレス ランキング</h2>
+        <p class="screen-subtitle">連続正解数で勝負する、和歌山知識の持久戦です。</p>
+      </div>
+
+      <div class="ranking-table-wrap">
+        <table class="ranking-table" id="rankingTable">
+          <thead>
+            <tr>
+              <th class="ranking-col-rank">順位</th>
+              <th class="ranking-col-name">ニックネーム</th>
+              <th class="ranking-col-score">スコア</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+
+      <button class="btn-secondary hidden" id="loadMoreBtn" type="button">もっと見る</button>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="errorToast" role="status" aria-live="polite">
+    <p id="errorMessage"></p>
+  </div>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
