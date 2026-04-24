@@ -1,31 +1,3 @@
-/* ========== グローバルナビ(ハンバーガー) ========== */
-
-function initGlobalNav() {
-  const nav = document.getElementById('globalNav');
-  const toggle = document.getElementById('navToggle');
-  const overlay = document.getElementById('navOverlay');
-  const close = document.getElementById('navClose');
-
-  if (!toggle || !overlay) return;
-
-  toggle.addEventListener('click', () => {
-    nav.classList.add('is-open');
-    overlay.classList.add('is-open');
-  });
-
-  close.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    overlay.classList.remove('is-open');
-  });
-
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) {
-      nav.classList.remove('is-open');
-      overlay.classList.remove('is-open');
-    }
-  });
-}
-
 document.addEventListener('DOMContentLoaded', initGlobalNav);
 
 /* ========== Matter.js セットアップ ========== */

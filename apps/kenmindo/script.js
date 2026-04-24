@@ -157,22 +157,4 @@ function showResult() {
 startBtn.addEventListener("click", startQuiz);
 retryBtn.addEventListener("click", startQuiz);
 
-// ===== ハンバーガーメニュー =====
-const navToggle = document.getElementById("navToggle");
-const navOverlay = document.getElementById("navOverlay");
-const navClose = document.getElementById("navClose");
-
-function openNav() {
-  navOverlay.classList.add("is-open");
-  navToggle.classList.add("is-hidden");
-}
-function closeNav() {
-  navOverlay.classList.remove("is-open");
-  navToggle.classList.remove("is-hidden");
-}
-
-navToggle.addEventListener("click", openNav);
-navClose.addEventListener("click", closeNav);
-navOverlay.addEventListener("click", (e) => {
-  if (e.target === navOverlay) closeNav();
-});
+initGlobalNav();

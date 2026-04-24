@@ -2,36 +2,6 @@
   "use strict";
 
   // ============================
-  // グローバルナビ（ハンバーガーメニュー）
-  // ============================
-
-  function initGlobalNav() {
-    var nav = document.getElementById("globalNav");
-    var toggle = document.getElementById("navToggle");
-    var overlay = document.getElementById("navOverlay");
-    var close = document.getElementById("navClose");
-
-    if (!toggle || !overlay) return;
-
-    toggle.addEventListener("click", function () {
-      nav.classList.add("is-open");
-      overlay.classList.add("is-open");
-    });
-
-    close.addEventListener("click", function () {
-      nav.classList.remove("is-open");
-      overlay.classList.remove("is-open");
-    });
-
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay) {
-        nav.classList.remove("is-open");
-        overlay.classList.remove("is-open");
-      }
-    });
-  }
-
-  // ============================
   // データ定義
   // ============================
 

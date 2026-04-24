@@ -24,29 +24,9 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
 
-  <script>
-    (function () {
-      const toggle = document.getElementById('navToggle');
-      const close = document.getElementById('navClose');
-      const overlay = document.getElementById('navOverlay');
-      const nav = document.getElementById('globalNav');
-      if (!toggle || !close || !overlay || !nav) return;
-
-      const open = () => {
-        nav.classList.add('is-open');
-        overlay.classList.add('is-open');
-      };
-      const shut = () => {
-        nav.classList.remove('is-open');
-        overlay.classList.remove('is-open');
-      };
-
-      toggle.addEventListener('click', open);
-      close.addEventListener('click', shut);
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) shut();
-      });
-    })();
+  <script src="/shared/nav.js" defer></script>
+  <script defer>
+    initGlobalNav();
   </script>
 </body>
 </html>
