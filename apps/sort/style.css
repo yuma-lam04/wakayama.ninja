@@ -12,7 +12,7 @@ main {
   margin-bottom: 2rem;
 }
 
-.intro-card,
+.algorithm-card,
 .sort-panel,
 .status-card,
 .chart-card {
@@ -22,14 +22,45 @@ main {
   box-shadow: var(--sort-card-shadow);
 }
 
-.intro-card {
+.algorithm-card {
   margin-bottom: 1.25rem;
   padding: 1rem 1.25rem;
 }
 
-.intro-copy {
+.algorithm-card-heading h2 {
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.algorithm-card-heading p {
   color: var(--wa-ink-light);
-  font-size: 0.95rem;
+  font-size: 0.93rem;
+}
+
+.algorithm-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+
+.algorithm-meta-item {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--wa-gray-light);
+}
+
+.algorithm-meta-item dt {
+  font-size: 0.72rem;
+  color: var(--wa-gray);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.algorithm-meta-item dd {
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--wa-ink);
 }
 
 .sort-panel {
@@ -423,6 +454,7 @@ main {
 
 @media (max-width: 900px) {
   .control-grid,
+  .algorithm-meta,
   .status-grid {
     grid-template-columns: 1fr;
   }
@@ -443,7 +475,7 @@ main {
 
   .sort-panel,
   .chart-card,
-  .intro-card {
+  .algorithm-card {
     padding: 1rem;
   }
 

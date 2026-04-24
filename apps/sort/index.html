@@ -28,10 +28,21 @@
       <p class="subtitle">みかんと山が並んでいくのを眺めるだけのページです。</p>
     </header>
 
-    <section class="intro-card">
-      <p class="intro-copy">
-        みかんと山を並べ替えます。山はすべて実在の山で、標高も忠実に再現しています
-      </p>
+    <section class="algorithm-card" aria-label="アルゴリズム説明">
+      <div class="algorithm-card-heading">
+        <h2 id="algorithmTitle">バブルソート</h2>
+        <p id="algorithmSummary">隣どうしを順番に見比べながら、入れ替えを繰り返して整えていく基本的なソートです。</p>
+      </div>
+      <dl class="algorithm-meta">
+        <div class="algorithm-meta-item">
+          <dt>平均計算量</dt>
+          <dd id="algorithmAverage">O(n^2)</dd>
+        </div>
+        <div class="algorithm-meta-item">
+          <dt>最悪計算量</dt>
+          <dd id="algorithmWorst">O(n^2)</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="sort-panel" aria-label="ソート設定">
@@ -96,8 +107,8 @@
       <div class="action-row">
         <button class="btn-primary" id="startButton" type="button">開始</button>
         <button class="action-button" id="pauseButton" type="button">一時停止</button>
-        <button class="action-button" id="shuffleButton" type="button">シャッフル</button>
-        <button class="action-button" id="resetButton" type="button">リセット</button>
+        <button class="action-button" id="shuffleButton" type="button">並び直す</button>
+        <button class="action-button" id="resetButton" type="button">元の並びに戻す</button>
       </div>
 
       <p class="warning-banner hidden" id="bogoWarning" role="status" aria-live="polite">

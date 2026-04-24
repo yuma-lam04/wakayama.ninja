@@ -31,6 +31,45 @@ const SORT_STATUS = {
   done: "完了"
 };
 
+const ALGORITHM_INFO = {
+  bubble: {
+    title: "バブルソート",
+    summary: "隣どうしを順番に見比べながら、入れ替えを繰り返して整えていく基本的なソートです。",
+    average: "O(n^2)",
+    worst: "O(n^2)"
+  },
+  selection: {
+    title: "選択ソート",
+    summary: "未整列の範囲から毎回いちばん端に置きたい要素を選び、先頭側へ持っていくソートです。",
+    average: "O(n^2)",
+    worst: "O(n^2)"
+  },
+  insertion: {
+    title: "挿入ソート",
+    summary: "左側の整った列に対して、次の要素を正しい位置へ差し込んでいくソートです。",
+    average: "O(n^2)",
+    worst: "O(n^2)"
+  },
+  merge: {
+    title: "マージソート",
+    summary: "いったん細かく分けてから、順序を保ちながらまとめ直す分割統治型のソートです。",
+    average: "O(n log n)",
+    worst: "O(n log n)"
+  },
+  quick: {
+    title: "クイックソート",
+    summary: "基準値をひとつ決めて、それより前後に振り分けながら整えていく高速なソートです。",
+    average: "O(n log n)",
+    worst: "O(n^2)"
+  },
+  bogo: {
+    title: "ボゴソート",
+    summary: "並びが整うまで運任せでシャッフルし続ける、説明するとだいたい止められるソートです。",
+    average: "O((n+1)!)",
+    worst: "終わらないことがあります"
+  }
+};
+
 const state = {
   mode: "mikan",
   order: "desc",
@@ -118,6 +157,10 @@ function clearScheduledWork() {
 
 function cacheDom() {
   ui.algorithmSelect = document.getElementById("algorithmSelect");
+  ui.algorithmTitle = document.getElementById("algorithmTitle");
+  ui.algorithmSummary = document.getElementById("algorithmSummary");
+  ui.algorithmAverage = document.getElementById("algorithmAverage");
+  ui.algorithmWorst = document.getElementById("algorithmWorst");
   ui.modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
   ui.orderInputs = Array.from(document.querySelectorAll('input[name="order"]'));
   ui.sizeField = document.getElementById("sizeField");
@@ -194,9 +237,18 @@ function syncControls() {
   ui.speedValue.textContent = String(state.speed);
   ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
   ui.chartNote.textContent = getChartNote();
+  updateAlgorithmInfo();
   updateBogoWarning();
   updateButtons();
   updateCounters();
+}
+
+function updateAlgorithmInfo() {
+  const info = ALGORITHM_INFO[state.algorithm];
+  ui.algorithmTitle.textContent = info.title;
+  ui.algorithmSummary.textContent = info.summary;
+  ui.algorithmAverage.textContent = info.average;
+  ui.algorithmWorst.textContent = info.worst;
 }
 
 function getChartNote() {
