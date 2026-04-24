@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ソートビジュアライザ | wakayama.ninja</title>
+  <meta name="description" content="みかんと山を並べ替えて眺めるだけの、和歌山ソート可視化ページです。">
+  <meta property="og:title" content="ソートビジュアライザ">
+  <meta property="og:description" content="みかんと山を並べ替えて眺めるだけの、和歌山ソート可視化ページです。">
+  <meta property="og:url" content="https://wakayama.ninja/sort">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-sort-placeholder.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=sort -->
+<!-- /PARTIAL:nav -->
+
+  <main>
+    <header class="site-header">
+<!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
+      <h1>ソートビジュアライザ</h1>
+      <p class="subtitle">誠実な顔で、みかんと山を並べ替えるだけのページです。</p>
+    </header>
+
+    <section class="intro-card">
+      <p class="intro-copy">
+        大きいものが左に来ます。みかんは選果場みたいに、山はやたら律儀に並び替わります。
+      </p>
+    </section>
+
+    <section class="sort-panel" aria-label="ソート設定">
+      <div class="control-grid">
+        <label class="field">
+          <span class="field-label">アルゴリズム</span>
+          <select id="algorithmSelect">
+            <option value="bubble">バブルソート</option>
+            <option value="selection">選択ソート</option>
+            <option value="insertion">挿入ソート</option>
+            <option value="merge">マージソート</option>
+            <option value="quick">クイックソート</option>
+            <option value="bogo">ボゴソート</option>
+          </select>
+        </label>
+
+        <fieldset class="field field-mode">
+          <legend class="field-label">モード</legend>
+          <div class="mode-toggle" role="radiogroup" aria-label="モード切替">
+            <label class="mode-option">
+              <input type="radio" name="mode" value="mikan" checked>
+              <span>みかん</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="mode" value="mountain">
+              <span>山</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="field" id="sizeField">
+          <span class="field-label">
+            要素数
+            <strong id="sizeValue">24</strong>
+          </span>
+          <input id="sizeSlider" type="range" min="5" max="30" value="24">
+        </label>
+
+        <label class="field">
+          <span class="field-label">
+            速度
+            <strong id="speedValue">40</strong>
+          </span>
+          <input id="speedSlider" type="range" min="1" max="100" value="40">
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="startButton" type="button">開始</button>
+        <button class="action-button" id="pauseButton" type="button">一時停止</button>
+        <button class="action-button" id="shuffleButton" type="button">シャッフル</button>
+        <button class="action-button" id="resetButton" type="button">リセット</button>
+      </div>
+
+      <p class="warning-banner hidden" id="bogoWarning" role="status" aria-live="polite">
+        このアルゴリズムは運任せです。要素数が多いと終わりません。
+      </p>
+    </section>
+
+    <section class="status-grid" aria-label="ソート状況">
+      <article class="status-card">
+        <p class="status-label">比較回数</p>
+        <p class="status-value" id="compareCount">0</p>
+      </article>
+      <article class="status-card">
+        <p class="status-label">入れ替え回数</p>
+        <p class="status-value" id="swapCount">0</p>
+      </article>
+      <article class="status-card">
+        <p class="status-label">状態</p>
+        <p class="status-text" id="statusText">待機中</p>
+      </article>
+    </section>
+
+    <section class="chart-card">
+      <div class="chart-heading">
+        <div>
+          <h2>並べ替えのようす</h2>
+          <p id="chartNote">大きいものほど左へ移動します。</p>
+        </div>
+        <div class="legend" aria-label="凡例">
+          <span class="legend-item"><i class="legend-swatch"></i>通常</span>
+          <span class="legend-item"><i class="legend-swatch is-compare"></i>比較中</span>
+          <span class="legend-item"><i class="legend-swatch is-swap"></i>入れ替え中</span>
+          <span class="legend-item"><i class="legend-swatch is-sorted"></i>確定済み</span>
+          <span class="legend-item"><i class="legend-swatch is-pivot"></i>ピボット</span>
+        </div>
+      </div>
+
+      <div class="chart-shell">
+        <div class="chart-grid" aria-hidden="true">
+          <span>100%</span>
+          <span>75%</span>
+          <span>50%</span>
+          <span>25%</span>
+        </div>
+        <div class="chart-bars" id="chartBars" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

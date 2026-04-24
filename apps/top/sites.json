@@ -44,6 +44,17 @@
     "wip": false
   },
   {
+    "key": "sort",
+    "title": "ソートビジュアライザ",
+    "icon": "📊",
+    "description": "みかんと山を並べ替えて眺めるだけのページ",
+    "url": "/sort",
+    "category": "tool",
+    "tags": ["和歌山", "ソート", "可視化"],
+    "added": "2026-04-24",
+    "wip": false
+  },
+  {
     "key": "mikan-quiz",
     "title": "みかんクイズ",
     "icon": "🍊",

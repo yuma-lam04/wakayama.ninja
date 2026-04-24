@@ -1,0 +1,740 @@
+const MOUNTAIN_ITEMS = [
+  { id: "mt-ryujin", label: "龍神岳", value: 1382 },
+  { id: "mt-gomadan", label: "護摩壇山", value: 1372 },
+  { id: "mt-jogamori", label: "城ヶ森山", value: 1269 },
+  { id: "mt-ushimawashi", label: "牛廻山", value: 1207 },
+  { id: "mt-otou", label: "大塔山", value: 1122 },
+  { id: "mt-hoshi", label: "法師山", value: 1120 },
+  { id: "mt-yoryu", label: "楊柳山", value: 1009 },
+  { id: "mt-furumiya", label: "古宮岳", value: 1002 },
+  { id: "mt-yukiike", label: "雪池山", value: 988 },
+  { id: "mt-shirama", label: "白馬山", value: 957 },
+  { id: "mt-eboshi", label: "烏帽子山", value: 909 },
+  { id: "mt-oishigamine", label: "生石ヶ峰", value: 870 },
+  { id: "mt-izumikatsuragi", label: "和泉葛城山", value: 858 },
+  { id: "mt-ryumon", label: "龍門山", value: 756 },
+  { id: "mt-mazuma", label: "真妻山", value: 523 },
+  { id: "mt-unzanpou", label: "雲山峰", value: 490 },
+  { id: "mt-manaitashi", label: "俎石山", value: 420 },
+  { id: "mt-nagusa", label: "名草山", value: 229 },
+  { id: "mt-takatsushi", label: "高津子山", value: 137 },
+  { id: "mt-akiba", label: "秋葉山", value: 73 },
+  { id: "mt-torafusu", label: "虎伏山", value: 49 },
+  { id: "mt-tenpi", label: "天妃山", value: 24 },
+  { id: "mt-imose", label: "妹背山", value: 13 }
+];
+
+const SORT_STATUS = {
+  idle: "待機中",
+  running: "実行中",
+  paused: "一時停止中",
+  done: "完了"
+};
+
+const state = {
+  mode: "mikan",
+  algorithm: "bubble",
+  count: 24,
+  speed: 40,
+  items: [],
+  baselineItems: [],
+  generator: null,
+  running: false,
+  paused: false,
+  timerId: null,
+  frameId: null,
+  status: "idle",
+  compareCount: 0,
+  swapCount: 0,
+  activeIndices: new Set(),
+  swapIndices: new Set(),
+  sortedIndices: new Set(),
+  pivotIndex: null,
+  showAllLabels: false
+};
+
+const ui = {};
+
+function cloneItems(items) {
+  return items.map((item) => ({ ...item }));
+}
+
+function shuffleItems(items) {
+  const next = cloneItems(items);
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+function createMikanItems(count) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `mikan-${index}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+    value: Math.floor(Math.random() * 90) + 10
+  }));
+}
+
+function buildDataset() {
+  if (state.mode === "mountain") {
+    return shuffleItems(MOUNTAIN_ITEMS);
+  }
+  return createMikanItems(state.count);
+}
+
+function setDataset(items) {
+  state.items = cloneItems(items);
+  state.baselineItems = cloneItems(items);
+  resetStepState();
+  renderAll({ animate: false });
+}
+
+function resetStepState() {
+  state.generator = null;
+  state.running = false;
+  state.paused = false;
+  state.status = "idle";
+  state.compareCount = 0;
+  state.swapCount = 0;
+  state.activeIndices = new Set();
+  state.swapIndices = new Set();
+  state.sortedIndices = new Set();
+  state.pivotIndex = null;
+  state.showAllLabels = false;
+  clearScheduledWork();
+}
+
+function clearScheduledWork() {
+  if (state.timerId) {
+    clearTimeout(state.timerId);
+    state.timerId = null;
+  }
+  if (state.frameId) {
+    cancelAnimationFrame(state.frameId);
+    state.frameId = null;
+  }
+}
+
+function cacheDom() {
+  ui.algorithmSelect = document.getElementById("algorithmSelect");
+  ui.modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
+  ui.sizeField = document.getElementById("sizeField");
+  ui.sizeSlider = document.getElementById("sizeSlider");
+  ui.sizeValue = document.getElementById("sizeValue");
+  ui.speedSlider = document.getElementById("speedSlider");
+  ui.speedValue = document.getElementById("speedValue");
+  ui.startButton = document.getElementById("startButton");
+  ui.pauseButton = document.getElementById("pauseButton");
+  ui.shuffleButton = document.getElementById("shuffleButton");
+  ui.resetButton = document.getElementById("resetButton");
+  ui.bogoWarning = document.getElementById("bogoWarning");
+  ui.compareCount = document.getElementById("compareCount");
+  ui.swapCount = document.getElementById("swapCount");
+  ui.statusText = document.getElementById("statusText");
+  ui.chartBars = document.getElementById("chartBars");
+  ui.chartNote = document.getElementById("chartNote");
+}
+
+function bindEvents() {
+  ui.algorithmSelect.addEventListener("change", () => {
+    state.algorithm = ui.algorithmSelect.value;
+    stopAndKeepCurrent();
+    updateBogoWarning();
+    renderAll({ animate: false });
+  });
+
+  ui.modeInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      state.mode = input.value;
+      state.count = state.mode === "mountain" ? MOUNTAIN_ITEMS.length : Number(ui.sizeSlider.value);
+      setDataset(buildDataset());
+      syncControls();
+    });
+  });
+
+  ui.sizeSlider.addEventListener("input", () => {
+    state.count = Number(ui.sizeSlider.value);
+    ui.sizeValue.textContent = String(state.count);
+    stopAndKeepCurrent();
+    setDataset(buildDataset());
+    syncControls();
+  });
+
+  ui.speedSlider.addEventListener("input", () => {
+    state.speed = Number(ui.speedSlider.value);
+    ui.speedValue.textContent = String(state.speed);
+  });
+
+  ui.startButton.addEventListener("click", handleStart);
+  ui.pauseButton.addEventListener("click", pauseSort);
+  ui.shuffleButton.addEventListener("click", handleShuffle);
+  ui.resetButton.addEventListener("click", handleReset);
+}
+
+function syncControls() {
+  ui.algorithmSelect.value = state.algorithm;
+  ui.sizeSlider.value = String(state.count);
+  ui.sizeValue.textContent = String(state.count);
+  ui.speedSlider.value = String(state.speed);
+  ui.speedValue.textContent = String(state.speed);
+  ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
+  ui.chartNote.textContent = state.mode === "mountain"
+    ? "標高が高い山ほど左へ移動します。"
+    : "大きいみかんほど左へ移動します。";
+  updateBogoWarning();
+  updateButtons();
+  updateCounters();
+}
+
+function updateButtons() {
+  ui.startButton.textContent = state.paused ? "再開" : "開始";
+  ui.pauseButton.disabled = !state.running;
+}
+
+function updateCounters() {
+  ui.compareCount.textContent = String(state.compareCount);
+  ui.swapCount.textContent = String(state.swapCount);
+  ui.statusText.textContent = SORT_STATUS[state.status];
+}
+
+function updateBogoWarning() {
+  const count = state.mode === "mountain" ? MOUNTAIN_ITEMS.length : state.count;
+  const show = state.algorithm === "bogo" && count > 8;
+  ui.bogoWarning.classList.toggle("hidden", !show);
+}
+
+function handleStart() {
+  if (state.running) {
+    return;
+  }
+
+  if (state.paused && state.generator) {
+    state.running = true;
+    state.paused = false;
+    state.status = "running";
+    updateButtons();
+    updateCounters();
+    scheduleNextTick(0);
+    return;
+  }
+
+  state.generator = createGenerator(state.algorithm, state.items);
+  state.running = true;
+  state.paused = false;
+  state.status = "running";
+  state.compareCount = 0;
+  state.swapCount = 0;
+  state.activeIndices = new Set();
+  state.swapIndices = new Set();
+  state.sortedIndices = new Set();
+  state.pivotIndex = null;
+  state.showAllLabels = false;
+  updateButtons();
+  updateCounters();
+  renderChart({ animate: false });
+  scheduleNextTick(0);
+}
+
+function pauseSort() {
+  if (!state.running) {
+    return;
+  }
+  clearScheduledWork();
+  state.running = false;
+  state.paused = true;
+  state.status = "paused";
+  updateButtons();
+  updateCounters();
+}
+
+function stopAndKeepCurrent() {
+  clearScheduledWork();
+  state.generator = null;
+  state.running = false;
+  state.paused = false;
+  state.status = "idle";
+  state.activeIndices = new Set();
+  state.swapIndices = new Set();
+  state.sortedIndices = new Set();
+  state.pivotIndex = null;
+  state.showAllLabels = false;
+  updateButtons();
+  updateCounters();
+}
+
+function handleShuffle() {
+  stopAndKeepCurrent();
+  const source = state.mode === "mountain" ? MOUNTAIN_ITEMS : state.items;
+  const next = state.mode === "mountain" ? shuffleItems(source) : shuffleItems(source);
+  setDataset(next);
+  syncControls();
+}
+
+function handleReset() {
+  stopAndKeepCurrent();
+  state.items = cloneItems(state.baselineItems);
+  renderAll({ animate: false });
+}
+
+function finishSort() {
+  clearScheduledWork();
+  state.generator = null;
+  state.running = false;
+  state.paused = false;
+  state.status = "done";
+  state.activeIndices = new Set();
+  state.swapIndices = new Set();
+  state.sortedIndices = new Set(state.items.map((_, index) => index));
+  state.pivotIndex = null;
+  state.showAllLabels = state.mode === "mountain";
+  updateButtons();
+  updateCounters();
+  renderChart({ animate: false });
+}
+
+function scheduleNextTick(delay) {
+  if (!state.running) return;
+  if (delay > 0) {
+    state.timerId = setTimeout(() => {
+      state.timerId = null;
+      state.frameId = requestAnimationFrame(processTick);
+    }, delay);
+    return;
+  }
+  state.frameId = requestAnimationFrame(processTick);
+}
+
+function getSpeedProfile() {
+  if (state.speed <= 70) {
+    const ratio = (state.speed - 1) / 69;
+    return {
+      delay: Math.round(500 - (ratio * 470)),
+      batch: 1,
+      animate: true
+    };
+  }
+
+  const ratio = (state.speed - 71) / 29;
+  return {
+    delay: 0,
+    batch: Math.round(4 + (ratio * 196)),
+    animate: false
+  };
+}
+
+function processTick() {
+  state.frameId = null;
+  if (!state.running || !state.generator) {
+    return;
+  }
+
+  const profile = getSpeedProfile();
+  const frameStart = performance.now();
+  const maxPerFrame = Math.min(state.algorithm === "bogo" ? 1000 : 240, profile.batch);
+  let steps = 0;
+  let animateThisFrame = false;
+
+  while (steps < maxPerFrame) {
+    const next = state.generator.next();
+    if (next.done) {
+      finishSort();
+      return;
+    }
+
+    applyStep(next.value);
+    if (next.value.type === "swap" || next.value.type === "overwrite") {
+      animateThisFrame = animateThisFrame || profile.animate;
+    }
+    steps += 1;
+
+    if (profile.delay > 0) {
+      break;
+    }
+
+    if (performance.now() - frameStart > 12) {
+      break;
+    }
+  }
+
+  renderAll({ animate: animateThisFrame });
+  scheduleNextTick(profile.delay);
+}
+
+function applyStep(step) {
+  state.activeIndices = new Set();
+  state.swapIndices = new Set();
+
+  if (step.type === "compare") {
+    state.compareCount += 1;
+    step.indices.forEach((index) => state.activeIndices.add(index));
+  }
+
+  if (step.type === "swap") {
+    state.swapCount += 1;
+    step.indices.forEach((index) => {
+      state.activeIndices.add(index);
+      state.swapIndices.add(index);
+    });
+  }
+
+  if (step.type === "overwrite") {
+    state.swapCount += 1;
+    step.indices.forEach((index) => {
+      state.activeIndices.add(index);
+      state.swapIndices.add(index);
+    });
+  }
+
+  if (step.type === "sorted") {
+    step.indices.forEach((index) => state.sortedIndices.add(index));
+    state.activeIndices = new Set();
+    state.swapIndices = new Set();
+  }
+
+  if (step.type === "pivot") {
+    state.pivotIndex = step.index;
+  }
+
+  if (step.type === "clearPivot") {
+    state.pivotIndex = null;
+  }
+
+  updateCounters();
+}
+
+function renderAll(options) {
+  updateButtons();
+  updateCounters();
+  updateBogoWarning();
+  renderChart(options);
+}
+
+function renderChart({ animate }) {
+  const before = new Map();
+  if (animate) {
+    ui.chartBars.querySelectorAll(".bar-item").forEach((element) => {
+      before.set(element.dataset.itemId, element.getBoundingClientRect());
+    });
+  }
+
+  const maxValue = Math.max(...state.items.map((item) => item.value), 1);
+  ui.chartBars.style.gridTemplateColumns = `repeat(${state.items.length}, minmax(0, 1fr))`;
+  ui.chartBars.innerHTML = "";
+
+  state.items.forEach((item, index) => {
+    const slot = document.createElement("div");
+    slot.className = "bar-slot";
+
+    const bar = document.createElement("div");
+    bar.className = "bar-item";
+    bar.dataset.itemId = item.id;
+
+    if (state.activeIndices.has(index)) bar.classList.add("is-compare");
+    if (state.swapIndices.has(index)) bar.classList.add("is-swap");
+    if (state.sortedIndices.has(index)) bar.classList.add("is-sorted");
+    if (state.pivotIndex === index) bar.classList.add("is-pivot");
+
+    const shape = document.createElement("div");
+    shape.className = "bar-shape";
+    shape.style.height = `${Math.max((item.value / maxValue) * 100, 6)}%`;
+
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = state.mode === "mountain" ? String(item.value) : `${item.value}`;
+    shape.appendChild(value);
+    bar.appendChild(shape);
+
+    const caption = document.createElement("div");
+    caption.className = "bar-caption";
+
+    if (state.mode === "mountain") {
+      const showLabel = state.showAllLabels || state.activeIndices.has(index) || state.swapIndices.has(index);
+      if (showLabel) {
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = item.label;
+
+        const subValue = document.createElement("span");
+        subValue.className = "bar-subvalue";
+        subValue.textContent = `${item.value}m`;
+        label.appendChild(subValue);
+        caption.appendChild(label);
+      }
+    } else {
+      const tag = document.createElement("span");
+      tag.className = "mikan-tag";
+      tag.textContent = "みかん";
+      caption.appendChild(tag);
+    }
+
+    bar.appendChild(caption);
+    slot.appendChild(bar);
+    ui.chartBars.appendChild(slot);
+  });
+
+  if (!animate) {
+    return;
+  }
+
+  ui.chartBars.querySelectorAll(".bar-item").forEach((element) => {
+    const previous = before.get(element.dataset.itemId);
+    if (!previous) return;
+
+    const current = element.getBoundingClientRect();
+    const deltaX = previous.left - current.left;
+    if (Math.abs(deltaX) < 1) return;
+
+    element.style.transform = `translateX(${deltaX}px)`;
+    requestAnimationFrame(() => {
+      element.style.transform = "";
+    });
+  });
+}
+
+function createGenerator(name, items) {
+  switch (name) {
+    case "selection":
+      return selectionSort(items);
+    case "insertion":
+      return insertionSort(items);
+    case "merge":
+      return mergeSort(items);
+    case "quick":
+      return quickSort(items);
+    case "bogo":
+      return bogoSort(items);
+    case "bubble":
+    default:
+      return bubbleSort(items);
+  }
+}
+
+function* bubbleSort(items) {
+  const length = items.length;
+
+  for (let end = length - 1; end > 0; end -= 1) {
+    let swapped = false;
+    for (let index = 0; index < end; index += 1) {
+      yield { type: "compare", indices: [index, index + 1] };
+      if (items[index].value < items[index + 1].value) {
+        [items[index], items[index + 1]] = [items[index + 1], items[index]];
+        swapped = true;
+        yield { type: "swap", indices: [index, index + 1] };
+      }
+    }
+    yield { type: "sorted", indices: [end] };
+    if (!swapped) {
+      const remaining = [];
+      for (let index = 0; index < end; index += 1) {
+        remaining.push(index);
+      }
+      if (remaining.length) {
+        yield { type: "sorted", indices: remaining };
+      }
+      return;
+    }
+  }
+
+  if (length > 0) {
+    yield { type: "sorted", indices: [0] };
+  }
+}
+
+function* selectionSort(items) {
+  const length = items.length;
+
+  for (let start = 0; start < length; start += 1) {
+    let maxIndex = start;
+
+    for (let index = start + 1; index < length; index += 1) {
+      yield { type: "compare", indices: [maxIndex, index] };
+      if (items[index].value > items[maxIndex].value) {
+        maxIndex = index;
+      }
+    }
+
+    if (maxIndex !== start) {
+      [items[start], items[maxIndex]] = [items[maxIndex], items[start]];
+      yield { type: "swap", indices: [start, maxIndex] };
+    }
+
+    yield { type: "sorted", indices: [start] };
+  }
+}
+
+function* insertionSort(items) {
+  const length = items.length;
+  if (length > 0) {
+    yield { type: "sorted", indices: [0] };
+  }
+
+  for (let index = 1; index < length; index += 1) {
+    const current = items[index];
+    let position = index - 1;
+
+    while (position >= 0) {
+      yield { type: "compare", indices: [position, position + 1] };
+      if (items[position].value >= current.value) {
+        break;
+      }
+      items[position + 1] = items[position];
+      yield { type: "overwrite", indices: [position, position + 1] };
+      position -= 1;
+    }
+
+    items[position + 1] = current;
+    yield { type: "overwrite", indices: [position + 1] };
+
+    const sorted = [];
+    for (let sortedIndex = 0; sortedIndex <= index; sortedIndex += 1) {
+      sorted.push(sortedIndex);
+    }
+    yield { type: "sorted", indices: sorted };
+  }
+}
+
+function* mergeSort(items) {
+  if (items.length <= 1) {
+    if (items.length === 1) {
+      yield { type: "sorted", indices: [0] };
+    }
+    return;
+  }
+
+  const scratch = new Array(items.length);
+  yield* mergeSortRange(items, scratch, 0, items.length - 1);
+
+  const sorted = items.map((_, index) => index);
+  yield { type: "sorted", indices: sorted };
+}
+
+function* mergeSortRange(items, scratch, start, end) {
+  if (start >= end) {
+    return;
+  }
+
+  const mid = Math.floor((start + end) / 2);
+  yield* mergeSortRange(items, scratch, start, mid);
+  yield* mergeSortRange(items, scratch, mid + 1, end);
+  yield* mergeRanges(items, scratch, start, mid, end);
+}
+
+function* mergeRanges(items, scratch, start, mid, end) {
+  let left = start;
+  let right = mid + 1;
+  let write = start;
+
+  while (left <= mid && right <= end) {
+    yield { type: "compare", indices: [left, right] };
+    if (items[left].value >= items[right].value) {
+      scratch[write] = items[left];
+      left += 1;
+    } else {
+      scratch[write] = items[right];
+      right += 1;
+    }
+    write += 1;
+  }
+
+  while (left <= mid) {
+    scratch[write] = items[left];
+    left += 1;
+    write += 1;
+  }
+
+  while (right <= end) {
+    scratch[write] = items[right];
+    right += 1;
+    write += 1;
+  }
+
+  for (let index = start; index <= end; index += 1) {
+    items[index] = scratch[index];
+    yield { type: "overwrite", indices: [index] };
+  }
+}
+
+function* quickSort(items) {
+  if (items.length === 0) {
+    return;
+  }
+  yield* quickSortRange(items, 0, items.length - 1);
+}
+
+function* quickSortRange(items, low, high) {
+  if (low > high) {
+    return;
+  }
+
+  if (low === high) {
+    yield { type: "sorted", indices: [low] };
+    return;
+  }
+
+  const pivotIndex = yield* partition(items, low, high);
+  yield { type: "sorted", indices: [pivotIndex] };
+  yield* quickSortRange(items, low, pivotIndex - 1);
+  yield* quickSortRange(items, pivotIndex + 1, high);
+}
+
+function* partition(items, low, high) {
+  const pivotValue = items[high].value;
+  let storeIndex = low;
+
+  yield { type: "pivot", index: high };
+
+  for (let scan = low; scan < high; scan += 1) {
+    yield { type: "compare", indices: [scan, high] };
+    if (items[scan].value > pivotValue) {
+      if (scan !== storeIndex) {
+        [items[scan], items[storeIndex]] = [items[storeIndex], items[scan]];
+        yield { type: "swap", indices: [scan, storeIndex] };
+      }
+      storeIndex += 1;
+    }
+  }
+
+  if (storeIndex !== high) {
+    [items[storeIndex], items[high]] = [items[high], items[storeIndex]];
+    yield { type: "swap", indices: [storeIndex, high] };
+  }
+
+  yield { type: "clearPivot" };
+  return storeIndex;
+}
+
+function* bogoSort(items) {
+  while (true) {
+    let sorted = true;
+    for (let index = 0; index < items.length - 1; index += 1) {
+      yield { type: "compare", indices: [index, index + 1] };
+      if (items[index].value < items[index + 1].value) {
+        sorted = false;
+        break;
+      }
+    }
+
+    if (sorted) {
+      return;
+    }
+
+    for (let index = items.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      if (swapIndex === index) {
+        continue;
+      }
+      [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+      yield { type: "swap", indices: [index, swapIndex] };
+    }
+  }
+}
+
+function initPage() {
+  cacheDom();
+  bindEvents();
+  setDataset(buildDataset());
+  syncControls();
+}
+
+onReady(initPage);
