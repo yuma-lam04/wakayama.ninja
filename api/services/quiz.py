@@ -406,6 +406,8 @@ def register_ranking(db: Session, payload: RankingRegisterRequest) -> RankingReg
     session = get_session_or_404(db, payload.session_id)
     if session.mode != Mode.ENDLESS.value or session.status != FINISHED_STATUS:
         raise HTTPException(status_code=400, detail="終了済みのエンドレスセッションのみ登録できます。")
+    if session.score <= 0:
+        raise HTTPException(status_code=400, detail="ランキング登録は1問以上正解したセッションのみ可能です。")
 
     nickname = payload.nickname.strip()
     if not nickname:
@@ -460,4 +462,3 @@ def list_rankings(db: Session, limit: int = 20, offset: int = 0) -> RankingListR
         limit=limit,
         offset=offset,
     )
-

@@ -412,6 +412,17 @@ function renderRankingRegister() {
     return;
   }
 
+  if (state.result.score <= 0) {
+    ui.rankingRegisterForm.classList.add("hidden");
+    ui.rankingResult.textContent = "ランキング登録は1問以上正解したときだけ利用できます。";
+    ui.rankingResult.classList.remove("hidden");
+    ui.nicknameInput.disabled = true;
+    ui.registerRankingBtn.disabled = true;
+    return;
+  }
+
+  ui.rankingRegisterForm.classList.remove("hidden");
+
   const registration = state.rankingRegistration;
   if (registration && registration.registered) {
     ui.rankingResult.textContent = registration.message;
@@ -649,6 +660,11 @@ async function handleRegisterRanking() {
     return;
   }
 
+  if (state.result.score <= 0) {
+    showError("ランキング登録は1問以上正解したときだけ利用できます");
+    return;
+  }
+
   const nickname = ui.nicknameInput.value.trim();
   if (!nickname) {
     showError("ニックネームを入力してください");
@@ -758,6 +774,7 @@ function cacheDom() {
   ui.resultScoreTotal = document.getElementById("resultScoreTotal");
   ui.resultScoreLabel = document.getElementById("resultScoreLabel");
   ui.rankingRegister = document.getElementById("rankingRegister");
+  ui.rankingRegisterForm = document.getElementById("rankingRegisterForm");
   ui.nicknameInput = document.getElementById("nicknameInput");
   ui.registerRankingBtn = document.getElementById("registerRankingBtn");
   ui.rankingResult = document.getElementById("rankingResult");

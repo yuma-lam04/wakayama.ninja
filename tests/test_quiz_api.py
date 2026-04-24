@@ -245,7 +245,7 @@ class QuizApiTestCase(unittest.TestCase):
         self.assertIn("和歌山クイズ【地理・初級】2/2問正解！", payload["share_text"])
         self.assertCountEqual([item["question_id"] for item in payload["answers"]], asked_ids)
 
-    def test_endless_ranking_registration_flow(self) -> None:
+    def test_endless_ranking_registration_requires_positive_score(self) -> None:
         start = self.client.post("/api/quiz/start", json={"mode": "endless"})
         self.assertEqual(start.status_code, 200)
         session_id = start.json()["session_id"]
@@ -268,16 +268,58 @@ class QuizApiTestCase(unittest.TestCase):
             "/api/quiz/ranking",
             json={"session_id": session_id, "nickname": "わかやまん"},
         )
+        self.assertEqual(register.status_code, 400)
+        self.assertEqual(register.json()["detail"], "ランキング登録は1問以上正解したセッションのみ可能です。")
+
+    def test_endless_ranking_registration_flow(self) -> None:
+        start = self.client.post("/api/quiz/start", json={"mode": "endless"})
+        self.assertEqual(start.status_code, 200)
+        session_id = start.json()["session_id"]
+
+        question = self.client.get("/api/quiz/question", params={"session_id": session_id})
+        self.assertEqual(question.status_code, 200)
+        first_question_id = question.json()["question_id"]
+
+        answer = self.client.post(
+            "/api/quiz/answer",
+            json={
+                "session_id": session_id,
+                "question_id": first_question_id,
+                "answer": self.answer_map[first_question_id],
+            },
+        )
+        self.assertEqual(answer.status_code, 200)
+        self.assertFalse(answer.json()["is_finished"])
+        self.assertEqual(answer.json()["score"], 1)
+
+        question = self.client.get("/api/quiz/question", params={"session_id": session_id})
+        self.assertEqual(question.status_code, 200)
+        second_question_id = question.json()["question_id"]
+
+        answer = self.client.post(
+            "/api/quiz/answer",
+            json={"session_id": session_id, "question_id": second_question_id, "answer": "__wrong__"},
+        )
+        self.assertEqual(answer.status_code, 200)
+        self.assertTrue(answer.json()["is_finished"])
+        self.assertTrue(answer.json()["game_over"])
+        self.assertEqual(answer.json()["score"], 1)
+
+        register = self.client.post(
+            "/api/quiz/ranking",
+            json={"session_id": session_id, "nickname": "わかやまん"},
+        )
         self.assertEqual(register.status_code, 200)
         self.assertEqual(register.json()["registered"], True)
         self.assertEqual(register.json()["rank"], 1)
+        self.assertEqual(register.json()["score"], 1)
 
         rankings = self.client.get("/api/quiz/ranking")
         self.assertEqual(rankings.status_code, 200)
         payload = rankings.json()
         self.assertEqual(payload["total_entries"], 1)
         self.assertEqual(payload["rankings"][0]["nickname"], "わかやまん")
-        self.assertEqual(payload["rankings"][0]["score"], 0)
+        self.assertEqual(payload["rankings"][0]["score"], 1)
 
 
 if __name__ == "__main__":
