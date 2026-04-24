@@ -35,20 +35,20 @@ const ALGORITHM_INFO = {
   bubble: {
     title: "バブルソート",
     summary: "隣どうしを順番に見比べながら、入れ替えを繰り返して整えていく基本的なソートです。",
-    average: "O(n^2)",
-    worst: "O(n^2)"
+    average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
   },
   selection: {
     title: "選択ソート",
     summary: "未整列の範囲から毎回いちばん端に置きたい要素を選び、先頭側へ持っていくソートです。",
-    average: "O(n^2)",
-    worst: "O(n^2)"
+    average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
   },
   insertion: {
     title: "挿入ソート",
     summary: "左側の整った列に対して、次の要素を正しい位置へ差し込んでいくソートです。",
-    average: "O(n^2)",
-    worst: "O(n^2)"
+    average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
   },
   merge: {
     title: "マージソート",
@@ -60,7 +60,7 @@ const ALGORITHM_INFO = {
     title: "クイックソート",
     summary: "基準値をひとつ決めて、それより前後に振り分けながら整えていく高速なソートです。",
     average: "O(n log n)",
-    worst: "O(n^2)"
+    worst: "O(n<sup>2</sup>)"
   },
   bogo: {
     title: "ボゴソート",
@@ -247,8 +247,8 @@ function updateAlgorithmInfo() {
   const info = ALGORITHM_INFO[state.algorithm];
   ui.algorithmTitle.textContent = info.title;
   ui.algorithmSummary.textContent = info.summary;
-  ui.algorithmAverage.textContent = info.average;
-  ui.algorithmWorst.textContent = info.worst;
+  ui.algorithmAverage.innerHTML = info.average;
+  ui.algorithmWorst.innerHTML = info.worst;
 }
 
 function getChartNote() {
@@ -382,8 +382,8 @@ function scheduleNextTick(delay) {
 }
 
 function getSpeedProfile() {
-  if (state.speed <= 70) {
-    const ratio = (state.speed - 1) / 69;
+  if (state.speed <= 50) {
+    const ratio = (state.speed - 1) / 49;
     return {
       delay: Math.round(500 - (ratio * 470)),
       batch: 1,
@@ -391,10 +391,10 @@ function getSpeedProfile() {
     };
   }
 
-  const ratio = (state.speed - 71) / 29;
+  const ratio = (state.speed - 51) / 49;
   return {
     delay: 0,
-    batch: Math.round(4 + (ratio * 196)),
+    batch: Math.round(6 + (ratio * 194)),
     animate: false
   };
 }
@@ -480,6 +480,7 @@ function applyStep(step) {
 }
 
 function renderAll(options) {
+  updateAlgorithmInfo();
   updateButtons();
   updateCounters();
   updateBogoWarning();
