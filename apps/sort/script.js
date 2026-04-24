@@ -393,8 +393,8 @@ function getSpeedProfile() {
 
   const ratio = (state.speed - 51) / 49;
   return {
-    delay: 0,
-    batch: Math.round(6 + (ratio * 194)),
+    delay: Math.max(8, Math.round(60 - (ratio * 52))),
+    batch: Math.round(2 + (ratio * 10)),
     animate: false
   };
 }
