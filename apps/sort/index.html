@@ -30,7 +30,7 @@
 
     <section class="intro-card">
       <p class="intro-copy">
-        大きいものが左に来ます。山はすべて実在の山です。
+        みかんと山を並べ替えます。山はすべて実在の山で、標高も忠実に再現しています
       </p>
     </section>
 
@@ -62,12 +62,26 @@
           </div>
         </fieldset>
 
+        <fieldset class="field field-mode">
+          <legend class="field-label">並び順</legend>
+          <div class="mode-toggle mode-toggle-order" role="radiogroup" aria-label="並び順切替">
+            <label class="mode-option">
+              <input type="radio" name="order" value="desc" checked>
+              <span>降順</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="order" value="asc">
+              <span>昇順</span>
+            </label>
+          </div>
+        </fieldset>
+
         <label class="field" id="sizeField">
           <span class="field-label">
             要素数
             <strong id="sizeValue">24</strong>
           </span>
-          <input id="sizeSlider" type="range" min="5" max="30" value="24">
+          <input id="sizeSlider" type="range" min="5" max="50" value="24">
         </label>
 
         <label class="field">

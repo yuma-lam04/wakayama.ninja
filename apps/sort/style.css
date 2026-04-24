@@ -120,7 +120,6 @@ main {
 .mode-option input:checked + span {
   background: var(--wa-orange);
   color: var(--wa-white);
-  box-shadow: 0 6px 14px rgba(255, 153, 0, 0.22);
 }
 
 .action-row {
@@ -327,7 +326,6 @@ main {
   align-items: center;
   min-width: 0;
   height: 100%;
-  transition: transform 0.26s ease;
   will-change: transform;
 }
 
@@ -370,16 +368,30 @@ main {
 }
 
 .bar-caption {
+  position: relative;
+  width: 100%;
   margin-top: 0.45rem;
-  min-height: 2.9rem;
+  min-height: 3rem;
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  overflow: visible;
+}
+
+.bar-caption.is-mountain {
+  min-height: 3.4rem;
 }
 
 .bar-label {
-  display: inline-block;
-  max-width: 6rem;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 7rem;
   padding: 0.15rem 0.4rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
@@ -388,6 +400,8 @@ main {
   font-size: 0.64rem;
   line-height: 1.35;
   text-align: center;
+  white-space: nowrap;
+  z-index: 1;
 }
 
 .bar-subvalue {
@@ -397,9 +411,14 @@ main {
 }
 
 .mikan-tag {
-  font-size: 0.72rem;
+  display: inline-block;
+  font-size: 0.66rem;
   color: var(--wa-orange-dark);
-  line-height: 1;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  letter-spacing: 0.08em;
 }
 
 @media (max-width: 900px) {
@@ -449,7 +468,7 @@ main {
   }
 
   .bar-label {
-    max-width: 4.6rem;
+    max-width: 5rem;
     font-size: 0.58rem;
   }
 }

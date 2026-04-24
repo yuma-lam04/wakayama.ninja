@@ -33,6 +33,7 @@ const SORT_STATUS = {
 
 const state = {
   mode: "mikan",
+  order: "desc",
   algorithm: "bubble",
   count: 24,
   speed: 40,
@@ -118,6 +119,7 @@ function clearScheduledWork() {
 function cacheDom() {
   ui.algorithmSelect = document.getElementById("algorithmSelect");
   ui.modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
+  ui.orderInputs = Array.from(document.querySelectorAll('input[name="order"]'));
   ui.sizeField = document.getElementById("sizeField");
   ui.sizeSlider = document.getElementById("sizeSlider");
   ui.sizeValue = document.getElementById("sizeValue");
@@ -153,6 +155,15 @@ function bindEvents() {
     });
   });
 
+  ui.orderInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      state.order = input.value;
+      stopAndKeepCurrent();
+      renderAll({ animate: false });
+    });
+  });
+
   ui.sizeSlider.addEventListener("input", () => {
     state.count = Number(ui.sizeSlider.value);
     ui.sizeValue.textContent = String(state.count);
@@ -174,17 +185,30 @@ function bindEvents() {
 
 function syncControls() {
   ui.algorithmSelect.value = state.algorithm;
+  ui.orderInputs.forEach((input) => {
+    input.checked = input.value === state.order;
+  });
   ui.sizeSlider.value = String(state.count);
   ui.sizeValue.textContent = String(state.count);
   ui.speedSlider.value = String(state.speed);
   ui.speedValue.textContent = String(state.speed);
   ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
-  ui.chartNote.textContent = state.mode === "mountain"
-    ? "標高が高い山ほど左へ移動します。"
-    : "大きいみかんほど左へ移動します。";
+  ui.chartNote.textContent = getChartNote();
   updateBogoWarning();
   updateButtons();
   updateCounters();
+}
+
+function getChartNote() {
+  if (state.mode === "mountain") {
+    return state.order === "desc"
+      ? "標高が高い山ほど左へ移動します。"
+      : "標高が低い山ほど左へ移動します。";
+  }
+
+  return state.order === "desc"
+    ? "大きいみかんほど左へ移動します。"
+    : "小さいみかんほど左へ移動します。";
 }
 
 function updateButtons() {
@@ -266,7 +290,7 @@ function stopAndKeepCurrent() {
 function handleShuffle() {
   stopAndKeepCurrent();
   const source = state.mode === "mountain" ? MOUNTAIN_ITEMS : state.items;
-  const next = state.mode === "mountain" ? shuffleItems(source) : shuffleItems(source);
+  const next = shuffleItems(source);
   setDataset(next);
   syncControls();
 }
@@ -419,6 +443,7 @@ function renderChart({ animate }) {
   }
 
   const maxValue = Math.max(...state.items.map((item) => item.value), 1);
+  const showMikanTag = state.mode === "mikan" && state.items.length <= 30;
   ui.chartBars.style.gridTemplateColumns = `repeat(${state.items.length}, minmax(0, 1fr))`;
   ui.chartBars.innerHTML = "";
 
@@ -447,6 +472,9 @@ function renderChart({ animate }) {
 
     const caption = document.createElement("div");
     caption.className = "bar-caption";
+    if (state.mode === "mountain") {
+      caption.classList.add("is-mountain");
+    }
 
     if (state.mode === "mountain") {
       const showLabel = state.showAllLabels || state.activeIndices.has(index) || state.swapIndices.has(index);
@@ -461,7 +489,7 @@ function renderChart({ animate }) {
         label.appendChild(subValue);
         caption.appendChild(label);
       }
-    } else {
+    } else if (showMikanTag) {
       const tag = document.createElement("span");
       tag.className = "mikan-tag";
       tag.textContent = "みかん";
@@ -485,11 +513,47 @@ function renderChart({ animate }) {
     const deltaX = previous.left - current.left;
     if (Math.abs(deltaX) < 1) return;
 
-    element.style.transform = `translateX(${deltaX}px)`;
-    requestAnimationFrame(() => {
-      element.style.transform = "";
-    });
+    element.animate(
+      [
+        { transform: `translateX(${deltaX}px)` },
+        { transform: "translateX(0)" }
+      ],
+      {
+        duration: 260,
+        easing: "ease"
+      }
+    );
   });
+}
+
+function shouldSwapAdjacent(left, right) {
+  return state.order === "desc"
+    ? left.value < right.value
+    : left.value > right.value;
+}
+
+function shouldShiftRight(previous, current) {
+  return state.order === "desc"
+    ? previous.value < current.value
+    : previous.value > current.value;
+}
+
+function shouldTakeLeft(left, right) {
+  return state.order === "desc"
+    ? left.value >= right.value
+    : left.value <= right.value;
+}
+
+function shouldPlaceBeforePivot(itemValue, pivotValue) {
+  return state.order === "desc"
+    ? itemValue > pivotValue
+    : itemValue < pivotValue;
+}
+
+function isSortedOrder(left, right) {
+  return state.order === "desc"
+    ? left.value >= right.value
+    : left.value <= right.value;
 }
 
 function createGenerator(name, items) {
@@ -517,7 +581,7 @@ function* bubbleSort(items) {
     let swapped = false;
     for (let index = 0; index < end; index += 1) {
       yield { type: "compare", indices: [index, index + 1] };
-      if (items[index].value < items[index + 1].value) {
+      if (shouldSwapAdjacent(items[index], items[index + 1])) {
         [items[index], items[index + 1]] = [items[index + 1], items[index]];
         swapped = true;
         yield { type: "swap", indices: [index, index + 1] };
@@ -545,18 +609,18 @@ function* selectionSort(items) {
   const length = items.length;
 
   for (let start = 0; start < length; start += 1) {
-    let maxIndex = start;
+    let selectedIndex = start;
 
     for (let index = start + 1; index < length; index += 1) {
-      yield { type: "compare", indices: [maxIndex, index] };
-      if (items[index].value > items[maxIndex].value) {
-        maxIndex = index;
+      yield { type: "compare", indices: [selectedIndex, index] };
+      if (shouldSwapAdjacent(items[selectedIndex], items[index])) {
+        selectedIndex = index;
       }
     }
 
-    if (maxIndex !== start) {
-      [items[start], items[maxIndex]] = [items[maxIndex], items[start]];
-      yield { type: "swap", indices: [start, maxIndex] };
+    if (selectedIndex !== start) {
+      [items[start], items[selectedIndex]] = [items[selectedIndex], items[start]];
+      yield { type: "swap", indices: [start, selectedIndex] };
     }
 
     yield { type: "sorted", indices: [start] };
@@ -575,7 +639,7 @@ function* insertionSort(items) {
 
     while (position >= 0) {
       yield { type: "compare", indices: [position, position + 1] };
-      if (items[position].value >= current.value) {
+      if (!shouldShiftRight(items[position], current)) {
         break;
       }
       items[position + 1] = items[position];
@@ -627,7 +691,7 @@ function* mergeRanges(items, scratch, start, mid, end) {
 
   while (left <= mid && right <= end) {
     yield { type: "compare", indices: [left, right] };
-    if (items[left].value >= items[right].value) {
+    if (shouldTakeLeft(items[left], items[right])) {
       scratch[write] = items[left];
       left += 1;
     } else {
@@ -686,7 +750,7 @@ function* partition(items, low, high) {
 
   for (let scan = low; scan < high; scan += 1) {
     yield { type: "compare", indices: [scan, high] };
-    if (items[scan].value > pivotValue) {
+    if (shouldPlaceBeforePivot(items[scan].value, pivotValue)) {
       if (scan !== storeIndex) {
         [items[scan], items[storeIndex]] = [items[storeIndex], items[scan]];
         yield { type: "swap", indices: [scan, storeIndex] };
@@ -709,7 +773,7 @@ function* bogoSort(items) {
     let sorted = true;
     for (let index = 0; index < items.length - 1; index += 1) {
       yield { type: "compare", indices: [index, index + 1] };
-      if (items[index].value < items[index + 1].value) {
+      if (!isSortedOrder(items[index], items[index + 1])) {
         sorted = false;
         break;
       }
