@@ -9,7 +9,7 @@
 | [/top](https://wakayama.ninja/top) | トップ | サイトカード一覧 |
 | [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
 | [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日付シードの擬似ランダムで日替わり、同年内重複なし |
-| [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 7問の質問で県民度を%判定(適当) |
+| [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問の質問で和歌山県民度を%判定 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが画面に降ってくる電卓(物理演算) |
 
 `https://wakayama.ninja/` へのアクセスは nginx で `/top` に301リダイレクト。
@@ -26,11 +26,13 @@ wakayama.ninja/
 │   ├── 404.html                    # 全サイト共通の404ページ(partials対応)
 │   └── 404.css                     # 404ページ専用スタイル
 ├── tools/build-partials.js         # マーカー展開スクリプト
+├── tools/create-site.js            # 新サブサイトひな形生成
 ├── apps/                           # 各サブサイト(/panda, /fortune, /kenmindo, /mikan-calc, /top)
 └── README.md
 ```
 
 各 `apps/<site>/` は原則 `index.html` / `style.css` / `script.js` の3点セット。
+共通ナビの開閉処理は `shared/nav.js` に寄せてある。
 
 ## Partialsの仕組み
 
@@ -55,7 +57,11 @@ wakayama.ninja/
 
 ## 新サブサイト追加時の手順
 
-1. `apps/<site>/` ディレクトリ作って `index.html` / `style.css` / `script.js` を置く
+1. `node tools/create-site.js <site> "<title>" ["subtitle"]` でひな形を作る
+   ```bash
+   node tools/create-site.js mikan-quiz "みかんクイズ" "写真から柑橘品種を当てるクイズ"
+   ```
+   手で作る場合も `apps/<site>/index.html` / `style.css` / `script.js` の3点セットにする
 2. `index.html` の `<head>` に共通CSS読み込みを入れる(`style.css`より前)
    ```html
    <link rel="stylesheet" href="/shared/shared.css">
@@ -65,7 +71,7 @@ wakayama.ninja/
    - `data-key="<site>"` を必ず付ける(active判定で使う)
 5. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
 6. **`apps/top/sites.json` に新サイトのエントリを追加**(トップページのカードに反映される)
-7. `script.js` の冒頭で `initGlobalNav()` を定義し、`DOMContentLoaded` で呼び出す(ハンバーガーメニューの開閉処理)
+7. ページ固有の初期化は `script.js` で `onReady(initPage)` の形にする(`shared/nav.js` が読み込み済みなら使える)
 8. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
 
 4と5は両方更新が必要。どっちか片方忘れがちなので注意。
