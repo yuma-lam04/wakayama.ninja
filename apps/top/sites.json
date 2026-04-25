@@ -64,16 +64,5 @@
     "tags": ["和歌山", "ソート", "可視化"],
     "added": "2026-04-24",
     "wip": false
-  },
-  {
-    "key": "mikan-quiz",
-    "title": "みかんクイズ",
-    "icon": "🍊",
-    "description": "写真から和歌山の柑橘品種を当てるクイズ。みかん好き必見！",
-    "url": "#",
-    "category": "quiz",
-    "tags": ["和歌山", "クイズ", "みかん"],
-    "added": null,
-    "wip": true
   }
 ]
