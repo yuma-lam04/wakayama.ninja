@@ -85,6 +85,11 @@ createFile(
   <meta property="og:description" content="${escapedSubtitle}">
   <meta property="og:url" content="${siteUrl}">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
   <link rel="canonical" href="${siteUrl}">
   <link rel="icon" href="/shared/favicon.png" type="image/png">
   <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
