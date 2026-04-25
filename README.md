@@ -26,6 +26,7 @@ wakayama.ninja/
 │   ├── 404.html                    # 全サイト共通の404ページ(partials対応)
 │   └── 404.css                     # 404ページ専用スタイル
 ├── tools/build-partials.js         # マーカー展開スクリプト
+├── tools/build-sitemap.js          # sites.json から sitemap.xml 生成
 ├── tools/create-site.js            # 新サブサイトひな形生成
 ├── apps/                           # 各サブサイト(/panda, /fortune, /kenmindo, /mikan-calc, /top)
 └── README.md
@@ -118,7 +119,7 @@ node tools/validate-sites.js
    - `data-key="<site>"` を必ず付ける(active判定で使う)
 6. **`_partials/footer.html` の `<ul>` にも同じリンクを追加**
 7. ページ固有の初期化は `script.js` で `onReady(initPage)` の形にする(`shared/nav.js` が読み込み済みなら使える)
-8. ローカルで `node tools/build-partials.js` 走らせて確認 → `git checkout` で戻してからコミット
+8. ローカルで `node tools/build-partials.js` と `node tools/build-sitemap.js` を走らせて確認 → 展開済みHTMLだけ必要に応じて戻し、`apps/sitemap.xml` は更新分としてコミット
 
 5と6は両方更新が必要。どっちか片方忘れがちなので注意。
 
@@ -129,8 +130,9 @@ node tools/validate-sites.js
 `main` への push をトリガーに GitHub Actions が走る。
 
 1. `node tools/build-partials.js` でマーカー展開
-2. `apps/` を `/var/www/html/` に rsync (apps/ 自体は剥がれて配下のディレクトリが直接展開される)
-3. `shared/` を `/var/www/html/shared/` に rsync
+2. `node tools/build-sitemap.js` で sitemap.xml 生成
+3. `apps/` を `/var/www/html/` に rsync (apps/ 自体は剥がれて配下のディレクトリが直接展開される)
+4. `shared/` を `/var/www/html/shared/` に rsync
 
 ## インフラ
 

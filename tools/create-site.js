@@ -39,6 +39,10 @@ function htmlEscape(value) {
     .replace(/"/g, "&quot;");
 }
 
+function jsonString(value) {
+  return JSON.stringify(String(value));
+}
+
 function createFile(filePath, content) {
   fs.writeFileSync(filePath, content, "utf8");
   console.log(`  created: ${path.relative(ROOT, filePath)}`);
@@ -63,6 +67,10 @@ fs.mkdirSync(siteDir, { recursive: true });
 
 const escapedTitle = htmlEscape(title);
 const escapedSubtitle = htmlEscape(subtitle);
+const siteUrl = `https://wakayama.ninja/${siteKey}`;
+const titleJson = jsonString(title);
+const subtitleJson = jsonString(subtitle);
+const siteUrlJson = jsonString(siteUrl);
 
 createFile(
   path.join(siteDir, "index.html"),
@@ -73,6 +81,30 @@ createFile(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapedTitle} | wakayama.ninja</title>
   <meta name="description" content="${escapedSubtitle}">
+  <meta property="og:title" content="${escapedTitle}">
+  <meta property="og:description" content="${escapedSubtitle}">
+  <meta property="og:url" content="${siteUrl}">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="${siteUrl}">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": ${titleJson},
+    "description": ${subtitleJson},
+    "url": ${siteUrlJson},
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -151,4 +183,4 @@ console.log("");
 console.log("next steps:");
 console.log(`  1. apps/top/sites.json に ${siteKey} のカードを追加`);
 console.log("  2. 常設ナビに出したい場合だけ _partials/nav.html と _partials/footer.html を更新");
-console.log("  3. node tools/build-partials.js で確認");
+console.log("  3. node tools/build-partials.js && node tools/build-sitemap.js で確認");
