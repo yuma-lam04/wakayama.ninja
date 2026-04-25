@@ -1,0 +1,178 @@
+// 和歌山クイズ 問題バッチ
+// genre: gourmet / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "金山寺味噌は桶を密閉してから何か月ほど熟成させると湯浅町公式で説明されている？ 半角数字と波ダッシュで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "8~10",
+    "accepted": [
+      "8～10",
+      "8-10",
+      "８～１０",
+      "8〜10",
+      "8から10"
+    ],
+    "input_hint": "例: 1~2",
+    "explanation": "湯浅町公式では、金山寺味噌は桶を密閉してから8〜10か月熟成させてできあがると説明されています。",
+    "source": "湯浅町公式「金山寺味噌」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "金山寺味噌の材料として湯浅町公式が挙げている組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "米・麦・大豆に瓜・茄子・生姜・紫蘇",
+      "米・小豆・栗に柿・梨・桃・山椒",
+      "大豆・塩だけ",
+      "小麦・卵・牛乳・砂糖"
+    ],
+    "answer": "米・麦・大豆に瓜・茄子・生姜・紫蘇",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "湯浅町公式では、金山寺味噌は米・麦・大豆に瓜・茄子・生姜・紫蘇を混ぜて醸造すると説明されています。",
+    "source": "湯浅町公式「金山寺味噌」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "和歌山県のなれずしが日本三大なれずしの一つとされ、約何年以上の歴史があると農水省資料で紹介されている？ 半角数字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "800",
+    "accepted": [
+      "８００",
+      "800年",
+      "800年以上"
+    ],
+    "input_hint": "半角数字で答えてください",
+    "explanation": "農林水産省の郷土料理資料では、和歌山のなれずしは日本三大なれずしの一つといわれ、約800年以上の歴史があると紹介されています。",
+    "source": "農林水産省 うちの郷土料理「なれずし 和歌山県」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "和歌山県のサンマずしで、紀南沖のサンマが使われる時期として県公式が挙げる月を「12月から1月」の形で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "12月から1月",
+    "accepted": [
+      "12月〜1月",
+      "12月～1月",
+      "十二月から一月",
+      "12から1"
+    ],
+    "input_hint": "例: 3月から4月",
+    "explanation": "和歌山県公式のサンマずしレシピでは、12月から1月に紀南沖で獲れる脂の少ないサンマを使うのがポイントとされています。",
+    "source": "和歌山県「サンマずし」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀州備長炭の製炭技術が和歌山県の無形民俗文化財に指定された年はどれ？",
+    "image_path": null,
+    "choices": [
+      "1974年",
+      "1889年",
+      "1945年",
+      "2004年"
+    ],
+    "answer": "1974年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の資料では、紀州備長炭の製炭技術は1974年に和歌山県の無形民俗文化財に指定されたとされています。",
+    "source": "和歌山県「特用林産物（紀州備長炭）」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "湯浅醤油の起源に関係する寺「興国寺」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "こうこくじ",
+    "accepted": [
+      "コウコクジ"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "湯浅醤油の起源説明では、紀州由良の禅寺・興国寺と金山寺味噌の製法が関係します。",
+    "source": "湯浅醤油有限会社「湯浅醤油の歴史と想い」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "熊野牛が和歌山県特産の黒毛和種として命名された年はどれ？",
+    "image_path": null,
+    "choices": [
+      "昭和59年",
+      "明治22年",
+      "平成16年",
+      "令和元年"
+    ],
+    "answer": "昭和59年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県によると、熊野牛は昭和59年に和歌山県特産の黒毛和種として命名されました。",
+    "source": "和歌山県「熊野牛」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "和歌浦湾で獲れたしらすをブランド化した名称を、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "わかしらす",
+    "accepted": [
+      "ワカシラス"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "和歌浦湾で獲れたしらすは「わかしらす」と名付けられ、ブランド化されています。",
+    "source": "和歌山県「わかしらす」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山ラーメンで、具の「なると」の代わりに使われることが多いと公式観光サイトが説明するものはどれ？",
+    "image_path": null,
+    "choices": [
+      "かまぼこ",
+      "ちくわぶ",
+      "油揚げ",
+      "高野豆腐"
+    ],
+    "answer": "かまぼこ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式観光サイトでは、和歌山ラーメンではなるとの代わりにかまぼこが具になることが多いと説明されています。",
+    "source": "和歌山県公式観光サイト「和歌山ラーメンの歴史・特徴を徹底解説」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "有田みかんの歴史で、肥後国八代から小みかんの小木を持ち帰ったとされる人物名を、漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "伊藤孫右衛門",
+    "accepted": [
+      "伊藤孫右衞門",
+      "いとうまごえもん",
+      "イトウマゴエモン"
+    ],
+    "input_hint": "漢字で答えてください",
+    "explanation": "有田みかんの歴史は、天正2年に伊藤孫右衛門が肥後国八代から小みかんの小木を持ち帰ったことに始まるとされています。",
+    "source": "日本農業遺産 有田みかんシステム「みかん栽培の歴史」"
+  }
+]

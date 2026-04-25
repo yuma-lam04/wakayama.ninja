@@ -1,0 +1,179 @@
+// 和歌山クイズ 問題バッチ
+// genre: people / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "日本で初めての口語体童謡「鳩ぽっぽ」の作詞者として知られる、新宮市出身の人物は誰？",
+    "image_path": null,
+    "choices": [
+      "東くめ",
+      "有吉佐和子",
+      "川合小梅",
+      "神中糸子"
+    ],
+    "answer": "東くめ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "東くめは新宮市出身で、「鳩ぽっぽ」の作詞者として知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "「望郷の詩人、作家」とされる、新宮市出身の文学者は誰？",
+    "image_path": null,
+    "choices": [
+      "佐藤春夫",
+      "中上健次",
+      "西村伊作",
+      "北山谿太"
+    ],
+    "answer": "佐藤春夫",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "佐藤春夫は新宮市出身の詩人・作家で、ふるさとを愛した文学者として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "熊野を題材にした作品で知られる、新宮市出身の作家は誰？",
+    "image_path": null,
+    "choices": [
+      "中上健次",
+      "佐藤春夫",
+      "津本陽",
+      "沖野岩三郎"
+    ],
+    "answer": "中上健次",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "中上健次は新宮市出身の作家で、熊野を背景にした文学で知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "那智勝浦町にゆかりがあり、「日本サッカー紹介者」として紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "中村覚之助",
+      "植芝盛平",
+      "西田修平",
+      "古川勝"
+    ],
+    "answer": "中村覚之助",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "中村覚之助は、和歌山県文化情報アーカイブで「サッカー紹介者」として紹介される人物です。",
+    "source": "和歌山県文化情報アーカイブ「紀の国の先人たち」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "新宮市出身で、文化学院の創立者として知られる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "西村伊作",
+      "西村天囚",
+      "杉村楚人冠",
+      "北畠道龍"
+    ],
+    "answer": "西村伊作",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "西村伊作は新宮市出身で、文化学院の創立者として知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "根来寺を開いた新義真言宗の始祖として知られる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "覚鑁上人",
+      "明恵上人",
+      "徳本上人",
+      "木食応其"
+    ],
+    "answer": "覚鑁上人",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "覚鑁上人は新義真言宗の始祖で、根来寺を開いた人物として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "江戸時代の豪商・紀伊国屋文左衛門の出身地として紹介されている町はどこ？",
+    "image_path": null,
+    "choices": [
+      "湯浅町",
+      "広川町",
+      "有田川町",
+      "日高町"
+    ],
+    "answer": "湯浅町",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀伊国屋文左衛門は、わかやま歴史物語で湯浅町出身の江戸時代の豪商として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "合気道の創始者「植芝盛平」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "うえしばもりへい",
+    "accepted": [
+      "うえしば もりへい"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "植芝盛平は田辺市出身の合気道の創始者です。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "明治の外務大臣「陸奥宗光」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "むつむねみつ",
+    "accepted": [
+      "むつ むねみつ"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "陸奥宗光は和歌山市出身で、「カミソリ大臣」と呼ばれた外交官です。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "有田川町出身の明恵上人が、四十年間見た夢を書き綴った記録は何？",
+    "image_path": null,
+    "choices": [
+      "夢記",
+      "古事記",
+      "紀伊続風土記",
+      "南海寄帰内法伝"
+    ],
+    "answer": "夢記",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "明恵上人は、四十年間見た夢を「夢記」に書き綴った人物として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  }
+]

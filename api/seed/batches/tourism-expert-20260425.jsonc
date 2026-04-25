@@ -1,0 +1,181 @@
+// 和歌山クイズ 問題バッチ
+// genre: tourism / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "紀三井寺の正式な寺号「金剛宝寺護国院」のうち、通称ではない寺号部分を漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "金剛宝寺護国院",
+    "accepted": [
+      "金剛宝寺",
+      "紀三井山金剛宝寺護国院"
+    ],
+    "input_hint": "漢字で答えてください",
+    "explanation": "紀三井寺は通称で、正式には紀三井山金剛宝寺護国院とされます。",
+    "source": "紀三井寺公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "那智山青岸渡寺は、西国三十三所の何番札所？",
+    "image_path": null,
+    "choices": [
+      "第1番",
+      "第2番",
+      "第3番",
+      "第33番"
+    ],
+    "answer": "第1番",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智山青岸渡寺は西国三十三所の第1番札所です。",
+    "source": "那智山青岸渡寺公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "粉河寺は、西国三十三所の何番札所？",
+    "image_path": null,
+    "choices": [
+      "第3番",
+      "第1番",
+      "第7番",
+      "第33番"
+    ],
+    "answer": "第3番",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "粉河寺は西国三十三所の第3番札所として知られています。",
+    "source": "粉河寺公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "道成寺の絵解きで特に知られる物語はどれ？",
+    "image_path": null,
+    "choices": [
+      "安珍・清姫伝説",
+      "浦島太郎",
+      "羽衣伝説",
+      "酒呑童子"
+    ],
+    "answer": "安珍・清姫伝説",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "道成寺は安珍・清姫伝説に関わる絵解き説法で知られる寺です。",
+    "source": "道成寺公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "高野山奥之院で、弘法大師御廟の手前にある最も神聖な橋として知られるのはどれ？",
+    "image_path": null,
+    "choices": [
+      "御廟橋",
+      "一の橋",
+      "極楽橋",
+      "二の橋"
+    ],
+    "answer": "御廟橋",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "奥之院では御廟橋から先が弘法大師御廟の聖域とされ、参拝時の作法も重視されます。",
+    "source": "高野山宿坊協会・高野山観光協会「奥之院」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "高野山と熊野本宮大社を結ぶ熊野古道のルートはどれ？",
+    "image_path": null,
+    "choices": [
+      "小辺路",
+      "大辺路",
+      "中辺路",
+      "伊勢路"
+    ],
+    "answer": "小辺路",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "小辺路は高野山と熊野本宮大社を結ぶ、熊野古道の山深い参詣道です。",
+    "source": "和歌山県公式観光サイト「熊野古道」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "小辺路の難所として知られ、天空の郷とも結びつけて紹介される峠はどれ？",
+    "image_path": null,
+    "choices": [
+      "果無峠",
+      "箱根峠",
+      "暗峠",
+      "馬籠峠"
+    ],
+    "answer": "果無峠",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "果無峠は熊野古道小辺路の代表的な峠の一つで、果無集落周辺の景観でも知られます。",
+    "source": "田辺市熊野ツーリズムビューロー「小辺路」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "根来寺の大塔は、文化財指定としてどれにあたる？",
+    "image_path": null,
+    "choices": [
+      "国宝",
+      "重要文化的景観",
+      "登録有形文化財",
+      "特別天然記念物"
+    ],
+    "answer": "国宝",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺の大塔は日本最大級の木造多宝塔で、国宝に指定されています。",
+    "source": "根来寺公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山城西之丸庭園にある、斜めに架かる屋根付きの橋はどれ？",
+    "image_path": null,
+    "choices": [
+      "御橋廊下",
+      "通天橋",
+      "二条橋",
+      "蓬莱橋"
+    ],
+    "answer": "御橋廊下",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "御橋廊下は和歌山城西之丸庭園付近にある、堀に斜めに架かる屋根付きの橋です。",
+    "source": "和歌山城公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "湯の峰温泉の「つぼ湯」が世界遺産として登録された際の役割を表す言葉「熊野詣の何場」か、漢字3文字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "湯垢離場",
+    "accepted": [
+      "ゆごりば",
+      "ユゴリバ"
+    ],
+    "input_hint": "漢字3文字、またはひらがなで答えてください",
+    "explanation": "つぼ湯は熊野詣の湯垢離場として世界遺産に登録されています。",
+    "source": "熊野本宮観光協会「湯の峰温泉 つぼ湯」"
+  }
+]

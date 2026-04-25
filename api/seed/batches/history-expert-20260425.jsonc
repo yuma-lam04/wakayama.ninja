@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: history / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "天正13年の和歌山城築城で、普請奉行の一人として名が見える武将は誰？",
+    "image_path": null,
+    "choices": [
+      "藤堂高虎",
+      "黒田官兵衛",
+      "加藤清正",
+      "石田三成"
+    ],
+    "answer": "藤堂高虎",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山城築城では、藤堂高虎らが普請奉行を務めたとされています。",
+    "source": "和歌山市文化財課「和歌山城」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山城が築かれた岡山は、別名で何と呼ばれる？",
+    "image_path": null,
+    "choices": [
+      "虎伏山",
+      "天香具山",
+      "生駒山",
+      "葛城山"
+    ],
+    "answer": "虎伏山",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山城は岡山、または虎伏山の峰に築かれた城です。",
+    "source": "和歌山市文化財課「和歌山城」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "根来寺杉の坊算長が種子島で学び、根来に持ち帰ったとされる技術はどれ？",
+    "image_path": null,
+    "choices": [
+      "鉄砲と火薬の製法",
+      "活版印刷",
+      "南蛮菓子の製法",
+      "羅針盤の製法"
+    ],
+    "answer": "鉄砲と火薬の製法",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺杉の坊算長、または津田監物は、種子島で鉄砲と火薬の製法を学び根来へ持ち帰ったとされています。",
+    "source": "岩出市「根来寺の歴史」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "根来寺の前身とされる大伝法院が高野山に開かれた年はどれ？",
+    "image_path": null,
+    "choices": [
+      "長承元年（1132年）",
+      "大宝元年（701年）",
+      "弘仁7年（816年）",
+      "元和5年（1619年）"
+    ],
+    "answer": "長承元年（1132年）",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺は、覚鑁が長承元年に高野山に開いた大伝法院を始まりとするとされています。",
+    "source": "和歌山歴史物語100「中世に花開いた一大宗教都市、根來寺」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "道成寺の創建年として公式サイトで示されている年はどれ？",
+    "image_path": null,
+    "choices": [
+      "大宝元年（701年）",
+      "天平13年（741年）",
+      "弘仁7年（816年）",
+      "延長6年（928年）"
+    ],
+    "answer": "大宝元年（701年）",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "道成寺は、大宝元年、西暦701年創建と紹介されています。",
+    "source": "道成寺公式"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "安珍・清姫の物語で、安珍が一夜の宿を求めたとされる場所はどこ？",
+    "image_path": null,
+    "choices": [
+      "牟婁郡真砂",
+      "那賀郡粉河",
+      "有田郡湯浅",
+      "海部郡雑賀"
+    ],
+    "answer": "牟婁郡真砂",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "安珍・清姫の物語は、熊野詣の途中で安珍が牟婁郡真砂の庄司の家に宿を求めたことから始まるとされます。",
+    "source": "和歌山歴史物語100「道成寺縁起」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "関ヶ原の戦い後、新宮の地に入って新宮城の築城を開始した浅野氏の重臣は誰？",
+    "image_path": null,
+    "choices": [
+      "浅野忠吉",
+      "浅野長政",
+      "浅野幸長",
+      "水野重仲"
+    ],
+    "answer": "浅野忠吉",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "関ヶ原の戦い後、浅野幸長の重臣である浅野忠吉が新宮に入り、翌年に新宮城の築城を開始しました。",
+    "source": "新宮市「新宮城跡の紹介」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀伊国分寺の伽藍配置が類似すると説明されている国分寺はどれ？",
+    "image_path": null,
+    "choices": [
+      "讃岐国分寺",
+      "武蔵国分寺",
+      "陸奥国分寺",
+      "大和国分寺"
+    ],
+    "answer": "讃岐国分寺",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀伊国分寺跡は、同じ南海道に含まれる讃岐国分寺とほぼ同様の伽藍配置とされています。",
+    "source": "和歌山県文化財ガイド「紀伊国分寺跡」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀州藩の新宮領を10代にわたって支配した付家老の家はどれ？",
+    "image_path": null,
+    "choices": [
+      "水野家",
+      "安藤家",
+      "桑山家",
+      "浅野家"
+    ],
+    "answer": "水野家",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "新宮城には付家老の水野重仲が入り、その後、水野家は10代にわたり新宮領を支配しました。",
+    "source": "新宮市「新宮城跡の紹介」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀伊国分寺の創建地として説明される地形はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀の川平野の河岸段丘上",
+      "熊野灘沿いの砂州上",
+      "高野山の山頂部",
+      "和歌浦湾の干潟上"
+    ],
+    "answer": "紀の川平野の河岸段丘上",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀伊国分寺は、紀の川平野の河岸段丘上に創建されたと説明されています。",
+    "source": "和歌山県文化財ガイド「紀伊国分寺跡」"
+  }
+]

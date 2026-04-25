@@ -1,0 +1,183 @@
+// 和歌山クイズ 問題バッチ
+// genre: nature / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "那智原始林の面積として紹介される、おおよその広さはどれ？",
+    "image_path": null,
+    "choices": [
+      "約33.5ha",
+      "約3.5ha",
+      "約335ha",
+      "約1,335ha"
+    ],
+    "answer": "約33.5ha",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智原始林は那智大滝の東側一帯に広がる約33.5haの森林です。",
+    "source": "和歌山県世界遺産センター「那智大滝・那智原始林」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "串本沿岸海域がラムサール条約湿地に登録された時期はいつ？",
+    "image_path": null,
+    "choices": [
+      "2005年11月",
+      "1995年4月",
+      "2015年7月",
+      "1985年12月"
+    ],
+    "answer": "2005年11月",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本沿岸海域は、2005年11月にラムサール条約湿地として登録されました。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "串本沿岸海域で、テーブル状の群落が知られるサンゴはどれ？",
+    "image_path": null,
+    "choices": [
+      "クシハダミドリイシ",
+      "アオサンゴ",
+      "ベニサンゴ",
+      "エダミドリイシ"
+    ],
+    "answer": "クシハダミドリイシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本沿岸海域では、テーブル状のクシハダミドリイシの群落が紹介されています。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県の県立自然公園はいくつある？",
+    "image_path": null,
+    "choices": [
+      "12",
+      "4",
+      "8",
+      "20"
+    ],
+    "answer": "12",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県には、龍門山・生石高原・白崎海岸など12の県立自然公園があります。",
+    "source": "和歌山県公式「和歌山県の自然公園」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "ナンキセダカコブヤハズカミキリの生息地として紹介される山系はどれ？",
+    "image_path": null,
+    "choices": [
+      "大塔山系",
+      "六甲山系",
+      "鈴鹿山脈",
+      "阿蘇山系"
+    ],
+    "answer": "大塔山系",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "ナンキセダカコブヤハズカミキリは、大塔山系を中心とした地域に分布する和歌山県固有の昆虫として紹介されています。",
+    "source": "和歌山県文化財センター「ナンキセダカコブヤハズカミキリ生息地」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "田辺市の国指定記念物で、富田川に関係するものはどれ？",
+    "image_path": null,
+    "choices": [
+      "オオウナギ生息地",
+      "タンチョウ繁殖地",
+      "ニホンザル群棲地",
+      "アザラシ渡来地"
+    ],
+    "answer": "オオウナギ生息地",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺市の指定文化財一覧では、富田川のオオウナギ生息地が国指定の記念物として掲載されています。",
+    "source": "田辺市公式「田辺市の指定文化財－記念物－」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "古座川の一枚岩は、およそ何年前の火山活動に関係してできた岩体とされる？",
+    "image_path": null,
+    "choices": [
+      "約1500万年前",
+      "約150万年前",
+      "約1億5000万年前",
+      "約15万年前"
+    ],
+    "answer": "約1500万年前",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "一枚岩は、約1500万年前の南紀熊野の大規模な火山活動に関係する火砕岩からできたと説明されています。",
+    "source": "南紀熊野ジオパーク「古座川の一枚岩」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州犬に多い特徴として、和歌山県教育委員会が紹介しているものはどれ？",
+    "image_path": null,
+    "choices": [
+      "後足に狼爪を持つものが多い",
+      "耳が完全に垂れている",
+      "毛色は必ず黒だけ",
+      "水かきが発達している"
+    ],
+    "answer": "後足に狼爪を持つものが多い",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州犬は、後足に5本目の爪である狼爪を持つものが多いことが特徴として紹介されています。",
+    "source": "和歌山県教育委員会「国指定天然記念物 紀州犬」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "世界最北級の大サンゴ群生域がある海域「串本沿岸海域」の主な要因となる暖流を、漢字2文字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "黒潮",
+    "accepted": [
+      "くろしお",
+      "クロシオ"
+    ],
+    "input_hint": "漢字2文字で答えてください",
+    "explanation": "串本沿岸海域は黒潮の強い影響下にあり、サンゴや熱帯性生物が多く見られます。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "高野龍神国定公園の護摩壇山で、冬に見られるものとして紹介される自然現象はどれ？",
+    "image_path": null,
+    "choices": [
+      "樹氷",
+      "流氷",
+      "オーロラ",
+      "間欠泉"
+    ],
+    "answer": "樹氷",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "高野龍神国定公園の護摩壇山では、冬に樹氷が見られるなど、県内では珍しい山岳地として紹介されています。",
+    "source": "和歌山県公式「高野龍神国定公園」"
+  }
+]

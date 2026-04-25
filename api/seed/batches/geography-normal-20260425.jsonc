@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: geography / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県にある「市」はいくつ？",
+    "image_path": null,
+    "choices": [
+      "9市",
+      "6市",
+      "12市",
+      "15市"
+    ],
+    "answer": "9市",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県内の市は、和歌山市・海南市・橋本市・有田市・御坊市・田辺市・新宮市・紀の川市・岩出市の9市です。",
+    "source": "和歌山県公式「関連リンク 市町村」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県内で唯一の村はどこ？",
+    "image_path": null,
+    "choices": [
+      "北山村",
+      "十津川村",
+      "上北山村",
+      "天川村"
+    ],
+    "answer": "北山村",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の町村一覧にある村は北山村だけです。十津川村・上北山村・天川村はいずれも奈良県の村です。",
+    "source": "和歌山県公式「関連リンク 市町村」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の南側が接している海域はどれ？",
+    "image_path": null,
+    "choices": [
+      "熊野灘",
+      "日本海",
+      "東京湾",
+      "鹿児島湾"
+    ],
+    "answer": "熊野灘",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は南で熊野灘に接しています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀の川は和歌山市でどの海域に注ぐ？",
+    "image_path": null,
+    "choices": [
+      "紀伊水道",
+      "熊野灘",
+      "大阪湾",
+      "伊勢湾"
+    ],
+    "answer": "紀伊水道",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀の川は奈良県から和歌山県へ流れ、和歌山市で紀伊水道に注ぎます。",
+    "source": "国土交通省 近畿地方整備局「紀の川水系 紀の川」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の最高峰はどれ？",
+    "image_path": null,
+    "choices": [
+      "龍神岳",
+      "高野山",
+      "那智山",
+      "生石ヶ峰"
+    ],
+    "answer": "龍神岳",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の最高峰は、標高1,382mの龍神岳です。",
+    "source": "龍神村観光協会「龍神岳トレッキング」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県にある「町」はいくつ？",
+    "image_path": null,
+    "choices": [
+      "20町",
+      "12町",
+      "15町",
+      "25町"
+    ],
+    "answer": "20町",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の市町村は9市20町1村で、町は20あります。",
+    "source": "和歌山県市町村振興協会「協会概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の市町村数は合計いくつ？",
+    "image_path": null,
+    "choices": [
+      "30市町村",
+      "24市町村",
+      "33市町村",
+      "39市町村"
+    ],
+    "answer": "30市町村",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は9市20町1村、合計30市町村で構成されています。",
+    "source": "和歌山県市町村振興協会「協会概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山市など和歌山県北部の気候は、主にどれに分類される？",
+    "image_path": null,
+    "choices": [
+      "瀬戸内海式気候",
+      "日本海側気候",
+      "亜寒帯気候",
+      "高山気候"
+    ],
+    "answer": "瀬戸内海式気候",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山市など県北部は瀬戸内海式気候に属し、年間を通じて天気や湿度が比較的安定しています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県南部の気候は、主にどれに分類される？",
+    "image_path": null,
+    "choices": [
+      "太平洋岸式気候",
+      "日本海側気候",
+      "内陸性気候",
+      "ツンドラ気候"
+    ],
+    "answer": "太平洋岸式気候",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県南部は太平洋岸式気候に属し、黒潮の影響を受けて温暖です。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県公式資料で、県内の長い川1位として挙げられている川はどれ？",
+    "image_path": null,
+    "choices": [
+      "熊野川",
+      "紀の川",
+      "日高川",
+      "有田川"
+    ],
+    "answer": "熊野川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式資料では、長い川の1位として全長183.0kmの熊野川が挙げられています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  }
+]

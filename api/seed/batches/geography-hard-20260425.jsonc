@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: geography / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県内で、面積が最も大きい市町村はどこ？",
+    "image_path": null,
+    "choices": [
+      "田辺市",
+      "和歌山市",
+      "新宮市",
+      "有田川町"
+    ],
+    "answer": "田辺市",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺市の総面積は約1,026.89平方キロメートルで、和歌山県全域の約22％を占め、県内第1位です。",
+    "source": "田辺市公式「田辺市の概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県北山村を囲んでいる県の組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "奈良県と三重県",
+      "大阪府と奈良県",
+      "三重県と滋賀県",
+      "奈良県と京都府"
+    ],
+    "answer": "奈良県と三重県",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "北山村は和歌山県に属しながら、周囲を奈良県と三重県の市町村に囲まれた飛び地の村です。",
+    "source": "北山村公式「北山村って？」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀の川の源流とされる場所はどこ？",
+    "image_path": null,
+    "choices": [
+      "大台ヶ原",
+      "高野山",
+      "潮岬",
+      "生石高原"
+    ],
+    "answer": "大台ヶ原",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀の川は奈良県吉野郡川上村の大台ヶ原に源を発し、紀伊半島を貫流します。",
+    "source": "国土交通省 近畿地方整備局「紀の川水系 紀の川」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県の古い国名「紀の国」は、もともと何に由来するといわれている？",
+    "image_path": null,
+    "choices": [
+      "木の国",
+      "霧の国",
+      "黄の国",
+      "城の国"
+    ],
+    "answer": "木の国",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は森林が広く、古くは「木の国」と呼ばれたことが「紀の国」につながったといわれています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "現在の田辺市は、田辺市・龍神村・中辺路町・大塔村・本宮町の合併により、いつ誕生した？",
+    "image_path": null,
+    "choices": [
+      "2005年5月1日",
+      "1995年5月1日",
+      "2010年4月1日",
+      "2001年4月1日"
+    ],
+    "answer": "2005年5月1日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "現在の田辺市は、2005年5月1日に1市2町2村が合併して誕生しました。",
+    "source": "田辺市公式「田辺市の概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県公式資料で、県内の長い川2位として挙げられている川はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀の川",
+      "熊野川",
+      "日高川",
+      "有田川"
+    ],
+    "answer": "紀の川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式資料では、長い川の2位として全長136.0kmの紀の川が挙げられています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県公式資料で、県内の長い川3位として挙げられている川はどれ？",
+    "image_path": null,
+    "choices": [
+      "日高川",
+      "紀の川",
+      "熊野川",
+      "富田川"
+    ],
+    "answer": "日高川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式資料では、長い川の3位として全長127.0kmの日高川が挙げられています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県公式資料で、龍神岳に次いで2番目に高い山として挙げられているのはどれ？",
+    "image_path": null,
+    "choices": [
+      "護摩壇山",
+      "高野山",
+      "生石ヶ峰",
+      "飯盛山"
+    ],
+    "answer": "護摩壇山",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式資料では、県内の高い山2位として標高1,372mの護摩壇山が挙げられています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "田辺市公式サイトで示されている、田辺市のおおよその東西・南北の長さはどれ？",
+    "image_path": null,
+    "choices": [
+      "東西約46km・南北約47km",
+      "東西約16km・南北約17km",
+      "東西約76km・南北約77km",
+      "東西約106km・南北約107km"
+    ],
+    "answer": "東西約46km・南北約47km",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺市公式サイトでは、総面積の説明とともに東西約46km、南北約47kmと紹介されています。",
+    "source": "田辺市公式「田辺市の概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀の川流域は、主にどの2県にまたがっている？",
+    "image_path": null,
+    "choices": [
+      "和歌山県と奈良県",
+      "和歌山県と大阪府",
+      "和歌山県と三重県",
+      "奈良県と三重県"
+    ],
+    "answer": "和歌山県と奈良県",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "国土交通省の河川概要では、紀の川流域は和歌山県・奈良県の両県にまたがるとされています。",
+    "source": "国土交通省「紀の川 - 河川概要」"
+  }
+]

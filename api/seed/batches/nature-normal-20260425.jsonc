@@ -1,0 +1,181 @@
+// 和歌山クイズ 問題バッチ
+// genre: nature / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "串本海中公園を含み、ラムサール条約湿地に登録された海域名は？ 漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "串本沿岸海域",
+    "accepted": [
+      "くしもとえんがんかいいき"
+    ],
+    "input_hint": "漢字で答えてください",
+    "explanation": "串本海中公園を含む串本沿岸海域は、2005年11月にラムサール条約湿地に登録されました。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "串本沿岸海域で世界最北級の大群生地があるとされる生物はどれ？",
+    "image_path": null,
+    "choices": [
+      "サンゴ",
+      "マングローブ",
+      "流氷プランクトン",
+      "ラッコ"
+    ],
+    "answer": "サンゴ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本沿岸海域には、世界最北の大サンゴ群生域があると紹介されています。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の県の木ウバメガシは、何科の常緑樹？",
+    "image_path": null,
+    "choices": [
+      "ブナ科",
+      "マツ科",
+      "モクセイ科",
+      "バラ科"
+    ],
+    "answer": "ブナ科",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "ウバメガシはブナ科の常緑樹で、紀南地方に多く見られる木です。",
+    "source": "和歌山県公式「和歌山県のシンボル」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "高野龍神国定公園の護摩壇山に残る自然林として紹介される組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "ブナ・ツガ",
+      "サクラ・ウメ",
+      "マツ・ヤシ",
+      "スギ・ソテツ"
+    ],
+    "answer": "ブナ・ツガ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "高野龍神国定公園の護摩壇山には、ブナ・ツガの自然林が残されています。",
+    "source": "和歌山県公式「高野龍神国定公園」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "那智原始林は、古くからどのような林として保護されてきた？",
+    "image_path": null,
+    "choices": [
+      "禁伐林",
+      "植林実験林",
+      "みかん畑",
+      "塩田跡"
+    ],
+    "answer": "禁伐林",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智原始林は古くから熊野那智大社の禁伐林として保護され、原生的な姿を残しています。",
+    "source": "和歌山県世界遺産センター「那智大滝・那智原始林」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "2018年に紀伊半島南部で新種として発表された野生のサクラはどれ？",
+    "image_path": null,
+    "choices": [
+      "クマノザクラ",
+      "ソメイヨシノ",
+      "ヤエザクラ",
+      "カワヅザクラ"
+    ],
+    "answer": "クマノザクラ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "クマノザクラは紀伊半島南部に分布する野生のサクラで、2018年に新種として発表されました。",
+    "source": "森林総合研究所「紀伊半島から新種、クマノザクラを発見」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "紀伊半島南部に自生する希少な花「キイジョウロウホトトギス」を、カタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "キイジョウロウホトトギス",
+    "accepted": [
+      "きいじょうろうほととぎす",
+      "紀伊上臈杜鵑草",
+      "キイジョウロウホトトギス"
+    ],
+    "input_hint": "カタカナで答えてください",
+    "explanation": "キイジョウロウホトトギスは紀伊半島南部だけに自生する希少な花として紹介されています。",
+    "source": "古座川町観光協会「一枚岩」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県にある国立公園の組み合わせとして正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "吉野熊野国立公園・瀬戸内海国立公園",
+      "阿寒摩周国立公園・知床国立公園",
+      "霧島錦江湾国立公園・西表石垣国立公園",
+      "大山隠岐国立公園・足摺宇和海国立公園"
+    ],
+    "answer": "吉野熊野国立公園・瀬戸内海国立公園",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県には吉野熊野と瀬戸内海の2つの国立公園があります。",
+    "source": "和歌山県公式「和歌山県の自然公園」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州犬について正しい説明はどれ？",
+    "image_path": null,
+    "choices": [
+      "主に猟犬として飼育されてきた日本犬",
+      "南米原産の牧羊犬",
+      "海で魚を追い込むための犬",
+      "大型のそり犬"
+    ],
+    "answer": "主に猟犬として飼育されてきた日本犬",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州犬は和歌山県や三重県の各地で、主に猟犬として飼育されてきた日本犬です。",
+    "source": "和歌山県教育委員会「国指定天然記念物 紀州犬」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "古座川町の一枚岩は、何の指定を受けている？",
+    "image_path": null,
+    "choices": [
+      "国の天然記念物",
+      "国宝建造物",
+      "重要無形民俗文化財",
+      "特別史跡"
+    ],
+    "answer": "国の天然記念物",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "古座川町の一枚岩は、国の天然記念物に指定されています。",
+    "source": "和歌山県公式「一枚岩」"
+  }
+]

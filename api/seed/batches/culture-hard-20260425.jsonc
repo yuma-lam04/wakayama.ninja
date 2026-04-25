@@ -1,0 +1,186 @@
+// 和歌山クイズ 問題バッチ
+// genre: culture / difficulty: hard / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "那智の火祭で登場する扇神輿は何体？",
+    "image_path": null,
+    "choices": [
+      "12体",
+      "3体",
+      "7体",
+      "88体"
+    ],
+    "answer": "12体",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の火祭では、熊野十二所権現を表す十二体の扇神輿が登場します。",
+    "source": "熊野那智大社「熊野那智大社例大祭（扇祭）（那智の火祭）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "田辺祭の宵宮で神輿に従う笠鉾は何基とされる？",
+    "image_path": null,
+    "choices": [
+      "8基",
+      "3基",
+      "12基",
+      "24基"
+    ],
+    "answer": "8基",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺祭では、神輿が7町内8基の笠鉾を従えて巡行します。",
+    "source": "和歌山県文化遺産課「田辺祭」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "田辺祭が行われる日程として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "7月24日・25日",
+      "1月1日・2日",
+      "5月3日・4日",
+      "11月22日・23日"
+    ],
+    "answer": "7月24日・25日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺祭は闘鶏神社の例大祭で、7月24日・25日に行われます。",
+    "source": "和歌山県文化遺産課「田辺祭」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "河内祭で国の重要無形民俗文化財に指定されている組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "御舟行事と古座獅子",
+      "笠鉾と潮垢離",
+      "傘踊りと盆踊り",
+      "鵜飼と筏流し"
+    ],
+    "answer": "御舟行事と古座獅子",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "河内祭では、御舟行事と古座獅子が国の重要無形民俗文化財に指定されています。",
+    "source": "和歌山県公式観光サイト「熊野の夏祭り」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "杉野原の御田舞で最初に行われる、褌姿の男たちが柴燈の周りで足踏みする行事はどれ？",
+    "image_path": null,
+    "choices": [
+      "裸苗押し",
+      "水迎え",
+      "田植子送り",
+      "笠鉾揃え"
+    ],
+    "answer": "裸苗押し",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "杉野原の御田舞では、まず「裸苗押し」が行われ、その後に御田の舞が演じられます。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "杉野原の御田舞の起源について、町の説明で考えられている時代はどれ？",
+    "image_path": null,
+    "choices": [
+      "室町時代",
+      "明治時代",
+      "昭和時代",
+      "平成時代"
+    ],
+    "answer": "室町時代",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "杉野原の御田舞は、詞章などから起源が室町時代にさかのぼると考えられています。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "花園の御田舞が行われる大日堂はどの寺にある？",
+    "image_path": null,
+    "choices": [
+      "遍照寺",
+      "道成寺",
+      "紀三井寺",
+      "青岸渡寺"
+    ],
+    "answer": "遍照寺",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "花園の御田舞は、かつらぎ町花園梁瀬の遍照寺大日堂で行われます。",
+    "source": "和歌山県文化遺産課「花園の御田舞」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "粟生のおも講は、もともと何軒の家による講とされる？",
+    "image_path": null,
+    "choices": [
+      "13軒",
+      "3軒",
+      "7軒",
+      "88軒"
+    ],
+    "answer": "13軒",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "粟生のおも講は、室町時代初期に村造りをした13軒の家によって受け継がれてきたとされます。",
+    "source": "和歌山県文化遺産課「粟生のおも講と堂徒式」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州へら竿について、橋本市の説明として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "一人の職人が約1年がかりで仕上げる",
+      "金属だけで作る",
+      "大量生産が基本である",
+      "船の帆柱として使う"
+    ],
+    "answer": "一人の職人が約1年がかりで仕上げる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州へら竿は、原竹の切り出しから仕上げまでほぼ手作業で、一人の職人が約1年がかりで仕上げると説明されています。",
+    "source": "橋本市「紀州へら竿 PR動画を公開しました！」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "木ノ本の獅子舞は、和歌山県のどの種別の文化財として紹介されている？",
+    "image_path": null,
+    "choices": [
+      "無形民俗文化財",
+      "天然記念物",
+      "史跡",
+      "登録有形文化財"
+    ],
+    "answer": "無形民俗文化財",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "木ノ本の獅子舞は、和歌山県の無形民俗文化財として紹介されています。",
+    "source": "和歌山県公式観光サイト「木ノ本の獅子舞」"
+  }
+]

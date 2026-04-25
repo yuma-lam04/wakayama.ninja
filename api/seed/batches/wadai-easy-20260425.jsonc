@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: wadai / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学の主なキャンパスがある市はどこ？",
+    "image_path": null,
+    "choices": [
+      "和歌山市",
+      "田辺市",
+      "新宮市",
+      "橋本市"
+    ],
+    "answer": "和歌山市",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学は和歌山市栄谷930番地にあります。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学の所在地として公式サイトに書かれている地名はどれ？",
+    "image_path": null,
+    "choices": [
+      "栄谷",
+      "吹上",
+      "砂山南",
+      "加太"
+    ],
+    "answer": "栄谷",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学の所在地は「和歌山市栄谷930番地」です。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学はどの種類の大学？",
+    "image_path": null,
+    "choices": [
+      "国立大学",
+      "県立大学",
+      "市立大学",
+      "私立大学"
+    ],
+    "answer": "国立大学",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学は国立大学法人和歌山大学です。",
+    "source": "和歌山大学公式サイト"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "次のうち、和歌山大学にある学部として公式サイトに掲載されているものはどれ？",
+    "image_path": null,
+    "choices": [
+      "観光学部",
+      "医学部",
+      "薬学部",
+      "歯学部"
+    ],
+    "answer": "観光学部",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学には教育学部、経済学部、システム工学部、観光学部などがあります。",
+    "source": "和歌山大学公式サイト"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学の公式マスコットキャラクターの名前は？",
+    "image_path": null,
+    "choices": [
+      "わだにゃん",
+      "きいちゃん",
+      "みかぽん",
+      "うめまる"
+    ],
+    "answer": "わだにゃん",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学の公式マスコットキャラクターは「わだにゃん」です。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学のマスコット「わだにゃん」が頭にかぶっているものは？",
+    "image_path": null,
+    "choices": [
+      "みかん",
+      "梅干し",
+      "パンダ帽子",
+      "紀州犬の帽子"
+    ],
+    "answer": "みかん",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "わだにゃんは頭にみかんを常にかぶっているキャラクターです。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学の最寄り駅名として知られる南海の駅はどれ？",
+    "image_path": null,
+    "choices": [
+      "和歌山大学前駅",
+      "紀伊中ノ島駅",
+      "宮前駅",
+      "紀伊田辺駅"
+    ],
+    "answer": "和歌山大学前駅",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式アクセスでは、南海和歌山大学前駅から徒歩約20分またはバス約4分と案内されています。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学へ行くとき、公式アクセスで下車するよう案内されているバス停はどれ？",
+    "image_path": null,
+    "choices": [
+      "和歌山大学",
+      "大学口",
+      "大学門前",
+      "栄谷入口"
+    ],
+    "answer": "和歌山大学",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式アクセスでは「和歌山大学」バス停下車と案内され、「大学口」「大学門前」は最寄停留所ではないと注意されています。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学の大学祭は一般に何と呼ばれる？",
+    "image_path": null,
+    "choices": [
+      "和大祭",
+      "紀大祭",
+      "栄谷祭",
+      "みかん祭"
+    ],
+    "answer": "和大祭",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学公式サイトでは大学祭を「和大祭」として紹介しています。",
+    "source": "和歌山大学公式「第95回 和大祭を開催しました」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山大学図書館で本を探すときに使う代表的な検索システムはどれ？",
+    "image_path": null,
+    "choices": [
+      "OPAC",
+      "GPS",
+      "ETC",
+      "AED"
+    ],
+    "answer": "OPAC",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学図書館では蔵書検索としてOPACが案内されています。",
+    "source": "和歌山大学図書館公式サイト"
+  }
+]

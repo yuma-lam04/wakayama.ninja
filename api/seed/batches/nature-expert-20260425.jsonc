@@ -1,0 +1,179 @@
+// 和歌山クイズ 問題バッチ
+// genre: nature / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "クマノザクラの学名はどれ？",
+    "image_path": null,
+    "choices": [
+      "Cerasus kumanoensis",
+      "Prunus yedoensis",
+      "Cerasus jamasakura",
+      "Prunus mume"
+    ],
+    "answer": "Cerasus kumanoensis",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "クマノザクラの学名は Cerasus kumanoensis です。2018年に命名・発表された野生のサクラです。",
+    "source": "森林総合研究所「クマノザクラ」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "那智原始林の国指定天然記念物としての指定年月日はどれ？",
+    "image_path": null,
+    "choices": [
+      "1928年3月3日",
+      "1934年5月1日",
+      "1941年12月13日",
+      "2005年11月8日"
+    ],
+    "answer": "1928年3月3日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "文化遺産オンラインでは、那智原始林の指定年月日は1928年3月3日とされています。",
+    "source": "文化遺産オンライン「那智原始林」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀州犬が国の天然記念物に指定された年月日はどれ？",
+    "image_path": null,
+    "choices": [
+      "1934年5月1日",
+      "1928年3月3日",
+      "1941年12月13日",
+      "1957年4月1日"
+    ],
+    "answer": "1934年5月1日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州犬は1934年5月1日に国の天然記念物に指定されました。",
+    "source": "和歌山県教育委員会「国指定天然記念物 紀州犬」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "古座川町の一枚岩が国の天然記念物に指定された年月日はどれ？",
+    "image_path": null,
+    "choices": [
+      "1941年12月13日",
+      "1934年5月1日",
+      "1928年3月3日",
+      "2005年11月8日"
+    ],
+    "answer": "1941年12月13日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "古座川町観光協会では、一枚岩が1941年12月13日に国の天然記念物に指定されたと紹介されています。",
+    "source": "古座川町観光協会「一枚岩」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "ラムサール条約湿地「串本沿岸海域」が登録された会議の開催地はどこ？",
+    "image_path": null,
+    "choices": [
+      "ウガンダ",
+      "スイス",
+      "インドネシア",
+      "オーストラリア"
+    ],
+    "answer": "ウガンダ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本沿岸海域は、2005年11月にウガンダで開催されたラムサール条約第9回締約国会議で登録されました。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "那智原始林を構成する代表的な照葉樹として文化遺産オンラインに挙げられる組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "イスノキ・シイ・ウラジロガシ",
+      "ブナ・シラカバ・カラマツ",
+      "スギ・ヒノキ・アカマツ",
+      "ヤシ・ガジュマル・マングローブ"
+    ],
+    "answer": "イスノキ・シイ・ウラジロガシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智原始林はイスノキ、シイ、ウラジロガシなどが見られる照葉樹林として紹介されています。",
+    "source": "文化遺産オンライン「那智原始林」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "和歌山県固有の昆虫「ナンキセダカコブヤハズカミキリ」を、カタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "ナンキセダカコブヤハズカミキリ",
+    "accepted": [
+      "なんきせだかこぶやはずかみきり"
+    ],
+    "input_hint": "カタカナで答えてください",
+    "explanation": "ナンキセダカコブヤハズカミキリは、和歌山県固有の昆虫で、大塔山系を中心に分布します。",
+    "source": "和歌山県文化財センター「ナンキセダカコブヤハズカミキリ生息地」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "串本沿岸海域で知られるテーブル状のサンゴ「クシハダミドリイシ」を、カタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "クシハダミドリイシ",
+    "accepted": [
+      "くしはだみどりいし"
+    ],
+    "input_hint": "カタカナで答えてください",
+    "explanation": "串本沿岸海域では、テーブル状のクシハダミドリイシの群落が見られます。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "クマノザクラについて正しい説明はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀伊半島南部に分布する野生のサクラ",
+      "沖縄だけに分布するマングローブ",
+      "北海道原産の針葉樹",
+      "人工交配で作られた梅の品種"
+    ],
+    "answer": "紀伊半島南部に分布する野生のサクラ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "クマノザクラは紀伊半島南部の三重・奈良・和歌山県に分布する野生のサクラです。",
+    "source": "森林総合研究所「クマノザクラ」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "クマノザクラがヤマザクラと区別される特徴の一つとして紹介されているものはどれ？",
+    "image_path": null,
+    "choices": [
+      "開花期がヤマザクラより早い",
+      "葉が完全に針状になる",
+      "花弁が必ず青色になる",
+      "果実が巨大な柑橘になる"
+    ],
+    "answer": "開花期がヤマザクラより早い",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "クマノザクラは、開花期がヤマザクラより早いことなどにより新種として区別されました。",
+    "source": "森林総合研究所「クマノザクラ」"
+  }
+]

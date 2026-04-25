@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: history / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山城の天守が落雷で焼失したのは何年？",
+    "image_path": null,
+    "choices": [
+      "弘化3年（1846年）",
+      "慶長5年（1600年）",
+      "元和5年（1619年）",
+      "明治4年（1871年）"
+    ],
+    "answer": "弘化3年（1846年）",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山城の天守は弘化3年の落雷で焼失しましたが、御三家の家格により再建が許可されました。",
+    "source": "和歌山歴史物語100「徳川頼宣の都市計画と文化継承」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "新義真言宗の祖とされ、根来寺の始まりに深く関わる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "覚鑁",
+      "空海",
+      "最澄",
+      "行基"
+    ],
+    "answer": "覚鑁",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺は、興教大師覚鑁が高野山に開いた大伝法院を始まりとする新義真言宗の総本山です。",
+    "source": "和歌山歴史物語100「中世に花開いた一大宗教都市、根來寺」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "天正13年の紀州攻めで根来衆を終焉へ向かわせた人物は誰？",
+    "image_path": null,
+    "choices": [
+      "豊臣秀吉",
+      "織田信長",
+      "徳川家康",
+      "毛利元就"
+    ],
+    "answer": "豊臣秀吉",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺は天正13年の豊臣秀吉による紀州攻めで大きな打撃を受けました。",
+    "source": "和歌山歴史物語100「中世に花開いた一大宗教都市、根來寺」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "現在の和歌山県成立時、3県とともに統合された旧高野山領は、どの県に属していた？",
+    "image_path": null,
+    "choices": [
+      "五條県",
+      "堺県",
+      "奈良県",
+      "大阪府"
+    ],
+    "answer": "五條県",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "明治4年、和歌山・田辺・新宮の3県と五條県の旧高野山領が統合され、現在につながる和歌山県が誕生しました。",
+    "source": "和歌山県「和歌山県誕生150年」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "新宮城を完成させたとされる水野家の第2代城主は誰？",
+    "image_path": null,
+    "choices": [
+      "水野重良",
+      "水野重仲",
+      "浅野忠吉",
+      "徳川頼宣"
+    ],
+    "answer": "水野重良",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "新宮城は、水野重仲が築城を継続し、第2代城主水野重良の時、寛永10年に完成したとされます。",
+    "source": "新宮市「新宮城跡の紹介」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀伊国分寺の伽藍は、何年ごろに主要部分が完成していたとされる？",
+    "image_path": null,
+    "choices": [
+      "天平勝宝8年（756年）ごろ",
+      "大宝元年（701年）ごろ",
+      "弘仁7年（816年）ごろ",
+      "元和7年（1621年）ごろ"
+    ],
+    "answer": "天平勝宝8年（756年）ごろ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀伊国分寺は、天平勝宝8年ごろには主要な伽藍が完成していたようだとされています。",
+    "source": "和歌山県文化財ガイド「紀伊国分寺跡」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "神亀元年、紀伊国玉津島に行幸したとされる天皇は誰？",
+    "image_path": null,
+    "choices": [
+      "聖武天皇",
+      "天武天皇",
+      "桓武天皇",
+      "後鳥羽天皇"
+    ],
+    "answer": "聖武天皇",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "玉津島神社の年表では、神亀元年に聖武天皇が紀伊国玉津島へ行幸したとされています。",
+    "source": "玉津島神社公式「歴史」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州東照宮が創建された年はどれ？",
+    "image_path": null,
+    "choices": [
+      "元和7年（1621年）",
+      "天正13年（1585年）",
+      "寛永10年（1633年）",
+      "明治4年（1871年）"
+    ],
+    "answer": "元和7年（1621年）",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州東照宮は元和7年創建で、徳川家康公と徳川頼宣公を祀ります。",
+    "source": "和歌山県公式観光サイト「紀州東照宮」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "江戸時代、紀州藩の田辺領を治めた付家老の家はどれ？",
+    "image_path": null,
+    "choices": [
+      "安藤家",
+      "水野家",
+      "柳沢家",
+      "本多家"
+    ],
+    "answer": "安藤家",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州藩では安藤家が田辺領を、水野家が新宮領を治めました。",
+    "source": "和歌山県「和歌山県誕生150年」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "雑賀衆が本願寺方の主力として参加した、織田信長との長期抗争はどれ？",
+    "image_path": null,
+    "choices": [
+      "石山合戦",
+      "関ヶ原の戦い",
+      "桶狭間の戦い",
+      "川中島の戦い"
+    ],
+    "answer": "石山合戦",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "雑賀衆は本願寺顕如から援助要請を受け、石山合戦で本願寺方の主力として戦いました。",
+    "source": "和歌山歴史物語100「鈴木孫一」"
+  }
+]

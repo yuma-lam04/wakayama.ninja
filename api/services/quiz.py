@@ -67,17 +67,29 @@ DIFFICULTY_LABELS = {
     Difficulty.EXPERT.value: "超上級",
 }
 GENRES = {
-    "geography": {"name": "地理", "icon": "🗺️"},
-    "history": {"name": "歴史", "icon": "📜"},
-    "gourmet": {"name": "グルメ・特産品", "icon": "🍊"},
-    "dialect": {"name": "方言", "icon": "💬"},
-    "tourism": {"name": "観光地", "icon": "⛩️"},
-    "people": {"name": "人物", "icon": "👤"},
-    "nature": {"name": "自然・動植物", "icon": "🌿"},
-    "culture": {"name": "文化・祭り", "icon": "🎭"},
-    "mikan": {"name": "みかん", "icon": "🍊"},
-    "wadai": {"name": "和歌山大学", "icon": "🎓"},
+    "geography": {"name": "地理", "icon": "🗺️", "public": True},
+    "history": {"name": "歴史", "icon": "📜", "public": True},
+    "gourmet": {"name": "グルメ・特産品", "icon": "🍊", "public": True},
+    "dialect": {"name": "方言", "icon": "💬", "public": True},
+    "tourism": {"name": "観光地", "icon": "⛩️", "public": True},
+    "people": {"name": "人物", "icon": "👤", "public": True},
+    "nature": {"name": "自然・動植物", "icon": "🌿", "public": True},
+    "culture": {"name": "文化・祭り", "icon": "🎭", "public": True},
+    "mikan": {"name": "みかん", "icon": "🍊", "public": False},
+    "wadai": {"name": "和歌山大学", "icon": "🎓", "public": True},
 }
+PUBLIC_GENRE_KEYS = tuple(
+    genre_key
+    for genre_key, meta in GENRES.items()
+    if meta.get("public", True)
+)
+
+
+def is_public_genre(genre_key: str | None) -> bool:
+    if genre_key is None:
+        return False
+
+    return bool(GENRES.get(genre_key, {}).get("public", False))
 
 
 def parse_json_list(raw_value: str | None) -> list:
@@ -147,7 +159,7 @@ def create_question_set(
 
     if mode == Mode.TOUR.value:
         pools: dict[str, list[int]] = {}
-        for genre_key in GENRES:
+        for genre_key in PUBLIC_GENRE_KEYS:
             statement = (
                 select(Question.id)
                 .where(Question.genre == genre_key, Question.difficulty == difficulty)
@@ -158,7 +170,7 @@ def create_question_set(
         selected_ids: list[int] = []
         while len(selected_ids) < QUESTION_SET_SIZE:
             progressed = False
-            for genre_key in GENRES:
+            for genre_key in PUBLIC_GENRE_KEYS:
                 if pools[genre_key]:
                     selected_ids.append(pools[genre_key].pop())
                     progressed = True
@@ -171,7 +183,11 @@ def create_question_set(
         return selected_ids
 
     if mode == Mode.ENDLESS.value:
-        statement = select(Question.id).order_by(func.random())
+        statement = (
+            select(Question.id)
+            .where(Question.genre.in_(PUBLIC_GENRE_KEYS))
+            .order_by(func.random())
+        )
         return list(db.scalars(statement).all())
 
     raise HTTPException(status_code=400, detail="不正なモードです。")
@@ -187,7 +203,8 @@ def list_genres(db: Session) -> GenresResponse:
     counts = {(genre, difficulty): count for genre, difficulty, count in rows}
     genres: list[GenreInfo] = []
 
-    for genre_key, meta in GENRES.items():
+    for genre_key in PUBLIC_GENRE_KEYS:
+        meta = GENRES[genre_key]
         question_counts = {
             difficulty: counts.get((genre_key, difficulty), 0)
             for difficulty in DIFFICULTY_ORDER
@@ -215,6 +232,8 @@ def start_session(db: Session, payload: StartRequest) -> StartResponse:
             raise HTTPException(status_code=400, detail="genreモードではgenreとdifficultyが必須です。")
         genre = payload.genre.value
         difficulty = payload.difficulty.value
+        if not is_public_genre(genre):
+            raise HTTPException(status_code=404, detail="現在公開していないジャンルです。")
     elif payload.mode == Mode.TOUR:
         if payload.difficulty is None:
             raise HTTPException(status_code=400, detail="tourモードではdifficultyが必須です。")

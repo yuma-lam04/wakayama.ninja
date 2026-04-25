@@ -1,0 +1,183 @@
+// 和歌山クイズ 問題バッチ
+// genre: tourism / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "熊野本宮大社の旧社地として知られる大鳥居のある場所はどれ？",
+    "image_path": null,
+    "choices": [
+      "大斎原",
+      "大門坂",
+      "補陀洛山",
+      "神倉山"
+    ],
+    "answer": "大斎原",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "大斎原は熊野本宮大社の旧社地で、大きな鳥居が立つ場所として知られています。",
+    "source": "熊野本宮観光協会「大斎原」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山城内にある、紅葉渓庭園とも呼ばれる国指定名勝の庭園はどれ？",
+    "image_path": null,
+    "choices": [
+      "西之丸庭園",
+      "養翠園",
+      "粉河寺庭園",
+      "天徳院庭園"
+    ],
+    "answer": "西之丸庭園",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "西之丸庭園は和歌山城内にある池泉回遊式庭園で、紅葉渓庭園の名でも親しまれています。",
+    "source": "和歌山県公式観光サイト「西之丸庭園（紅葉渓庭園）」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "友ヶ島を構成する島に含まれないものはどれ？",
+    "image_path": null,
+    "choices": [
+      "紀伊大島",
+      "沖ノ島",
+      "地ノ島",
+      "虎島"
+    ],
+    "answer": "紀伊大島",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "友ヶ島は沖ノ島・地ノ島・虎島・神島の4島を総称した無人島群です。",
+    "source": "和歌山市公式「友ヶ島」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "高野山奥之院の参道入口として知られる橋はどれ？",
+    "image_path": null,
+    "choices": [
+      "一の橋",
+      "極楽橋",
+      "御橋廊下",
+      "通天橋"
+    ],
+    "answer": "一の橋",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "奥之院の参道は一の橋から御廟へ向かうルートがよく知られています。",
+    "source": "高野山宿坊協会・高野山観光協会「奥之院」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "熊野本宮大社の旧社地の名前を漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "大斎原",
+    "accepted": [
+      "おおゆのはら",
+      "オオユノハラ"
+    ],
+    "input_hint": "漢字またはひらがなで答えてください",
+    "explanation": "大斎原は熊野本宮大社がかつて鎮座していた旧社地です。",
+    "source": "熊野本宮観光協会「大斎原」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "串本海中公園が特に知られる観光内容はどれ？",
+    "image_path": null,
+    "choices": [
+      "海中展望塔や水族館で海中を観察できる",
+      "砂丘をラクダで歩ける",
+      "雪まつりを楽しめる",
+      "火山の火口を歩ける"
+    ],
+    "answer": "海中展望塔や水族館で海中を観察できる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本海中公園は、海中展望塔や水族館などを通じて串本の海を観察できる施設です。",
+    "source": "串本海中公園公式サイト"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀南の景勝地「瀞峡」は、どの川の峡谷として知られる？",
+    "image_path": null,
+    "choices": [
+      "北山川",
+      "紀の川",
+      "有田川",
+      "日高川"
+    ],
+    "answer": "北山川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "瀞峡は熊野川水系の北山川にある峡谷で、切り立った岩壁と深い水面の景観で知られます。",
+    "source": "和歌山県公式観光サイト「瀞峡」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "田辺市にある闘雞神社は、世界遺産「紀伊山地の霊場と参詣道」に何として追加登録された？",
+    "image_path": null,
+    "choices": [
+      "構成資産",
+      "姉妹都市",
+      "天然記念物",
+      "国立公園"
+    ],
+    "answer": "構成資産",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "闘雞神社は熊野三山と関わりの深い神社で、世界遺産の構成資産として追加登録されています。",
+    "source": "田辺市観光協会「闘雞神社」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌浦の景観は、古くからどの歌集にも詠まれた景勝地として知られる？",
+    "image_path": null,
+    "choices": [
+      "万葉集",
+      "古今和歌集だけ",
+      "新古今和歌集だけ",
+      "梁塵秘抄だけ"
+    ],
+    "answer": "万葉集",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌浦は古くから景勝地として知られ、万葉集にも詠まれた場所です。",
+    "source": "和歌山県公式観光サイト「和歌の浦」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "南方熊楠記念館がある白浜町の岬・公園エリアはどこ？",
+    "image_path": null,
+    "choices": [
+      "番所山",
+      "高野山",
+      "大斎原",
+      "友ヶ島"
+    ],
+    "answer": "番所山",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "南方熊楠記念館は白浜町の番所山エリアにある、南方熊楠の業績を紹介する施設です。",
+    "source": "南方熊楠記念館公式サイト"
+  }
+]

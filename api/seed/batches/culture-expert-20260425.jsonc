@@ -1,0 +1,175 @@
+// 和歌山クイズ 問題バッチ
+// genre: culture / difficulty: expert / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "杉野原の御田舞で行われる「裸苗押し」の読みは？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "はだかなえおし",
+    "accepted": [
+      "はだかなえお"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "「裸苗押し」は、杉野原の御田舞の冒頭で行われる勇壮な行事です。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "杉野原の御田舞で、裸苗押しの中心に置かれる大火鉢「柴燈」の読みは？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "さいとう",
+    "accepted": [
+      "さいと"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "杉野原の御田舞では、柴燈と呼ばれる大火鉢の周りで裸苗押しが行われます。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "「粟生のおも講と堂徒式」の「粟生」の読みは？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "あお",
+    "accepted": [
+      "あおう"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "「粟生のおも講と堂徒式」は、有田川町粟生に伝わる国指定の無形民俗文化財です。",
+    "source": "和歌山県文化遺産課「粟生のおも講と堂徒式」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "粟生のおも講と堂徒式で、堂徒式の最後に竹に挟んで田に立てると虫除けになると伝えられるものはどれ？",
+    "image_path": null,
+    "choices": [
+      "牛王紙",
+      "扇神輿",
+      "笠鉾",
+      "高野竹"
+    ],
+    "answer": "牛王紙",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "粟生のおも講と堂徒式では、牛王紙を竹に挟んで田に立てると虫除けになるといわれます。",
+    "source": "和歌山県文化遺産課「粟生のおも講と堂徒式」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "杉野原の御田舞の演出について正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "舅が婿に稲作の工程を教える形で演じる",
+      "漁師が船の造り方を教える",
+      "僧侶が茶の点て方を競う",
+      "武士が弓の稽古をする"
+    ],
+    "answer": "舅が婿に稲作の工程を教える形で演じる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "杉野原の御田舞は、舅が婿に稲作の工程を教える所作を歌と舞に仕組んだ行事と説明されています。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "花園の御田舞について、現在も行われている地区として説明されるのはどこ？",
+    "image_path": null,
+    "choices": [
+      "梁瀬",
+      "高野口",
+      "黒江",
+      "湯浅"
+    ],
+    "answer": "梁瀬",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "花園の御田舞は、昔は旧花園村内の数か所で行われましたが、現在は梁瀬のみで行われていると説明されています。",
+    "source": "和歌山県文化遺産課「花園の御田舞」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "那智の火祭の十二体の扇神輿は何を表す？",
+    "image_path": null,
+    "choices": [
+      "熊野十二所権現",
+      "紀州藩の十二代藩主",
+      "十二支の動物",
+      "十二の温泉地"
+    ],
+    "answer": "熊野十二所権現",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の火祭で登場する十二体の扇神輿は、熊野十二所権現を表します。",
+    "source": "熊野那智大社「熊野那智大社例大祭（扇祭）（那智の火祭）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "河内祭の宵宮で、ご神体の河内島を御舟が回る神事は「何神事」？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "よごもりしんじ",
+    "accepted": [
+      "よごもり",
+      "夜籠り神事"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "河内祭の宵宮では「夜籠り神事」が行われ、御舟がご神体の河内島を回ります。",
+    "source": "和歌山県公式観光サイト「熊野の夏祭り」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀州へら竿は、和歌山県で国の伝統的工芸品として何品目目の指定と説明されている？",
+    "image_path": null,
+    "choices": [
+      "3品目目",
+      "1品目目",
+      "7品目目",
+      "12品目目"
+    ],
+    "answer": "3品目目",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州へら竿は、和歌山県では紀州漆器・紀州箪笥に続く3品目の国の伝統的工芸品指定と説明されています。",
+    "source": "橋本市「紀州へら竿 PR動画を公開しました！」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "海南市黒江のつつてん踊りについて、現在の公演機会として紹介されている組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "下駄市と紀州漆器まつり",
+      "田辺祭と粉河祭",
+      "那智の火祭と御燈祭り",
+      "有田川の鵜飼と筏流し"
+    ],
+    "answer": "下駄市と紀州漆器まつり",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "つつてん踊りは、毎年8月14日の下駄市や11月第1土曜・日曜日の紀州漆器まつりなどで公演されています。",
+    "source": "和歌山県文化情報アーカイブ「つつてん踊り」"
+  }
+]

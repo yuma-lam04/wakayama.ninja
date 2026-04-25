@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: geography / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の県庁所在地はどこ？",
+    "image_path": null,
+    "choices": [
+      "和歌山市",
+      "田辺市",
+      "海南市",
+      "新宮市"
+    ],
+    "answer": "和歌山市",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県庁は和歌山市小松原通にあり、県庁所在地は和歌山市です。",
+    "source": "和歌山県公式「和歌山県庁へのアクセス」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県が位置する半島はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀伊半島",
+      "伊豆半島",
+      "房総半島",
+      "能登半島"
+    ],
+    "answer": "紀伊半島",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は近畿地方の南に突き出た紀伊半島の南西部にあります。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "本州最南端の地として知られる、串本町の岬はどこ？",
+    "image_path": null,
+    "choices": [
+      "潮岬",
+      "大王崎",
+      "室戸岬",
+      "佐田岬"
+    ],
+    "answer": "潮岬",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本町の潮岬は、本州最南端の地として知られています。",
+    "source": "南紀串本観光協会「潮岬」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の西側で、紀伊水道をはさんで向かい合っている県はどこ？",
+    "image_path": null,
+    "choices": [
+      "徳島県",
+      "香川県",
+      "高知県",
+      "愛媛県"
+    ],
+    "answer": "徳島県",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は西側で紀伊水道をはさんで徳島県と向かい合っています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "次のうち、和歌山県と地続きで隣接していない府県はどれ？",
+    "image_path": null,
+    "choices": [
+      "兵庫県",
+      "大阪府",
+      "奈良県",
+      "三重県"
+    ],
+    "answer": "兵庫県",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は大阪府・奈良県・三重県と隣接していますが、兵庫県とは地続きで接していません。",
+    "source": "国土交通省「隣接する都道府県について」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県は日本のどの地方にある？",
+    "image_path": null,
+    "choices": [
+      "近畿地方",
+      "東北地方",
+      "九州地方",
+      "四国地方"
+    ],
+    "answer": "近畿地方",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は近畿地方に位置する県です。",
+    "source": "Wikipedia「和歌山県」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の北部を流れ、和歌山市で紀伊水道に注ぐ川はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀の川",
+      "信濃川",
+      "利根川",
+      "吉野川"
+    ],
+    "answer": "紀の川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀の川は大台ヶ原を水源とし、紀伊平野を通って和歌山市で紀伊水道に注ぐ川です。",
+    "source": "国土交通省「紀の川 - 河川概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県で有名な白い砂浜の海水浴場として知られるのはどこ？",
+    "image_path": null,
+    "choices": [
+      "白良浜",
+      "由比ヶ浜",
+      "稲佐の浜",
+      "千里浜"
+    ],
+    "answer": "白良浜",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "白良浜は白浜町にある白い砂浜で、和歌山県を代表する海岸景観の一つです。",
+    "source": "白浜観光協会「白良浜」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の南部に広がり、台風や黒潮の影響を受けやすい海はどれ？",
+    "image_path": null,
+    "choices": [
+      "太平洋",
+      "日本海",
+      "オホーツク海",
+      "瀬戸内海"
+    ],
+    "answer": "太平洋",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県南部は太平洋側に面し、黒潮の影響を受ける温暖な地域です。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県と同じ名前を持つ市はどれ？",
+    "image_path": null,
+    "choices": [
+      "和歌山市",
+      "紀の川市",
+      "海南市",
+      "岩出市"
+    ],
+    "answer": "和歌山市",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県には、県名と同じ名前の和歌山市があります。和歌山市は県庁所在地でもあります。",
+    "source": "和歌山県公式「関連リンク 市町村」"
+  }
+]

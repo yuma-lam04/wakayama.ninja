@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: people / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山市出身で、パナソニックの創立者として知られる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "松下幸之助",
+      "南方熊楠",
+      "陸奥宗光",
+      "華岡青洲"
+    ],
+    "answer": "松下幸之助",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "松下幸之助は和歌山市出身で、パナソニックの創立者として知られる事業家です。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "粘菌研究や民俗学などで知られる、和歌山市出身の博物学者は誰？",
+    "image_path": null,
+    "choices": [
+      "南方熊楠",
+      "佐藤春夫",
+      "西行法師",
+      "中上健次"
+    ],
+    "answer": "南方熊楠",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "南方熊楠は和歌山市出身の博物学者で、粘菌研究をはじめ幅広い分野で業績を残しました。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "「稲むらの火」で知られ、津波から村人を救った人物は誰？",
+    "image_path": null,
+    "choices": [
+      "濱口梧陵",
+      "紀伊国屋文左衛門",
+      "徳川治宝",
+      "井沢弥惣兵衛"
+    ],
+    "answer": "濱口梧陵",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "濱口梧陵は広川町出身で、「稲むらの火」の逸話で知られる人物です。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "世界で初めて全身麻酔手術に成功した医師として知られる、紀の川市出身の人物は誰？",
+    "image_path": null,
+    "choices": [
+      "華岡青洲",
+      "松山棟庵",
+      "香川綾",
+      "飯塚淳一郎"
+    ],
+    "answer": "華岡青洲",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "華岡青洲は紀の川市出身の医師で、全身麻酔による手術の先駆者として知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "紀州藩主から江戸幕府8代将軍となった人物は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川吉宗",
+      "徳川家茂",
+      "徳川頼宣",
+      "徳川頼貞"
+    ],
+    "answer": "徳川吉宗",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "徳川吉宗は和歌山市出身で、紀州徳川家から江戸幕府8代将軍となりました。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "明治時代の外務大臣で、「カミソリ大臣」とも呼ばれた和歌山市出身の人物は誰？",
+    "image_path": null,
+    "choices": [
+      "陸奥宗光",
+      "津田出",
+      "野村吉三郎",
+      "片山哲"
+    ],
+    "answer": "陸奥宗光",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "陸奥宗光は和歌山市出身の政治家・外交官で、外務大臣として条約改正に尽力しました。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "田辺市出身で、合気道の創始者として知られる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "植芝盛平",
+      "中村覚之助",
+      "西田修平",
+      "古川勝"
+    ],
+    "answer": "植芝盛平",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "植芝盛平は田辺市出身で、合気道の創始者として知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "高野山を開いた真言密教の開祖として知られる僧は誰？",
+    "image_path": null,
+    "choices": [
+      "空海",
+      "最澄",
+      "親鸞",
+      "道元"
+    ],
+    "answer": "空海",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "空海は高野山を開いた真言密教の開祖で、弘法大師としても知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "戦国時代に鉄砲集団「雑賀衆」を率いた人物として知られるのは誰？",
+    "image_path": null,
+    "choices": [
+      "雑賀孫一",
+      "真田幸村",
+      "湛増",
+      "左甚五郎"
+    ],
+    "answer": "雑賀孫一",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "雑賀孫一は、和歌山市にゆかりのある雑賀衆の人物として知られます。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "小説『紀ノ川』など、和歌山を題材にした作品でも知られる作家は誰？",
+    "image_path": null,
+    "choices": [
+      "有吉佐和子",
+      "東くめ",
+      "佐藤春夫",
+      "野長瀬晩花"
+    ],
+    "answer": "有吉佐和子",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "有吉佐和子は和歌山市出身の作家で、『紀ノ川』など和歌山を題材にした作品を残しました。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  }
+]

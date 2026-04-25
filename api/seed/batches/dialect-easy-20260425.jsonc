@@ -1,0 +1,186 @@
+// 和歌山クイズ 問題バッチ
+// genre: dialect / difficulty: easy / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「オイヤン」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "おじさん",
+      "おばさん",
+      "兄",
+      "友達"
+    ],
+    "answer": "おじさん",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「オイヤン」は伯叔父・おじさんを表す和歌山の方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「オヒサン」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "太陽",
+      "月",
+      "雨",
+      "星"
+    ],
+    "answer": "太陽",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「オヒサン」は太陽を意味する方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「ツレ」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "仲間",
+      "先生",
+      "お金",
+      "荷物"
+    ],
+    "answer": "仲間",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ツレ」は仲間や友達を表す言葉です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「ニーヤン」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "兄",
+      "弟",
+      "父",
+      "祖父"
+    ],
+    "answer": "兄",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ニーヤン」は兄を意味する方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「ネーヤン」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "姉",
+      "妹",
+      "母",
+      "祖母"
+    ],
+    "answer": "姉",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ネーヤン」は姉を意味する方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「キンノー」はいつを意味する？",
+    "image_path": null,
+    "choices": [
+      "昨日",
+      "今日",
+      "明日",
+      "一昨日"
+    ],
+    "answer": "昨日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「キンノ」や「キンノー」は昨日を意味します。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「ユンベ」はいつを意味する？",
+    "image_path": null,
+    "choices": [
+      "昨晩",
+      "今朝",
+      "昼前",
+      "来週"
+    ],
+    "answer": "昨晩",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ユーベ」「ユンベ」は昨晩を表す方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「ナンバ」または「ナンバキビ」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "とうもろこし",
+      "さつまいも",
+      "じゃがいも",
+      "大根"
+    ],
+    "answer": "とうもろこし",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ナンバ」「ナンバキビ」はとうもろこしを意味します。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「セッタ」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "突っかけ",
+      "帽子",
+      "長靴",
+      "手袋"
+    ],
+    "answer": "突っかけ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「セッタ」は突っかけを意味する方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山の方言で「サイラ」または「サエラ」は何の魚？",
+    "image_path": null,
+    "choices": [
+      "秋刀魚",
+      "鯛",
+      "鮎",
+      "鰹"
+    ],
+    "answer": "秋刀魚",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「サイラ」「サエラ」は秋刀魚を指す方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  }
+]

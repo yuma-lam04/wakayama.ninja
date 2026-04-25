@@ -1,0 +1,183 @@
+// 和歌山クイズ 問題バッチ
+// genre: wadai / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "わだにゃんのマスコットキャラクターデザインコンテストが始まった年月は？",
+    "image_path": null,
+    "choices": [
+      "2010年7月",
+      "2008年4月",
+      "1949年5月",
+      "2023年4月"
+    ],
+    "answer": "2010年7月",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "わだにゃんのデザインコンテストは2010年7月に始まりました。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "わだにゃんのキャラクター名募集で、全大学構成員から寄せられた応募数は？",
+    "image_path": null,
+    "choices": [
+      "41通",
+      "83通",
+      "6通",
+      "95通"
+    ],
+    "answer": "41通",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "キャラクター名募集では41通の応募がありました。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "社会インフォマティクス学環の入学定員として公式発表に記載された人数は？",
+    "image_path": null,
+    "choices": [
+      "30名",
+      "50名",
+      "115名",
+      "930名"
+    ],
+    "answer": "30名",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "社会インフォマティクス学環の入学定員は30名と発表されています。",
+    "source": "和歌山大学公式「2023年4月、社会インフォマティクス学環が誕生」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山大学図書館の蔵書検索で、OPAC検索対象として明記されているコレクションはどれ？",
+    "image_path": null,
+    "choices": [
+      "紀州藩文庫",
+      "徳川美術館蔵書",
+      "正倉院文書",
+      "南海電鉄文庫"
+    ],
+    "answer": "紀州藩文庫",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学図書館の蔵書検索では、紀州藩文庫の資料も検索できると案内されています。",
+    "source": "和歌山大学図書館公式サイト"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "JR和歌山駅から和歌山大学まで、公式アクセスで案内されているバスの所要時間は約何分？ 数字だけで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "30",
+    "accepted": [
+      "30分",
+      "約30分"
+    ],
+    "input_hint": "数字だけで答えてください",
+    "explanation": "公式アクセスでは、JR和歌山駅から和歌山バスで約30分と案内されています。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "関西国際空港から南海で和歌山大学前駅へ向かう場合、公式アクセスで案内されているおすすめ経路の所要時間は約何分？",
+    "image_path": null,
+    "choices": [
+      "約35分",
+      "約4分",
+      "約70分",
+      "約120分"
+    ],
+    "answer": "約35分",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式アクセスでは、関西国際空港から泉佐野駅で乗り換えて和歌山大学前駅まで約35分と案内されています。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "2024年に開催された和歌山大学大学祭「和大祭」は第何回？",
+    "image_path": null,
+    "choices": [
+      "第95回",
+      "第88回",
+      "第100回",
+      "第41回"
+    ],
+    "answer": "第95回",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "2024年の和大祭は第95回として開催されました。",
+    "source": "和歌山大学公式「第95回 和大祭を開催しました」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "ソーラーカー「YATA」は、前回大会の初出場経験を活かし、およそどれくらいの期間をかけて開発された？",
+    "image_path": null,
+    "choices": [
+      "約1年半",
+      "約1週間",
+      "約10年",
+      "約1か月"
+    ],
+    "answer": "約1年半",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式発表では、「YATA」は約1年半をかけて新たに開発されたとされています。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「ソーラーカープロジェクト YATA」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "ソーラーカー「YATA」が採用した構造として公式発表で説明されているものは？",
+    "image_path": null,
+    "choices": [
+      "3輪構造",
+      "6輪構造",
+      "水陸両用構造",
+      "蒸気機関構造"
+    ],
+    "answer": "3輪構造",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「YATA」は、八咫烏の3本足と重なる3輪構造のソーラーカーです。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「ソーラーカープロジェクト YATA」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "災害科学・レジリエンス共創センターの名称にある「レジリエンス」の意味として公式説明に含まれるものは？",
+    "image_path": null,
+    "choices": [
+      "復元力・回復力・弾力性",
+      "暗号化・復号・圧縮",
+      "栽培・収穫・選果",
+      "入学・卒業・就職"
+    ],
+    "answer": "復元力・回復力・弾力性",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式説明では、レジリエンスには復元力、回復力、弾力性という意味があるとされています。",
+    "source": "和歌山大学 災害科学・レジリエンス共創センター公式「センターとは」"
+  }
+]

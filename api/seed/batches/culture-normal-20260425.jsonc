@@ -1,0 +1,178 @@
+// 和歌山クイズ 問題バッチ
+// genre: culture / difficulty: normal / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "田辺祭で知られる「闘鶏神社」の読みは？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "とうけいじんじゃ",
+    "accepted": [
+      "とうけい神社"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "田辺祭は闘鶏神社の例大祭です。「闘鶏神社」は「とうけいじんじゃ」と読みます。",
+    "source": "和歌山県文化遺産課「田辺祭」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "新宮市の火祭り「御燈祭り」の読みは？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "おとうまつり",
+    "accepted": [
+      "お燈まつり",
+      "おとう祭り"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "新宮の御燈祭りは国指定の無形民俗文化財です。「御燈祭り」は「おとうまつり」と読みます。",
+    "source": "和歌山県教育委員会「国指定文化財・民俗文化財」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "河内祭の御舟行事が行われる川はどれ？",
+    "image_path": null,
+    "choices": [
+      "古座川",
+      "紀の川",
+      "有田川",
+      "日高川"
+    ],
+    "answer": "古座川",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "河内祭は串本町から古座川町にかけての古座川で営まれる祭りです。",
+    "source": "和歌山県公式観光サイト「熊野の夏祭り」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "木ノ本の獅子舞で有名な特徴として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "だんじり上で舞う",
+      "海中で舞う",
+      "船上でだけ舞う",
+      "紙芝居で演じる"
+    ],
+    "answer": "だんじり上で舞う",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "木ノ本の獅子舞は、だんじり上の舞が特徴として紹介されています。",
+    "source": "和歌山県公式観光サイト「木ノ本の獅子舞」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州へら竿に主に使われる竹の組み合わせとして正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "真竹・高野竹・矢竹",
+      "孟宗竹・黒竹・淡竹",
+      "竹ではなく桐だけ",
+      "杉・檜・松"
+    ],
+    "answer": "真竹・高野竹・矢竹",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州へら竿は、真竹・高野竹・矢竹などを組み合わせて作られます。",
+    "source": "橋本市「紀州へら竿 PR動画を公開しました！」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州へら竿が国の伝統的工芸品に指定されたのはいつ？",
+    "image_path": null,
+    "choices": [
+      "2013年3月",
+      "1964年10月",
+      "1999年12月",
+      "2020年4月"
+    ],
+    "answer": "2013年3月",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州へら竿は平成25年、つまり2013年3月に国の伝統的工芸品に指定されました。",
+    "source": "橋本市「紀州へら竿が国の伝統的工芸品に指定されました」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "海南市黒江に伝わる「つつてん踊り」が行われる地区名は？ 漢字またはひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "黒江",
+    "accepted": [
+      "くろえ"
+    ],
+    "input_hint": "地区名を答えてください",
+    "explanation": "つつてん踊りは海南市黒江の伝統芸能として紹介されています。",
+    "source": "和歌山県文化情報アーカイブ「つつてん踊り」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "花園の御田舞が伝わる地域はどこ？",
+    "image_path": null,
+    "choices": [
+      "かつらぎ町花園梁瀬",
+      "白浜町堅田",
+      "新宮市熊野川町",
+      "有田市宮原"
+    ],
+    "answer": "かつらぎ町花園梁瀬",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "花園の御田舞は、かつらぎ町花園梁瀬に伝わる国指定の無形民俗文化財です。",
+    "source": "和歌山県文化遺産課「花園の御田舞」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "杉野原の御田舞が伝わる地域はどこ？",
+    "image_path": null,
+    "choices": [
+      "有田川町杉野原",
+      "田辺市龍神村",
+      "紀美野町小川",
+      "橋本市高野口町"
+    ],
+    "answer": "有田川町杉野原",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "杉野原の御田舞は、有田川町杉野原に伝わる国指定重要無形民俗文化財です。",
+    "source": "有田川町「杉野原の御田舞（国指定重要無形民俗文化財）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "粟生のおも講と堂徒式で、堂徒式に関わる子どもの説明として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "数え年3歳児の村入りを祝う",
+      "成人式だけを行う",
+      "船の進水式を行う",
+      "稲刈り競争を行う"
+    ],
+    "answer": "数え年3歳児の村入りを祝う",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "粟生のおも講と堂徒式では、数え年3歳の子どもの村入りを承認し、成長と健康を祈願します。",
+    "source": "和歌山県文化遺産課「粟生のおも講と堂徒式」"
+  }
+]

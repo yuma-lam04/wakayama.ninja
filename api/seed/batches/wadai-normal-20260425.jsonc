@@ -1,0 +1,181 @@
+// 和歌山クイズ 問題バッチ
+// genre: wadai / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学が新制大学として設置された年は？",
+    "image_path": null,
+    "choices": [
+      "1949年",
+      "1889年",
+      "1964年",
+      "2008年"
+    ],
+    "answer": "1949年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学は1949年5月に新制大学として設置されました。",
+    "source": "和歌山大学公式「和歌山大学のあゆみ」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学が新制大学として設置された当初の2学部はどれ？",
+    "image_path": null,
+    "choices": [
+      "学芸学部と経済学部",
+      "医学部と薬学部",
+      "工学部と農学部",
+      "観光学部と社会学部"
+    ],
+    "answer": "学芸学部と経済学部",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "設置当初は学芸学部（現・教育学部）と経済学部の2学部でした。",
+    "source": "和歌山大学公式「和歌山大学のあゆみ」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学にシステム工学部が開設された年は？",
+    "image_path": null,
+    "choices": [
+      "1995年",
+      "1949年",
+      "2008年",
+      "2023年"
+    ],
+    "answer": "1995年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学のあゆみでは、1995年にシステム工学部を開設したとされています。",
+    "source": "和歌山大学公式「和歌山大学のあゆみ」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学に観光学部が開設された年は？",
+    "image_path": null,
+    "choices": [
+      "2008年",
+      "1995年",
+      "1949年",
+      "2020年"
+    ],
+    "answer": "2008年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "観光学部は2008年4月に開設されました。",
+    "source": "和歌山大学公式「和歌山大学のあゆみ」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "2023年4月に和歌山大学に設置された文理融合型の教育課程は？",
+    "image_path": null,
+    "choices": [
+      "社会インフォマティクス学環",
+      "医学環境学環",
+      "紀州観光学環",
+      "国際みかん学環"
+    ],
+    "answer": "社会インフォマティクス学環",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "社会インフォマティクス学環は2023年4月に設置された文理融合型の教育課程です。",
+    "source": "和歌山大学公式「2023年4月、社会インフォマティクス学環が誕生」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "南海和歌山大学前駅から和歌山大学まで、公式アクセスで案内されているバスの所要時間は約何分？ 数字だけで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "4",
+    "accepted": [
+      "4分",
+      "約4分"
+    ],
+    "input_hint": "数字だけで答えてください",
+    "explanation": "公式アクセスでは、南海和歌山大学前駅から和歌山バスで約4分と案内されています。",
+    "source": "和歌山大学公式「交通アクセス」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "わだにゃんのキメ台詞はどれ？",
+    "image_path": null,
+    "choices": [
+      "落ちつくわ～",
+      "まいどやで～",
+      "みかん食べよら",
+      "栄谷集合！"
+    ],
+    "answer": "落ちつくわ～",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式プロフィールでは、わだにゃんのキメ台詞は「落ちつくわ～」です。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学の「クリエ」とは何の愛称？",
+    "image_path": null,
+    "choices": [
+      "学生自主創造支援部門",
+      "附属図書館",
+      "観光学部同窓会",
+      "大学祭実行委員会"
+    ],
+    "answer": "学生自主創造支援部門",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "クリエは学生自主創造支援部門の愛称で、学生の自主的・創造的活動を支援します。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「新入生向け クリエのご紹介」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山大学の「紀州経済史文化史研究所」は、略して何と呼ばれる？ ひらがなまたは漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "紀州研",
+    "accepted": [
+      "きしゅうけん",
+      "紀州けん"
+    ],
+    "input_hint": "ひらがなまたは漢字で答えてください",
+    "explanation": "紀州経済史文化史研究所は、公式ページでも「紀州研」と表記されています。",
+    "source": "和歌山大学 紀州経済史文化史研究所公式「新入生用 紀州経済史文化史研究所について」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山大学図書館について正しい説明はどれ？",
+    "image_path": null,
+    "choices": [
+      "一般市民も利用できる",
+      "学生以外は絶対に入れない",
+      "蔵書検索は存在しない",
+      "日曜日は必ず24時間開館している"
+    ],
+    "answer": "一般市民も利用できる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山大学図書館は、一般市民にも利用できると案内されています。",
+    "source": "和歌山大学図書館公式サイト"
+  }
+]

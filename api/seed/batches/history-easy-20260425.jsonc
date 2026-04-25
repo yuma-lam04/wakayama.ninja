@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: history / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "高野山を開いた僧侶は誰？",
+    "image_path": null,
+    "choices": [
+      "空海",
+      "最澄",
+      "親鸞",
+      "道元"
+    ],
+    "answer": "空海",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "高野山は弘法大師空海が開いた真言密教の聖地として知られています。",
+    "source": "高野山真言宗 総本山金剛峯寺公式「弘法大師の誕生と歴史」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "江戸幕府8代将軍で、紀州徳川家出身の人物は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川吉宗",
+      "徳川家康",
+      "徳川綱吉",
+      "徳川慶喜"
+    ],
+    "answer": "徳川吉宗",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "徳川吉宗は紀州藩主を経て、江戸幕府8代将軍となりました。",
+    "source": "和歌山県立博物館「紀伊徳川家の威風」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "熊野三山に含まれる神社はどれ？",
+    "image_path": null,
+    "choices": [
+      "熊野本宮大社",
+      "伊勢神宮",
+      "春日大社",
+      "住吉大社"
+    ],
+    "answer": "熊野本宮大社",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野三山は熊野本宮大社・熊野速玉大社・熊野那智大社を中心とする信仰の地です。",
+    "source": "和歌山県世界遺産センター「熊野三山」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の大部分にあたる昔の国名はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀伊国",
+      "摂津国",
+      "山城国",
+      "伊予国"
+    ],
+    "answer": "紀伊国",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "現在の和歌山県の大部分は、かつて紀伊国と呼ばれた地域にあたります。",
+    "source": "Wikipedia「紀伊国」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山城の築城を命じた人物は誰？",
+    "image_path": null,
+    "choices": [
+      "豊臣秀吉",
+      "源頼朝",
+      "足利義満",
+      "徳川慶喜"
+    ],
+    "answer": "豊臣秀吉",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山城は、天正13年に紀州を平定した豊臣秀吉が弟の秀長に築城を命じたのが始まりです。",
+    "source": "和歌山市文化財課「和歌山城」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "江戸時代に和歌山を治めた御三家の一つはどれ？",
+    "image_path": null,
+    "choices": [
+      "紀州徳川家",
+      "加賀前田家",
+      "薩摩島津家",
+      "長州毛利家"
+    ],
+    "answer": "紀州徳川家",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州徳川家は尾張・水戸と並ぶ徳川御三家の一つで、和歌山城を拠点にしました。",
+    "source": "和歌山城公式「紀州藩 和歌山城の物語」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "道成寺で有名な伝説はどれ？",
+    "image_path": null,
+    "choices": [
+      "安珍・清姫",
+      "浦島太郎",
+      "桃太郎",
+      "かぐや姫"
+    ],
+    "answer": "安珍・清姫",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "道成寺は、安珍・清姫の物語で知られる和歌山県日高川町の寺です。",
+    "source": "道成寺公式「安珍と清姫の物語」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "津波から村人を救った逸話『稲むらの火』のモデルとなった人物は誰？",
+    "image_path": null,
+    "choices": [
+      "濱口梧陵",
+      "南方熊楠",
+      "徳川吉宗",
+      "陸奥宗光"
+    ],
+    "answer": "濱口梧陵",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "『稲むらの火』は、安政南海地震の津波から人々を救った濱口梧陵の行動をもとにした逸話です。",
+    "source": "広川町「稲むらの火」資料室"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "熊野古道は、主にどこへ向かう参詣道として発展した？",
+    "image_path": null,
+    "choices": [
+      "熊野三山",
+      "富士山",
+      "伊勢神宮",
+      "出雲大社"
+    ],
+    "answer": "熊野三山",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野古道は、熊野本宮大社・熊野速玉大社・熊野那智大社など熊野三山を目指す参詣道として発展しました。",
+    "source": "和歌山県世界遺産センター「熊野三山」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "高野山と特に関係が深い仏教の宗派はどれ？",
+    "image_path": null,
+    "choices": [
+      "真言宗",
+      "浄土真宗",
+      "日蓮宗",
+      "臨済宗"
+    ],
+    "answer": "真言宗",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "高野山は弘法大師空海が開いた真言密教の聖地で、現在も高野山真言宗の中心地です。",
+    "source": "高野山真言宗 総本山金剛峯寺公式"
+  }
+]

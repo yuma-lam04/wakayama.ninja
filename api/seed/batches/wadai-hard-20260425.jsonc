@@ -1,0 +1,184 @@
+// 和歌山クイズ 問題バッチ
+// genre: wadai / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "社会インフォマティクス学環の設置に連携した3つの学部の組み合わせは？",
+    "image_path": null,
+    "choices": [
+      "経済学部・システム工学部・観光学部",
+      "教育学部・経済学部・医学部",
+      "観光学部・農学部・文学部",
+      "教育学部・薬学部・システム工学部"
+    ],
+    "answer": "経済学部・システム工学部・観光学部",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "社会インフォマティクス学環は、経済学部・システム工学部・観光学部などが連携した文理融合型教育課程です。",
+    "source": "和歌山大学公式「2023年4月、社会インフォマティクス学環が誕生」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "社会インフォマティクス学環で取得できる学位として公式に示されているものは？",
+    "image_path": null,
+    "choices": [
+      "学士（社会情報学）",
+      "学士（観光経済学）",
+      "学士（情報工学）",
+      "学士（地域文化学）"
+    ],
+    "answer": "学士（社会情報学）",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "公式発表では、社会インフォマティクス学環で取得できる学位は「学士（社会情報学）」とされています。",
+    "source": "和歌山大学公式「2023年4月、社会インフォマティクス学環が誕生」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州経済史文化史研究所が設立された年は？",
+    "image_path": null,
+    "choices": [
+      "1951年",
+      "1949年",
+      "1995年",
+      "2023年"
+    ],
+    "answer": "1951年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州経済史文化史研究所は1951年に設立された施設です。",
+    "source": "和歌山大学 紀州経済史文化史研究所公式「新入生用 紀州経済史文化史研究所について」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州経済史文化史研究所の名称に含まれる「経済史」と「文化史」は、当時のどの2学部に由来する？",
+    "image_path": null,
+    "choices": [
+      "経済学部と教育学部",
+      "観光学部とシステム工学部",
+      "医学部と薬学部",
+      "農学部と工学部"
+    ],
+    "answer": "経済学部と教育学部",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州研は、当時の経済学部の「経済史」と教育学部の「文化史」を名に冠しています。",
+    "source": "和歌山大学 紀州経済史文化史研究所公式「新入生用 紀州経済史文化史研究所について」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "災害科学・レジリエンス共創センターが新たに活動を開始した年は？",
+    "image_path": null,
+    "choices": [
+      "2020年",
+      "2004年",
+      "2010年",
+      "2016年"
+    ],
+    "answer": "2020年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "災害科学・レジリエンス共創センターは2020年4月に活動を開始しました。",
+    "source": "和歌山大学 災害科学・レジリエンス共創センター公式「センターとは」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "災害科学・レジリエンス共創センターの源流とされる防災研究教育プロジェクトが始まった年は？",
+    "image_path": null,
+    "choices": [
+      "2004年",
+      "1951年",
+      "1995年",
+      "2023年"
+    ],
+    "answer": "2004年",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "同センターの流れは、2004年5月に立ち上がった防災研究教育プロジェクトにさかのぼります。",
+    "source": "和歌山大学 災害科学・レジリエンス共創センター公式「センターとは」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "和歌山大学ソーラーカープロジェクトが2025年に完成させた新型ソーラーカーの車体名は？ 半角英字またはカタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "YATA",
+    "accepted": [
+      "ヤタ",
+      "やた",
+      "yata"
+    ],
+    "input_hint": "半角英字またはカタカナで答えてください",
+    "explanation": "2025年に完成した新型ソーラーカーの車体名は「YATA」です。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「ソーラーカープロジェクト YATA」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "ソーラーカー「YATA」の名前の由来はどれ？",
+    "image_path": null,
+    "choices": [
+      "八咫烏",
+      "紀州犬",
+      "高野山の杉",
+      "熊野川"
+    ],
+    "answer": "八咫烏",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「YATA」は日本神話の導きの神である八咫烏に由来します。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「ソーラーカープロジェクト YATA」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山大学ソーラーカープロジェクトが2025年に挑戦した世界最高峰のソーラーカーレースは？",
+    "image_path": null,
+    "choices": [
+      "Bridgestone World Solar Challenge",
+      "Le Mans 24 Hours",
+      "Dakar Rally",
+      "Isle of Man TT"
+    ],
+    "answer": "Bridgestone World Solar Challenge",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "同プロジェクトは2025年にBridgestone World Solar Challengeへ挑戦しました。",
+    "source": "和歌山大学 学生自主創造支援部門（クリエ）公式「ソーラーカープロジェクト YATA」"
+  },
+  {
+    "genre": "wadai",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "わだにゃん誕生時のデザインコンテストで、学生・教職員から寄せられた応募数は？",
+    "image_path": null,
+    "choices": [
+      "83通",
+      "41通",
+      "6通",
+      "930通"
+    ],
+    "answer": "83通",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "わだにゃんのデザインコンテストでは、学生・教職員から83通の応募がありました。",
+    "source": "和歌山大学公式「マスコットキャラクター」"
+  }
+]

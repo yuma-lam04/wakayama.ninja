@@ -1,0 +1,182 @@
+// 和歌山クイズ 問題バッチ
+// genre: people / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "海南市出身で、関東平野の灌漑工事を行った幕府の役人として紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "井沢弥惣兵衛",
+      "大畑才蔵",
+      "森田庄兵衛",
+      "津田出"
+    ],
+    "answer": "井沢弥惣兵衛",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "井沢弥惣兵衛は海南市出身で、関東平野の灌漑工事を行った人物として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "橋本市出身で、紀の川の用水路工事を行った「治水の神様」とされる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "大畑才蔵",
+      "井沢弥惣兵衛",
+      "崎山利兵衛",
+      "木食応其"
+    ],
+    "answer": "大畑才蔵",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "大畑才蔵は橋本市出身で、紀の川の用水路工事を行った治水の人物として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山市出身で、和歌山城天守閣再建や『紀伊続風土記』の編纂に関わった紀州藩主は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川治宝",
+      "徳川頼宣",
+      "徳川光貞",
+      "徳川頼貞"
+    ],
+    "answer": "徳川治宝",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "徳川治宝は、和歌山城天守閣再建や『紀伊続風土記』の編纂に関わった紀州藩主です。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "明治新政府に大きな影響を与えた藩政改革を断行した「津田出」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "つだいずる",
+    "accepted": [
+      "つだ いずる"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "津田出は和歌山市出身で、藩政改革を断行した人物として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀伊国和歌山城下に生まれ、日本楽器製造を設立した「楽器王」とされる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "山葉寅楠",
+      "松下幸之助",
+      "由良浅次郎",
+      "田嶋一雄"
+    ],
+    "answer": "山葉寅楠",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "山葉寅楠は紀州藩士の子として和歌山城下に生まれ、日本楽器製造株式会社を設立しました。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "海草中学校の投手として夏の全国大会で全試合完封勝利を達成し、のちに野球殿堂入りした人物は誰？",
+    "image_path": null,
+    "choices": [
+      "嶋清一",
+      "小川正太郎",
+      "田村木国",
+      "西田修平"
+    ],
+    "answer": "嶋清一",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "嶋清一は海草中学校の投手として全国大会で全試合完封勝利を達成し、野球殿堂入りしています。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山大空襲時に多くの患者・職員を避難させ、フローレンス・ナイチンゲール記章を受章した看護師は誰？",
+    "image_path": null,
+    "choices": [
+      "國部ヤスヱ",
+      "香川綾",
+      "神中糸子",
+      "東くめ"
+    ],
+    "answer": "國部ヤスヱ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "國部ヤスヱは看護師として戦時下の救護看護に尽力し、フローレンス・ナイチンゲール記章を受章しました。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "大阪市生まれで橋本市で育ち、「世界的数学者」と紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "岡潔",
+      "小川琢治",
+      "畑中武夫",
+      "瀬藤象二"
+    ],
+    "answer": "岡潔",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "岡潔は大阪市生まれで橋本市で育った、世界的数学者として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "岩出市出身とされる、江戸時代初期の伝説的な彫刻職人は誰？",
+    "image_path": null,
+    "choices": [
+      "左甚五郎",
+      "保田龍門",
+      "野長瀬晩花",
+      "川口軌外"
+    ],
+    "answer": "左甚五郎",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "左甚五郎は岩出市出身とされる、江戸時代初期の伝説的な彫刻職人として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "日高町出身で、南無阿弥陀仏を唱え全国を行脚した僧として紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "徳本上人",
+      "明恵上人",
+      "覚鑁上人",
+      "無本覚心"
+    ],
+    "answer": "徳本上人",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "徳本上人は日高町出身で、南無阿弥陀仏を唱えて全国を行脚した僧として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  }
+]

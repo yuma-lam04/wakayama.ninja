@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: people / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "御坊市育ちで、東京へのオリンピック招致に尽力した日系二世の実業家は誰？",
+    "image_path": null,
+    "choices": [
+      "和田勇",
+      "西田修平",
+      "古川勝",
+      "栗本義彦"
+    ],
+    "answer": "和田勇",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和田勇は御坊市育ちで、東京にオリンピックを招致した日系二世の実業家として紹介されています。",
+    "source": "和歌山県文化情報アーカイブ「紀の国の先人たち」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "全国水平社宣言を起草し、「人の世に熱あれ 人間に光あれ」の言葉で知られる人物は誰？",
+    "image_path": null,
+    "choices": [
+      "西光万吉",
+      "岡本弥",
+      "栗須七郎",
+      "田渕豊吉"
+    ],
+    "answer": "西光万吉",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "西光万吉は紀の川市にゆかりがあり、全国水平社宣言を起草した人権運動家です。",
+    "source": "和歌山県文化情報アーカイブ「紀の国の先人たち」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山市出身で、国内で初めてアニリンの製品化に成功した化学工業の先覚者は誰？",
+    "image_path": null,
+    "choices": [
+      "由良浅次郎",
+      "山葉寅楠",
+      "田嶋一雄",
+      "杉山金太郎"
+    ],
+    "answer": "由良浅次郎",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "由良浅次郎は和歌山市出身で、アニリンの国内製品化に成功した化学工業の先覚者です。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山市木ノ本生まれで、ビタミンAをタラの肝油から分離抽出することに成功した農芸化学者は誰？",
+    "image_path": null,
+    "choices": [
+      "髙橋克己",
+      "小川琢治",
+      "古武彌四郎",
+      "瀬藤象二"
+    ],
+    "answer": "髙橋克己",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "髙橋克己は木ノ本生まれの農芸化学者で、ビタミンAの分離抽出に成功した人物として紹介されています。",
+    "source": "和歌山市公式「和歌山市の偉人・先人」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山市出身で、国産飛行船の初飛行に成功した航空界の先覚者は誰？",
+    "image_path": null,
+    "choices": [
+      "山田猪三郎",
+      "小槙孝二郎",
+      "畑中武夫",
+      "髙城武夫"
+    ],
+    "answer": "山田猪三郎",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "山田猪三郎は和歌山市出身で、国産飛行船の初飛行に成功した航空界の先覚者として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山県文化情報アーカイブで「カナダ移民」として紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "工野儀兵衛",
+      "佐藤虎次郎",
+      "竹中儀助",
+      "松原安太郎"
+    ],
+    "answer": "工野儀兵衛",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "工野儀兵衛は、和歌山県文化情報アーカイブでカナダ移民として紹介されています。",
+    "source": "和歌山県文化情報アーカイブ「紀の国の先人たち」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山県文化情報アーカイブで「オーストラリア移民」として紹介される人物は誰？",
+    "image_path": null,
+    "choices": [
+      "佐藤虎次郎",
+      "工野儀兵衛",
+      "南弥右衛門",
+      "湯浅銀之助"
+    ],
+    "answer": "佐藤虎次郎",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "佐藤虎次郎は、和歌山県文化情報アーカイブでオーストラリア移民として紹介されています。",
+    "source": "和歌山県文化情報アーカイブ「紀の国の先人たち」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "東京都出身ながら和歌山にゆかりがあり、「音楽の殿様」と紹介される徳川家の人物は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川頼貞",
+      "徳川治宝",
+      "徳川光貞",
+      "徳川頼宣"
+    ],
+    "answer": "徳川頼貞",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "徳川頼貞は「音楽の殿様」として紹介され、西洋音楽振興に関わった人物です。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "日高川町出身で、元禄時代を代表する女形として紹介される歌舞伎役者は誰？",
+    "image_path": null,
+    "choices": [
+      "芳澤あやめ",
+      "京山小円嬢",
+      "川合小梅",
+      "野長瀬晩花"
+    ],
+    "answer": "芳澤あやめ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "芳澤あやめは日高川町出身で、元禄時代を代表する女形として紹介されています。",
+    "source": "わかやま歴史物語「人物」"
+  },
+  {
+    "genre": "people",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "デンマーク出身で美浜町にゆかりがあり、人命救助で知られる「海の勇者」は誰？",
+    "image_path": null,
+    "choices": [
+      "ヨハネス・クヌッセン",
+      "無本覚心",
+      "木食応其",
+      "李梅渓"
+    ],
+    "answer": "ヨハネス・クヌッセン",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "ヨハネス・クヌッセンはデンマーク出身で美浜町にゆかりがあり、人命救助で知られる人物です。",
+    "source": "わかやま歴史物語「人物」"
+  }
+]

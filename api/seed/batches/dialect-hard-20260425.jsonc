@@ -1,0 +1,186 @@
+// 和歌山クイズ 問題バッチ
+// genre: dialect / difficulty: hard / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「わい」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "私・俺",
+      "あなた",
+      "彼",
+      "みんな"
+    ],
+    "answer": "私・俺",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「わい」は男性の一人称として使われることがある紀州弁です。",
+    "source": "紀州弁・和歌山弁"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「あが」「あがら」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "私・私たち",
+      "あなた・あなたたち",
+      "昨日・昨晩",
+      "山・山頂"
+    ],
+    "answer": "私・私たち",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「あが」「あがら」は「私」「私ら」にあたる表現として使われます。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「てき」または「てきゃ」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "あいつ",
+      "自分",
+      "先生",
+      "犬"
+    ],
+    "answer": "あいつ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「てき」「てきゃ」は「あいつ」「やつ」に近い意味の方言です。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「かだら」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "体",
+      "顔",
+      "山",
+      "道"
+    ],
+    "answer": "体",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「かだら」は「からだ」にあたり、ザ行・ダ行・ラ行の混同とも関連する表現です。",
+    "source": "ホテルグリーンヒル「和歌山弁の特徴」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁の「してちゃある」は、標準語ではどれに近い？",
+    "image_path": null,
+    "choices": [
+      "している",
+      "してはいけない",
+      "してほしい",
+      "してしまえ"
+    ],
+    "answer": "している",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州弁では継続や結果の表現に「連用形＋ある」「〜てある」の系統が使われます。",
+    "source": "紀州弁・和歌山弁"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「いんでくる」はどんな意味で使われる？",
+    "image_path": null,
+    "choices": [
+      "帰る",
+      "入ってくる",
+      "怒ってくる",
+      "買ってくる"
+    ],
+    "answer": "帰る",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「いんでくる」は「帰る」という意味で使われる表現です。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「なっとうしたん？」は、標準語ではどれに近い？",
+    "image_path": null,
+    "choices": [
+      "どうしたの？",
+      "何を食べたの？",
+      "どこへ行くの？",
+      "誰に会ったの？"
+    ],
+    "answer": "どうしたの？",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「なっとう」は「どう」「どのように」に近い意味で、「なっとうしたん」は「どうしたの」にあたります。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「ずつない」はどんな状態を表す？",
+    "image_path": null,
+    "choices": [
+      "お腹が苦しい",
+      "眠れない",
+      "寒い",
+      "静かだ"
+    ],
+    "answer": "お腹が苦しい",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ずつない」は、食べ過ぎなどでお腹が苦しい状態を表す言葉として紹介されています。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「どもならん」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "どうしようもない",
+      "とても美しい",
+      "すぐ終わる",
+      "よく似ている"
+    ],
+    "answer": "どうしようもない",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「どもならん」は「どうしようもない」「とても悪い」に近い意味です。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山弁で「ふうわりい」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "恥ずかしい",
+      "眠たい",
+      "まぶしい",
+      "涼しい"
+    ],
+    "answer": "恥ずかしい",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ふうわりい」は「恥ずかしい」「世間体が悪い」に近い意味で使われます。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  }
+]

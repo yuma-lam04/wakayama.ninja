@@ -1,0 +1,75 @@
+// 和歌山クイズ問題テンプレート
+//
+// 使い方:
+// 1. このファイルを api/seed/batches/<genre>-<difficulty>-YYYYMMDD.jsonc にコピー
+// 2. 1ファイルにつき1ジャンル+1難易度を目安に、PLACEHOLDER を実データに置き換える
+// 3. 40問ずつ用意したら、そのまま api/seed/batches/ に並べる
+// 4. まずは batches ディレクトリごと dry-run で検証:
+//    .\.venv-api\Scripts\python.exe api/seed/seed.py api/seed/batches --dry-run
+// 5. 問題なければ同じく batches ディレクトリごと投入:
+//    .\.venv-api\Scripts\python.exe api/seed/seed.py api/seed/batches
+//
+// 補足:
+// - JSONC の // コメント と /* ... */ コメント は seed.py で読める
+// - ディレクトリ指定時は配下の .json / .jsonc をまとめて読む
+// - 同じ genre + text の重複は DB 既存分も同一実行内重複も skip される
+// - choice は choices を4件、answer はそのうち1つと完全一致で入れる
+// - input は choices=null、accepted は null か文字列配列
+// - mikan は将来用の予約ジャンルで、現在の /quiz には公開されない
+
+[
+  {
+    "genre": "geography",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "PLACEHOLDER: 問題文を入れる",
+    "image_path": null,
+    "choices": [
+      "PLACEHOLDER: 選択肢1",
+      "PLACEHOLDER: 選択肢2",
+      "PLACEHOLDER: 選択肢3",
+      "PLACEHOLDER: 選択肢4"
+    ],
+    "answer": "PLACEHOLDER: choices のどれか1つ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "PLACEHOLDER: 正解の理由や補足を1〜3文で書く",
+    "source": "PLACEHOLDER: 出典URLや書名。なければ null"
+  },
+
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "PLACEHOLDER: 入力問題の文面。必要なら『ひらがなで答えてください』も入れる",
+    "image_path": null,
+    "choices": null,
+    "answer": "PLACEHOLDER: 主回答",
+    "accepted": [
+      "PLACEHOLDER: 許容表記1",
+      "PLACEHOLDER: 許容表記2"
+    ],
+    "input_hint": "PLACEHOLDER: 入力ヒント。不要なら null",
+    "explanation": "PLACEHOLDER: 解説",
+    "source": null
+  },
+
+  {
+    "genre": "tourism",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "PLACEHOLDER: 画像問題の文面",
+    "image_path": "/quiz/images/PLACEHOLDER-image-file.jpg",
+    "choices": [
+      "PLACEHOLDER: 選択肢1",
+      "PLACEHOLDER: 選択肢2",
+      "PLACEHOLDER: 選択肢3",
+      "PLACEHOLDER: 選択肢4"
+    ],
+    "answer": "PLACEHOLDER: choices のどれか1つ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "PLACEHOLDER: 解説",
+    "source": "PLACEHOLDER: 出典 or null"
+  }
+]

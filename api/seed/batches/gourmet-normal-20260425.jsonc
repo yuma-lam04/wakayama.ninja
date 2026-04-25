@@ -1,0 +1,182 @@
+// 和歌山クイズ 問題バッチ
+// genre: gourmet / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山県を代表する梅の品種「南高梅」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "なんこううめ",
+    "accepted": [
+      "ナンコウウメ",
+      "なんこう梅"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "南高梅は和歌山を代表する梅の品種で、みなべ町が誕生の地として知られています。",
+    "source": "農林水産省 aff「世界農業遺産 みなべ・田辺の梅システム」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山ラーメンの店で、ラーメンと一緒に置かれていることが多い寿司はどれ？",
+    "image_path": null,
+    "choices": [
+      "早なれ寿司",
+      "いなり寿司",
+      "ちらし寿司",
+      "手巻き寿司"
+    ],
+    "answer": "早なれ寿司",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山ラーメン店では、テーブルに早なれ寿司やゆで卵が置かれる独特の食文化があります。",
+    "source": "和歌山県公式観光サイト「和歌山ラーメンの歴史・特徴を徹底解説」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の郷土料理「なれずし」で、よく使われる魚はどれ？",
+    "image_path": null,
+    "choices": [
+      "サバ",
+      "カツオ",
+      "タイ",
+      "アジ"
+    ],
+    "answer": "サバ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山のなれずしは、塩サバにごはんを詰めて発酵させる形で伝わってきた郷土料理です。",
+    "source": "農林水産省 うちの郷土料理「なれずし 和歌山県」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "湯浅町の名物「金山寺味噌」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "きんざんじみそ",
+    "accepted": [
+      "キンザンジミソ",
+      "きんざんじ味噌",
+      "径山寺味噌",
+      "きんざんじ"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "金山寺味噌は米・麦・大豆に瓜や茄子などを混ぜて熟成させる、湯浅町に伝わるなめ味噌です。",
+    "source": "湯浅町公式「金山寺味噌」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "金山寺味噌は、基本的にどのように食べる味噌？",
+    "image_path": null,
+    "choices": [
+      "おかずとして食べる",
+      "湯に溶かして飲む",
+      "麺に練り込む",
+      "甘味として固める"
+    ],
+    "answer": "おかずとして食べる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "金山寺味噌は調味料として使うだけでなく、ご飯のお供のようにおかずとして食べる味噌です。",
+    "source": "湯浅町公式「金山寺味噌」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県の「わかしらす」は、主にどこの湾で獲れるしらすのブランド？",
+    "image_path": null,
+    "choices": [
+      "和歌浦湾",
+      "東京湾",
+      "伊勢湾",
+      "大阪湾"
+    ],
+    "answer": "和歌浦湾",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌浦湾で獲れたしらすは「わかしらす」と名付けてブランド化されています。",
+    "source": "和歌山県「わかしらす」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県のさんま寿司で、香りづけによく使われる柑橘はどれ？",
+    "image_path": null,
+    "choices": [
+      "ユズ",
+      "レモン",
+      "ライム",
+      "グレープフルーツ"
+    ],
+    "answer": "ユズ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県のサンマずしのレシピでは、ユズの絞り汁を使う例が紹介されています。",
+    "source": "和歌山県「サンマずし」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山県のブランド和牛「熊野牛」の読みを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "くまのうし",
+    "accepted": [
+      "くまのぎゅう",
+      "クマノウシ",
+      "クマノギュウ"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "熊野牛は和歌山県南部の熊野地方で昔から飼われていた和牛に由来するブランドです。",
+    "source": "和歌山県「熊野牛」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "有田みかんの栽培でよく見られる、急斜面を活かした畑の形はどれ？",
+    "image_path": null,
+    "choices": [
+      "石垣階段型の段々畑",
+      "水田型の平地畑",
+      "砂丘型の畑",
+      "地下栽培畑"
+    ],
+    "answer": "石垣階段型の段々畑",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "有田地方では水はけのよい斜面や石垣階段型の畑を活かしてみかん栽培が行われています。",
+    "source": "JAグループ和歌山「特産品」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山県公式観光サイトで、和歌山の特産として紹介される発酵食品・調味文化の組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "金山寺味噌と醤油",
+      "チーズとバター",
+      "ナンプラーとココナッツミルク",
+      "豆板醤と甜麺醤"
+    ],
+    "answer": "金山寺味噌と醤油",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県には、湯浅の醤油や金山寺味噌など、歴史ある発酵食品・調味文化があります。",
+    "source": "和歌山県公式観光サイト「和歌山のおすすめグルメ・お土産特集」"
+  }
+]

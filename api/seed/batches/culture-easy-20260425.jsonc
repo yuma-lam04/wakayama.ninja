@@ -1,0 +1,186 @@
+// 和歌山クイズ 問題バッチ
+// genre: culture / difficulty: easy / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "熊野那智大社の例大祭として知られる「那智の火祭」は、別名何と呼ばれる？",
+    "image_path": null,
+    "choices": [
+      "扇祭",
+      "粉河祭",
+      "田辺祭",
+      "笑い祭"
+    ],
+    "answer": "扇祭",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の火祭は熊野那智大社の例大祭で、別名「扇祭」「那智の火祭」として知られます。",
+    "source": "熊野那智大社「熊野那智大社例大祭（扇祭）（那智の火祭）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "那智の火祭が毎年行われる日はいつ？",
+    "image_path": null,
+    "choices": [
+      "7月14日",
+      "8月15日",
+      "10月第2日曜",
+      "12月31日"
+    ],
+    "answer": "7月14日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の火祭は毎年7月14日に斎行される熊野那智大社の例大祭です。",
+    "source": "熊野那智大社「熊野那智大社例大祭（扇祭）（那智の火祭）」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "「笑い祭」として知られる日高川町の祭りはどれ？",
+    "image_path": null,
+    "choices": [
+      "丹生祭",
+      "粉河祭",
+      "河内祭",
+      "御燈祭り"
+    ],
+    "answer": "丹生祭",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "丹生祭は「笑い祭」とも呼ばれ、「笑え、笑え」と練り歩く奇祭として知られます。",
+    "source": "日高川町観光協会「丹生神社と笑い祭」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "田辺祭は、どの神社の例大祭？",
+    "image_path": null,
+    "choices": [
+      "闘鶏神社",
+      "丹生神社",
+      "熊野速玉大社",
+      "日前神宮"
+    ],
+    "answer": "闘鶏神社",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺祭は田辺市東陽にある闘鶏神社の例大祭です。",
+    "source": "和歌山県文化遺産課「田辺祭」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県海南市の黒江地区で発展した伝統的工芸品はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀州漆器",
+      "越前和紙",
+      "有松絞り",
+      "益子焼"
+    ],
+    "answer": "紀州漆器",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州漆器は海南市黒江周辺で発展した、和歌山を代表する漆器の伝統工芸です。",
+    "source": "和歌山県「紀伊半島の自然の中で息づく 和歌山の伝統工芸品」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "「紀州へら竿」は主に何を釣るための道具？",
+    "image_path": null,
+    "choices": [
+      "へらぶな",
+      "マグロ",
+      "アユ",
+      "カツオ"
+    ],
+    "answer": "へらぶな",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州へら竿は、へらぶなを釣るための専用の竹製釣り竿です。",
+    "source": "橋本市「紀州へら竿 PR動画を公開しました！」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "新宮市の神倉神社で行われる火の祭りはどれ？",
+    "image_path": null,
+    "choices": [
+      "御燈祭り",
+      "田辺祭",
+      "つつてん踊り",
+      "有田川の鵜飼"
+    ],
+    "answer": "御燈祭り",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "新宮の御燈祭りは、熊野速玉大社・神倉神社に関わる国指定の無形民俗文化財です。",
+    "source": "和歌山県教育委員会「国指定文化財・民俗文化財」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "粉河祭が行われる地域として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "紀の川市粉河",
+      "白浜町白良浜",
+      "新宮市神倉",
+      "有田市宮原"
+    ],
+    "answer": "紀の川市粉河",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "粉河祭は、和歌山県の無形民俗文化財カレンダーでも紀の川市粉河の行事として掲載されています。",
+    "source": "和歌山県教育委員会「和歌山県無形民俗文化財カレンダー」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "有田川の鵜飼で使われる鳥はどれ？",
+    "image_path": null,
+    "choices": [
+      "鵜",
+      "鷹",
+      "鶴",
+      "鳩"
+    ],
+    "answer": "鵜",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "鵜飼は、鵜という鳥を使って魚を捕る伝統的な漁法・行事です。有田川の鵜飼は和歌山県内の民俗文化行事として扱われます。",
+    "source": "和歌山県教育委員会「和歌山県無形民俗文化財カレンダー」"
+  },
+  {
+    "genre": "culture",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "那智の田楽が奉納される場所はどこ？",
+    "image_path": null,
+    "choices": [
+      "熊野那智大社",
+      "高野山金剛峯寺",
+      "和歌山城",
+      "紀三井寺"
+    ],
+    "answer": "熊野那智大社",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の田楽は、熊野那智大社に伝わる国指定の無形民俗文化財です。",
+    "source": "和歌山県教育委員会「国指定文化財・民俗文化財」"
+  }
+]

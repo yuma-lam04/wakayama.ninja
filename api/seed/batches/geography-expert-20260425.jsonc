@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: geography / difficulty: expert / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "北山村の面積のうち、山林が占める割合として公式サイトで紹介されているのはどれ？",
+    "image_path": null,
+    "choices": [
+      "93％",
+      "73％",
+      "83％",
+      "98％"
+    ],
+    "answer": "93％",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "北山村公式サイトでは、村の面積の93％が山林であると紹介されています。",
+    "source": "北山村公式「北山村ホームページ」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀の川の幹川流路延長は約何km？",
+    "image_path": null,
+    "choices": [
+      "136km",
+      "96km",
+      "176km",
+      "216km"
+    ],
+    "answer": "136km",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "国土交通省の紀の川水系の説明では、紀の川の幹川流路延長は136kmとされています。",
+    "source": "国土交通省 近畿地方整備局「紀の川水系 紀の川」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "田辺市の総面積は、和歌山県全域のおよそ何％を占める？",
+    "image_path": null,
+    "choices": [
+      "約22％",
+      "約12％",
+      "約32％",
+      "約42％"
+    ],
+    "answer": "約22％",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "田辺市の総面積は約1,026.89平方キロメートルで、和歌山県全域の約22％を占めます。",
+    "source": "田辺市公式「田辺市の概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山県最高峰・龍神岳の標高はどれ？",
+    "image_path": null,
+    "choices": [
+      "1,382m",
+      "1,282m",
+      "1,482m",
+      "1,582m"
+    ],
+    "answer": "1,382m",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "龍神岳は標高1,382mで、和歌山県の最高峰です。",
+    "source": "龍神村観光協会「龍神岳トレッキング」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "潮岬の先端に広がる大芝生の面積として紹介されているのはどれ？",
+    "image_path": null,
+    "choices": [
+      "約10万㎡",
+      "約1万㎡",
+      "約30万㎡",
+      "約50万㎡"
+    ],
+    "answer": "約10万㎡",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "南紀串本観光協会では、潮岬の先端に約10万平方メートルの大芝生が広がると紹介されています。",
+    "source": "南紀串本観光協会「潮岬」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "北山村公式サイトで紹介されている、村のおおよその東西・南北の大きさはどれ？",
+    "image_path": null,
+    "choices": [
+      "東西20km・南北8km",
+      "東西8km・南北20km",
+      "東西40km・南北18km",
+      "東西12km・南北12km"
+    ],
+    "answer": "東西20km・南北8km",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "北山村公式サイトでは、北山村は東西20km、南北8kmの小さな村と紹介されています。",
+    "source": "北山村公式「北山村について」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "紀の川の流域面積は約いくら？",
+    "image_path": null,
+    "choices": [
+      "1,750km²",
+      "750km²",
+      "2,750km²",
+      "4,750km²"
+    ],
+    "answer": "1,750km²",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "国土交通省の河川概要では、紀の川の流域面積は1,750km²とされています。",
+    "source": "国土交通省「紀の川 - 河川概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "国土交通省の河川概要で、紀の川流域面積のうち山地が占める割合として示されているのはどれ？",
+    "image_path": null,
+    "choices": [
+      "84.3％",
+      "64.3％",
+      "74.3％",
+      "94.3％"
+    ],
+    "answer": "84.3％",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "国土交通省の河川概要では、紀の川流域のほとんどは山地で、その面積は流域面積の84.3％を占めるとされています。",
+    "source": "国土交通省「紀の川 - 河川概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "国土交通省の河川概要で、紀の川流域内市町村はどの組み合わせと説明されている？",
+    "image_path": null,
+    "choices": [
+      "8市8町4村",
+      "9市20町1村",
+      "5市5町5村",
+      "12市6町2村"
+    ],
+    "answer": "8市8町4村",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "国土交通省の河川概要では、紀の川流域内市町村は8市8町4村からなると説明されています。",
+    "source": "国土交通省「紀の川 - 河川概要」"
+  },
+  {
+    "genre": "geography",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山県公式資料で、熊野川の全長として示されているのはどれ？",
+    "image_path": null,
+    "choices": [
+      "183.0km",
+      "136.0km",
+      "127.0km",
+      "93.0km"
+    ],
+    "answer": "183.0km",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県公式資料では、熊野川は県内の長い川1位で、全長183.0kmとされています。",
+    "source": "和歌山県公式「和歌山県の地勢と気候」"
+  }
+]

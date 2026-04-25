@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: gourmet / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県を代表する果物として特に有名なものはどれ？",
+    "image_path": null,
+    "choices": [
+      "みかん",
+      "りんご",
+      "さくらんぼ",
+      "マンゴー"
+    ],
+    "answer": "みかん",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は温州みかんなど柑橘類の産地として知られ、有田みかんなどのブランドも有名です。",
+    "source": "JAグループ和歌山「特産品」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の名産としてよく知られる、梅を塩漬けにした食品はどれ？",
+    "image_path": null,
+    "choices": [
+      "梅干し",
+      "たくあん",
+      "奈良漬け",
+      "福神漬け"
+    ],
+    "answer": "梅干し",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県は梅の大産地で、南高梅を使った梅干しは全国的に知られています。",
+    "source": "和歌山県「わかやまの南高梅」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山のご当地ラーメンとして知られるものはどれ？",
+    "image_path": null,
+    "choices": [
+      "和歌山ラーメン",
+      "札幌ラーメン",
+      "博多ラーメン",
+      "喜多方ラーメン"
+    ],
+    "answer": "和歌山ラーメン",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山ラーメンは地元では中華そばとも呼ばれ、和歌山市周辺を中心に親しまれています。",
+    "source": "和歌山県公式観光サイト「和歌山ラーメンの歴史・特徴を徹底解説」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県湯浅町が発祥の地として知られる調味料はどれ？",
+    "image_path": null,
+    "choices": [
+      "醤油",
+      "味噌",
+      "酢",
+      "みりん"
+    ],
+    "answer": "醤油",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "湯浅町は醤油醸造発祥の地として知られ、金山寺味噌の製法から生まれたと伝えられています。",
+    "source": "湯浅醤油有限会社「湯浅醤油の歴史と想い」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "高菜の葉でご飯を包んだ、熊野地方などの郷土料理はどれ？",
+    "image_path": null,
+    "choices": [
+      "めはり寿司",
+      "柿の葉寿司",
+      "ばら寿司",
+      "手まり寿司"
+    ],
+    "answer": "めはり寿司",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "めはり寿司は大きなご飯を高菜の葉で包む和歌山・熊野地方の郷土料理として知られています。",
+    "source": "和歌山県公式観光サイト「和歌山のおすすめグルメ・お土産特集」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "那智勝浦町周辺の名物として特に有名な魚はどれ？",
+    "image_path": null,
+    "choices": [
+      "まぐろ",
+      "ふぐ",
+      "うなぎ",
+      "あゆ"
+    ],
+    "answer": "まぐろ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智勝浦は生まぐろの水揚げで知られ、まぐろ料理を楽しめる地域です。",
+    "source": "和歌山県公式観光サイト「和歌山のおすすめグルメ・お土産特集」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県日高町の冬の味覚として知られる高級魚はどれ？",
+    "image_path": null,
+    "choices": [
+      "クエ",
+      "サケ",
+      "ニシン",
+      "ワカサギ"
+    ],
+    "answer": "クエ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "日高町はクエ料理で知られ、町内の旅館や民宿で名物として提供されています。",
+    "source": "和歌山県日高町「クエ（海からの贈りもの）」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県みなべ町・田辺市周辺で特に盛んな果樹栽培はどれ？",
+    "image_path": null,
+    "choices": [
+      "梅",
+      "バナナ",
+      "ブルーベリー",
+      "パイナップル"
+    ],
+    "answer": "梅",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "みなべ町・田辺市周辺は梅の一大産地で、南高梅の産地としても知られています。",
+    "source": "農林水産省 aff「世界農業遺産 みなべ・田辺の梅システム」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山市のご当地グルメとして名前が挙がる、抹茶味のソフトクリームはどれ？",
+    "image_path": null,
+    "choices": [
+      "グリーンソフト",
+      "ブルーソフト",
+      "レッドソフト",
+      "ブラックソフト"
+    ],
+    "answer": "グリーンソフト",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "グリーンソフトは和歌山市のご当地グルメとして紹介される抹茶味のソフトクリームです。",
+    "source": "和歌山市公式「ご当地グルメ」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県のブランド和牛として知られるものはどれ？",
+    "image_path": null,
+    "choices": [
+      "熊野牛",
+      "神戸牛",
+      "松阪牛",
+      "米沢牛"
+    ],
+    "answer": "熊野牛",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野牛は和歌山県南部の熊野地方に由来する、和歌山県特産の黒毛和種ブランドです。",
+    "source": "和歌山県「熊野牛」"
+  }
+]

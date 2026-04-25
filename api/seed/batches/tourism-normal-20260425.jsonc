@@ -1,0 +1,182 @@
+// 和歌山クイズ 問題バッチ
+// genre: tourism / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "熊野三山に含まれないものはどれ？",
+    "image_path": null,
+    "choices": [
+      "日前神宮",
+      "熊野本宮大社",
+      "熊野速玉大社",
+      "熊野那智大社"
+    ],
+    "answer": "日前神宮",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野三山は熊野本宮大社・熊野速玉大社・熊野那智大社の三社を中心とする聖地です。",
+    "source": "和歌山県公式観光サイト「熊野古道」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "那智の滝を御神体として祀る神社はどれ？",
+    "image_path": null,
+    "choices": [
+      "飛瀧神社",
+      "日前神宮",
+      "淡嶋神社",
+      "丹生都比売神社"
+    ],
+    "answer": "飛瀧神社",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の滝は熊野那智大社の別宮である飛瀧神社の御神体として崇められています。",
+    "source": "和歌山県公式観光サイト「那智の滝」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "苔むした石段で知られ、那智山へ向かう熊野古道の人気スポットはどれ？",
+    "image_path": null,
+    "choices": [
+      "大門坂",
+      "馬越峠",
+      "暗峠",
+      "箱根旧街道"
+    ],
+    "answer": "大門坂",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "大門坂は那智山へ向かう熊野古道の一部で、杉木立と石段の景観で知られています。",
+    "source": "和歌山県公式観光サイト「熊野古道」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "高野山で、金堂や根本大塔が建ち並ぶ二大聖域の一つはどれ？",
+    "image_path": null,
+    "choices": [
+      "壇上伽藍",
+      "大斎原",
+      "番所庭園",
+      "雑賀崎"
+    ],
+    "answer": "壇上伽藍",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "壇上伽藍は奥之院と並ぶ高野山の二大聖域の一つで、金堂や根本大塔などがあります。",
+    "source": "和歌山県公式観光パンフレット「心 浄める聖地の旅」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "白浜の「三段壁」は、主にどのような景観で知られる？",
+    "image_path": null,
+    "choices": [
+      "海に面した断崖",
+      "砂丘",
+      "鍾乳洞だけの山",
+      "棚田"
+    ],
+    "answer": "海に面した断崖",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "三段壁は白浜町にある海に面した大岩壁で、迫力ある海岸景観が見どころです。",
+    "source": "南紀白浜観光協会「三段壁」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "白浜の「千畳敷」は、何が広がる景勝地として知られる？",
+    "image_path": null,
+    "choices": [
+      "広い岩だたみ",
+      "大きな湿原",
+      "杉の原生林",
+      "竹林の小径"
+    ],
+    "answer": "広い岩だたみ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "千畳敷は広い岩だたみのような海岸景観で知られる白浜町の名所です。",
+    "source": "和歌山県公式観光サイト「千畳敷」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "白浜のシンボル「円月島」の正式名称を漢字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "高嶋",
+    "accepted": [
+      "高島"
+    ],
+    "input_hint": "漢字で答えてください",
+    "explanation": "円月島の正式名称は高嶋で、島の中央に円月形の穴が開いていることから円月島と呼ばれています。",
+    "source": "和歌山県公式観光サイト「円月島」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "冬季に大塔川をせき止めて作られる、川湯温泉の巨大露天風呂はどれ？",
+    "image_path": null,
+    "choices": [
+      "仙人風呂",
+      "龍神風呂",
+      "弁天風呂",
+      "紀州風呂"
+    ],
+    "answer": "仙人風呂",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "仙人風呂は川湯温泉の冬の風物詩で、大塔川をせき止めて作られる巨大露天風呂です。",
+    "source": "和歌山県公式観光サイト「仙人風呂」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "入浴できる世界遺産の温泉として知られる、湯の峰温泉の小さな湯船はどれ？",
+    "image_path": null,
+    "choices": [
+      "つぼ湯",
+      "崎の湯",
+      "忘帰洞",
+      "千人風呂"
+    ],
+    "answer": "つぼ湯",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "湯の峰温泉のつぼ湯は、熊野詣の湯垢離場として世界遺産に登録された入浴できる温泉です。",
+    "source": "熊野本宮観光協会「湯の峰温泉 つぼ湯」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山電鐵の「たま駅長」で知られる駅はどれ？",
+    "image_path": null,
+    "choices": [
+      "貴志駅",
+      "和歌山港駅",
+      "紀伊勝浦駅",
+      "御坊駅"
+    ],
+    "answer": "貴志駅",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山電鐵貴志川線の貴志駅は、たま駅長ゆかりの観光スポットとして知られています。",
+    "source": "和歌山電鐵公式「沿線観光情報」"
+  }
+]

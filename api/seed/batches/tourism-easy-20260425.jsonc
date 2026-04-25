@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: tourism / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "高野山がある和歌山県の町はどこ？",
+    "image_path": null,
+    "choices": [
+      "高野町",
+      "白浜町",
+      "串本町",
+      "湯浅町"
+    ],
+    "answer": "高野町",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "高野山は和歌山県伊都郡高野町にある、真言密教の聖地として知られる観光地です。",
+    "source": "和歌山県公式観光サイト「高野山」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "日本三名瀑の一つとして知られる、那智勝浦町の滝はどれ？",
+    "image_path": null,
+    "choices": [
+      "那智の滝",
+      "袋田の滝",
+      "華厳の滝",
+      "白糸の滝"
+    ],
+    "answer": "那智の滝",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智の滝は落差133mを誇る名瀑で、熊野那智大社の別宮・飛瀧神社の御神体としても崇められています。",
+    "source": "和歌山県公式観光サイト「那智の滝」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "白い砂浜で知られる「白良浜」がある町はどこ？",
+    "image_path": null,
+    "choices": [
+      "白浜町",
+      "有田川町",
+      "九度山町",
+      "紀美野町"
+    ],
+    "answer": "白浜町",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "白良浜は白浜町にある白砂のビーチで、白浜を代表する観光スポットです。",
+    "source": "和歌山県公式観光サイト「白良浜」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "紀州徳川家の居城として知られる観光スポットはどれ？",
+    "image_path": null,
+    "choices": [
+      "和歌山城",
+      "大阪城",
+      "姫路城",
+      "彦根城"
+    ],
+    "answer": "和歌山城",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山城は紀州徳川家ゆかりの城で、現在も和歌山市の代表的な観光スポットです。",
+    "source": "和歌山県公式観光サイト「和歌山市近郊エリア」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "熊野古道が参詣道として結ぶ聖地として有名なのはどれ？",
+    "image_path": null,
+    "choices": [
+      "熊野三山",
+      "出雲大社",
+      "伊勢神宮外宮だけ",
+      "善光寺"
+    ],
+    "answer": "熊野三山",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野古道は、熊野本宮大社・熊野速玉大社・熊野那智大社など熊野三山への参詣道として知られています。",
+    "source": "和歌山県公式観光サイト「熊野古道」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "島の中央に円月形の穴がある白浜の名所はどれ？",
+    "image_path": null,
+    "choices": [
+      "円月島",
+      "友ヶ島",
+      "神島",
+      "淡嶋"
+    ],
+    "answer": "円月島",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "円月島は島の中央に丸い穴が開いた小島で、白浜のシンボルとして親しまれています。",
+    "source": "和歌山県公式観光サイト「円月島」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "アドベンチャーワールドがある町はどこ？",
+    "image_path": null,
+    "choices": [
+      "白浜町",
+      "高野町",
+      "新宮市",
+      "かつらぎ町"
+    ],
+    "answer": "白浜町",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "アドベンチャーワールドは西牟婁郡白浜町にある、動物園・水族館・遊園地の要素を持つテーマパークです。",
+    "source": "アドベンチャーワールド公式サイト「Access」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山市の加太沖に浮かぶ無人島群で、砲台跡などが人気の観光地はどれ？",
+    "image_path": null,
+    "choices": [
+      "友ヶ島",
+      "円月島",
+      "紀伊大島",
+      "沼島"
+    ],
+    "answer": "友ヶ島",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "友ヶ島は和歌山市北西の加太沖に浮かぶ無人島群で、沖ノ島などからなります。",
+    "source": "和歌山市公式「友ヶ島」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "串本町で、橋の杭のような岩が一直線に並ぶ景勝地はどれ？",
+    "image_path": null,
+    "choices": [
+      "橋杭岩",
+      "千畳敷",
+      "三段壁",
+      "円月島"
+    ],
+    "answer": "橋杭岩",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "橋杭岩は大小の岩塔が海上に一直線に並ぶ串本町の景勝地です。",
+    "source": "和歌山県公式観光サイト「橋杭岩」"
+  },
+  {
+    "genre": "tourism",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "早咲きの桜の名所としても知られる、和歌山市の寺はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀三井寺",
+      "道成寺",
+      "粉河寺",
+      "根来寺"
+    ],
+    "answer": "紀三井寺",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀三井寺は和歌山市にある古刹で、桜の名所としても知られる観光スポットです。",
+    "source": "和歌山県公式観光サイト「紀三井寺」"
+  }
+]

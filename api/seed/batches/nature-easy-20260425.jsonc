@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: nature / difficulty: easy / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の県の鳥はどれ？",
+    "image_path": null,
+    "choices": [
+      "メジロ",
+      "ウグイス",
+      "ヤマガラ",
+      "カワセミ"
+    ],
+    "answer": "メジロ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の県の鳥はメジロです。古くから県民に親しまれている小鳥として紹介されています。",
+    "source": "和歌山県公式「和歌山県のシンボル」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の県の木はどれ？",
+    "image_path": null,
+    "choices": [
+      "ウバメガシ",
+      "スギ",
+      "クスノキ",
+      "イチョウ"
+    ],
+    "answer": "ウバメガシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の県の木はウバメガシです。紀南地方に多く見られ、備長炭の材料としても知られます。",
+    "source": "和歌山県公式「和歌山県のシンボル」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の県の花はどれ？",
+    "image_path": null,
+    "choices": [
+      "ウメ",
+      "サクラ",
+      "ツバキ",
+      "ナノハナ"
+    ],
+    "answer": "ウメ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の県の花はウメです。紀南地方を中心に古くから栽培されてきました。",
+    "source": "和歌山県公式「和歌山県のシンボル」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県の県の魚はどれ？",
+    "image_path": null,
+    "choices": [
+      "マグロ",
+      "タイ",
+      "アユ",
+      "カツオ"
+    ],
+    "answer": "マグロ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県の県の魚はマグロです。勝浦漁港など、マグロと関係の深い地域があります。",
+    "source": "和歌山県公式「和歌山県のシンボル」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "串本の海にサンゴ群落が発達する大きな理由はどれ？",
+    "image_path": null,
+    "choices": [
+      "黒潮の影響を受けるから",
+      "琵琶湖の水が流れ込むから",
+      "一年中雪解け水があるから",
+      "火山灰で海が温かいから"
+    ],
+    "answer": "黒潮の影響を受けるから",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "串本沿岸海域は黒潮の強い影響を受け、サンゴや熱帯性生物が見られる海域です。",
+    "source": "和歌山県公式「ラムサール条約湿地 串本沿岸海域」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "国指定天然記念物にもなっている、紀伊半島ゆかりの日本犬はどれ？",
+    "image_path": null,
+    "choices": [
+      "紀州犬",
+      "秋田犬",
+      "柴犬",
+      "土佐犬"
+    ],
+    "answer": "紀州犬",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州犬は和歌山県や三重県の各地で主に猟犬として飼育されてきた日本犬で、国の天然記念物です。",
+    "source": "和歌山県教育委員会「国指定天然記念物 紀州犬」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "那智大滝の東側に広がり、天然記念物に指定されている森林はどれ？",
+    "image_path": null,
+    "choices": [
+      "那智原始林",
+      "青木ヶ原樹海",
+      "春日山原始林",
+      "屋久杉林"
+    ],
+    "answer": "那智原始林",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "那智原始林は那智大滝の東側一帯に広がる森林で、古くから禁伐林として保護されてきました。",
+    "source": "和歌山県世界遺産センター「那智大滝・那智原始林」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "古座川町にある、高さ約100m・幅約500mの巨大な岩はどれ？",
+    "image_path": null,
+    "choices": [
+      "一枚岩",
+      "夫婦岩",
+      "鬼ヶ城",
+      "屏風岩"
+    ],
+    "answer": "一枚岩",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "古座川町の一枚岩は、高さ約100m、幅約500mの巨大な岩で、国の天然記念物に指定されています。",
+    "source": "和歌山県公式「一枚岩」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "和歌山県南部の海岸や熊野の山地を含む国立公園はどれ？",
+    "image_path": null,
+    "choices": [
+      "吉野熊野国立公園",
+      "阿蘇くじゅう国立公園",
+      "知床国立公園",
+      "雲仙天草国立公園"
+    ],
+    "answer": "吉野熊野国立公園",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "吉野熊野国立公園は紀伊半島の山岳域・河川域・海岸域などからなる国立公園で、和歌山県も範囲に含まれます。",
+    "source": "環境省「吉野熊野国立公園」"
+  },
+  {
+    "genre": "nature",
+    "difficulty": "easy",
+    "type": "choice",
+    "text": "紀州備長炭の原木としてよく知られる木はどれ？",
+    "image_path": null,
+    "choices": [
+      "ウバメガシ",
+      "ソメイヨシノ",
+      "ヒノキ",
+      "モミジ"
+    ],
+    "answer": "ウバメガシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "ウバメガシは和歌山県の県の木であり、紀州備長炭の炭材としても利用されます。",
+    "source": "全国知事会「和歌山県のシンボル」"
+  }
+]

@@ -1,0 +1,185 @@
+// 和歌山クイズ 問題バッチ
+// genre: history / difficulty: normal / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州藩の初代藩主となった、徳川家康の十男は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川頼宣",
+      "徳川光圀",
+      "徳川義直",
+      "徳川秀忠"
+    ],
+    "answer": "徳川頼宣",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "元和5年、徳川家康の十男である徳川頼宣が紀州藩主として和歌山城に入りました。",
+    "source": "和歌山県「和歌山県誕生150年」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州徳川家から出た江戸幕府14代将軍は誰？",
+    "image_path": null,
+    "choices": [
+      "徳川家茂",
+      "徳川慶喜",
+      "徳川家定",
+      "徳川家斉"
+    ],
+    "answer": "徳川家茂",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州徳川家は8代将軍徳川吉宗と14代将軍徳川家茂を輩出しました。",
+    "source": "和歌山県立博物館「紀伊徳川家の威風」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "戦国時代、根来寺を拠点として知られた集団はどれ？",
+    "image_path": null,
+    "choices": [
+      "根来衆",
+      "甲賀衆",
+      "風魔衆",
+      "赤備え"
+    ],
+    "answer": "根来衆",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "根来寺は戦国時代に根来衆を擁した大きな勢力として知られました。",
+    "source": "和歌山歴史物語100「中世に花開いた一大宗教都市、根來寺」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "鉄砲の名手として知られ、雑賀衆を率いた人物として有名なのは誰？",
+    "image_path": null,
+    "choices": [
+      "鈴木孫一",
+      "真田幸村",
+      "明智光秀",
+      "斎藤道三"
+    ],
+    "answer": "鈴木孫一",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "鈴木孫一、または雑賀孫一は、雑賀衆を率いた鉄砲の名手として語られます。",
+    "source": "和歌山歴史物語100「鈴木孫一」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "明治4年、現在の和歌山県が誕生した日付として正しいものはどれ？",
+    "image_path": null,
+    "choices": [
+      "11月22日",
+      "1月1日",
+      "4月1日",
+      "8月15日"
+    ],
+    "answer": "11月22日",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "明治4年11月22日、複数の県と旧高野山領が統合され、現在につながる和歌山県が誕生しました。",
+    "source": "和歌山県「和歌山県誕生150年」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州東照宮の祭神として祀られている人物の組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "徳川家康と徳川頼宣",
+      "豊臣秀吉と豊臣秀長",
+      "空海と最澄",
+      "源頼朝と北条政子"
+    ],
+    "answer": "徳川家康と徳川頼宣",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州東照宮は徳川家康公と紀州藩初代藩主の徳川頼宣公を祀っています。",
+    "source": "和歌山県公式観光サイト「紀州東照宮」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "平安時代以降、多くの人が熊野へ参詣する様子を表した言葉はどれ？",
+    "image_path": null,
+    "choices": [
+      "蟻の熊野詣",
+      "鹿の春日詣",
+      "鶴の高野詣",
+      "狐の稲荷詣"
+    ],
+    "answer": "蟻の熊野詣",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "熊野詣に多くの人々が列をなして歩んだ様子は、『蟻の熊野詣』と表現されました。",
+    "source": "和歌山県公式観光サイト「熊野古道」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀州藩が、尾張徳川家・水戸徳川家と並んで呼ばれた徳川家の家格はどれ？",
+    "image_path": null,
+    "choices": [
+      "御三家",
+      "御三卿",
+      "親藩四家",
+      "譜代四天王"
+    ],
+    "answer": "御三家",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州徳川家は尾張徳川家・水戸徳川家とともに徳川御三家と呼ばれました。",
+    "source": "和歌山城公式「紀州藩 和歌山城の物語」"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "大宝元年創建とされ、和歌山県最古の寺と紹介される寺はどれ？",
+    "image_path": null,
+    "choices": [
+      "道成寺",
+      "根来寺",
+      "粉河寺",
+      "金剛峯寺"
+    ],
+    "answer": "道成寺",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "道成寺は西暦701年、大宝元年創建の和歌山県最古の寺として紹介されています。",
+    "source": "道成寺公式"
+  },
+  {
+    "genre": "history",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "紀伊国分寺は、どの天皇の命によって全国に造られた国分寺の一つ？",
+    "image_path": null,
+    "choices": [
+      "聖武天皇",
+      "後醍醐天皇",
+      "嵯峨天皇",
+      "白河天皇"
+    ],
+    "answer": "聖武天皇",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀伊国分寺は、天平13年に聖武天皇が全国に造らせた国分寺の一つです。",
+    "source": "和歌山県文化財ガイド「紀伊国分寺跡」"
+  }
+]

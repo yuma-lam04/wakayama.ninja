@@ -187,6 +187,7 @@ class QuizApiTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
         genres = {item["key"]: item for item in response.json()["genres"]}
+        self.assertNotIn("mikan", genres)
         self.assertEqual(genres["geography"]["question_counts"]["easy"], 2)
         self.assertEqual(genres["geography"]["total"], 2)
         self.assertEqual(genres["history"]["question_counts"]["easy"], 1)
@@ -201,7 +202,17 @@ class QuizApiTestCase(unittest.TestCase):
             }
 
         self.assertEqual(len(question_ids), 10)
-        self.assertEqual(len(selected_genres), 10)
+        self.assertEqual(len(selected_genres), 9)
+        self.assertNotIn("mikan", selected_genres)
+
+    def test_hidden_mikan_genre_cannot_start(self) -> None:
+        response = self.client.post(
+            "/api/quiz/start",
+            json={"mode": "genre", "genre": "mikan", "difficulty": "easy"},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "現在公開していないジャンルです。")
 
     def test_genre_mode_flow_and_result(self) -> None:
         start = self.client.post(

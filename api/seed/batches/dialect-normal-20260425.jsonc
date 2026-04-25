@@ -1,0 +1,178 @@
+// 和歌山クイズ 問題バッチ
+// genre: dialect / difficulty: normal / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山弁で「ものすごく」「とても」を意味する言葉は？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "やにこい",
+    "accepted": [
+      "やにっこー",
+      "やにこー"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "「やにこい」「やにっこー」は、特に紀南方面で「すごい」「とても」の意味で使われます。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁の「つれもて行こら」の「つれもて」に近い意味はどれ？",
+    "image_path": null,
+    "choices": [
+      "一緒に",
+      "急いで",
+      "あとで",
+      "黙って"
+    ],
+    "answer": "一緒に",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「つれもて」は「一緒に」「連れ立って」という意味です。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「ほいで」は、標準語ではどれに近い？",
+    "image_path": null,
+    "choices": [
+      "そして",
+      "しかし",
+      "だからこそ",
+      "たぶん"
+    ],
+    "answer": "そして",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ほいで」は「そして」「それで」に近い接続表現です。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「こい」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "これ",
+      "それ",
+      "あれ",
+      "どれ"
+    ],
+    "answer": "これ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山弁では「これ」を「こい」、「それ」を「そい」、「あれ」を「あい」と言うことがあります。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山弁で「おにぎり」を意味する言葉は？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "にんにこ",
+    "accepted": [
+      "ニンニコ"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "「にんにこ」は和歌山弁でおにぎりを指す言葉として紹介されています。",
+    "source": "ホテルグリーンヒル「和歌山弁の特徴」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「ふてる」は何をすること？",
+    "image_path": null,
+    "choices": [
+      "捨てる",
+      "怒る",
+      "眠る",
+      "走る"
+    ],
+    "answer": "捨てる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ふてる」は標準語の「ふてくされる」ではなく、「捨てる」という意味です。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「ほたえる」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "ふざける・騒ぐ",
+      "黙る",
+      "片付ける",
+      "祈る"
+    ],
+    "answer": "ふざける・騒ぐ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ほたえる」は子どもなどがじゃれて暴れる、騒ぐという意味で使われます。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「もじける」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "壊れる",
+      "眠くなる",
+      "乾く",
+      "曲がる"
+    ],
+    "answer": "壊れる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「もじける」は物が壊れることを表す方言です。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "choice",
+    "text": "和歌山弁で「まくれる」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "こける・転ぶ",
+      "巻き取る",
+      "隠れる",
+      "混ぜる"
+    ],
+    "answer": "こける・転ぶ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「まくれる」は転倒する、こけるという意味で使われます。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "normal",
+    "type": "input",
+    "text": "和歌山弁で「あなた」にあたる親しみを込めた二人称は？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "おまん",
+    "accepted": [
+      "おまはん"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "紀州弁では「おまん」「おまはん」が親しみを込めた二人称として使われることがあります。",
+    "source": "紀州弁・和歌山弁"
+  }
+]

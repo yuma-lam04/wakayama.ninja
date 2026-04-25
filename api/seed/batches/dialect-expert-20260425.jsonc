@@ -1,0 +1,181 @@
+// 和歌山クイズ 問題バッチ
+// genre: dialect / difficulty: expert / 10 questions / 2026-04-25
+// 画像問題なし: image_path は全問 null
+
+[
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「ジューヤク」は何の植物を指す？",
+    "image_path": null,
+    "choices": [
+      "どくだみ",
+      "よもぎ",
+      "しそ",
+      "すすき"
+    ],
+    "answer": "どくだみ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県文化情報アーカイブでは「ジューヤク」をどくだみとして紹介しています。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「ソコマメ」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "落花生",
+      "枝豆",
+      "大豆",
+      "空豆"
+    ],
+    "answer": "落花生",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ソコマメ」は落花生を意味する方言です。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「ハビ」は何を指す？",
+    "image_path": null,
+    "choices": [
+      "マムシ",
+      "カエル",
+      "カタツムリ",
+      "トンボ"
+    ],
+    "answer": "マムシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県文化情報アーカイブでは「ハビ」を蝮として紹介しています。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「メンタ」は何を意味する？",
+    "image_path": null,
+    "choices": [
+      "雌",
+      "雄",
+      "幼虫",
+      "成虫"
+    ],
+    "answer": "雌",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「メンタ」は雌を意味し、対になる語として雄を表す「オンタ」が出る例もあります。",
+    "source": "和歌山県文化情報アーカイブ「和歌山の方言50音順」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "input",
+    "text": "和歌山弁で「文句を言う」「クレームを付ける」にあたる動詞は？ ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "やかる",
+    "accepted": null,
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "「やかる」は文句を言う、クレームを付けるという意味で紹介されています。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「もつぼれる」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "絡まる",
+      "褒められる",
+      "固まる",
+      "沈む"
+    ],
+    "answer": "絡まる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「もつぼれる」は糸などが絡まる、こんがらがるという意味です。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「ふろいる」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "お風呂に入る",
+      "火をつける",
+      "布を干す",
+      "風邪をひく"
+    ],
+    "answer": "お風呂に入る",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「ふろいる」はお風呂に入ることを表す方言です。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「よそる」や「よぶ」は、食事や飲み物についてどんな動作を表す？",
+    "image_path": null,
+    "choices": [
+      "よそう・入れる",
+      "捨てる",
+      "温める",
+      "運ぶ"
+    ],
+    "answer": "よそう・入れる",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「よそる」「よぶ」は、ご飯などをよそう、飲み物を入れるといった意味で紹介されています。",
+    "source": "和歌山弁エクスプローラ・動詞編"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「べっこう」はどんな意味？",
+    "image_path": null,
+    "choices": [
+      "余計なこと",
+      "小さな箱",
+      "きれいな石",
+      "薄い布"
+    ],
+    "answer": "余計なこと",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「べっこう」は余計なこと、不要なことに近い意味で使われます。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  },
+  {
+    "genre": "dialect",
+    "difficulty": "expert",
+    "type": "choice",
+    "text": "和歌山弁で「いっかど」はどんな意味で紹介されることがある？",
+    "image_path": null,
+    "choices": [
+      "たくさん・大変",
+      "少しだけ",
+      "静かに",
+      "まっすぐ"
+    ],
+    "answer": "たくさん・大変",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "「いっかど」は紀南方面で「たくさん」「大変」に近い意味として紹介されます。",
+    "source": "きい散歩「おもしろ和歌山弁講座＆クイズ」"
+  }
+]

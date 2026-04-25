@@ -1,0 +1,176 @@
+// 和歌山クイズ 問題バッチ
+// genre: gourmet / difficulty: hard / 10 questions / 2026-04-25
+
+[
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "有田みかんの栽培が始まったとされる年号「天正2年」は、西暦何年？ 半角数字で答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "1574",
+    "accepted": [
+      "１５７４",
+      "1574年"
+    ],
+    "input_hint": "半角数字で答えてください",
+    "explanation": "有田みかんシステムでは、有田みかんの歴史は天正2年、伊藤孫右衛門が小みかんの小木を持ち帰ったことに始まるとされています。",
+    "source": "日本農業遺産 有田みかんシステム「みかん栽培の歴史」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山のなれずしを包む葉として使われる「アセ」は、一般にはどの植物を指す？",
+    "image_path": null,
+    "choices": [
+      "暖竹",
+      "笹",
+      "柿",
+      "椿"
+    ],
+    "answer": "暖竹",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山のなれずしでは、アセと呼ばれる暖竹の葉でサバの寿司を包んで発酵させます。",
+    "source": "湯浅町観光協会「この味と香りがクセになる！ふるさとの味『なれずし』」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "和歌山ラーメンで、酢飯を使った食べやすい寿司として一緒に食べられることも多いものを、ひらがなで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "はやずし",
+    "accepted": [
+      "早寿司",
+      "はや寿司",
+      "早ずし"
+    ],
+    "input_hint": "ひらがなで答えてください",
+    "explanation": "和歌山ラーメン店では、酢飯を使った早寿司が中華そばと一緒に食べられることがあります。",
+    "source": "和歌山県公式観光サイト「和歌山のおすすめグルメ・お土産特集」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "「わかしらす」の旬として和歌山県が紹介している時期の組み合わせはどれ？",
+    "image_path": null,
+    "choices": [
+      "3〜5月頃と9〜10月頃",
+      "1〜2月頃と6〜7月頃",
+      "4〜6月頃と11〜12月頃",
+      "8月のみ"
+    ],
+    "answer": "3〜5月頃と9〜10月頃",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "わかしらすは、春しらすの3〜5月頃、秋しらすの9〜10月頃が有名とされています。",
+    "source": "和歌山県「わかしらす」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "紀州備長炭の主な原料として和歌山県が紹介している樹木はどれ？",
+    "image_path": null,
+    "choices": [
+      "ウバメガシ",
+      "スギ",
+      "ヒノキ",
+      "マツ"
+    ],
+    "answer": "ウバメガシ",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "紀州備長炭はウバメガシなどを原料に作られる硬く良質な白炭です。",
+    "source": "和歌山県「特用林産物（紀州備長炭）」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "南高梅の名前の由来に関係する学校はどれ？",
+    "image_path": null,
+    "choices": [
+      "南部高等学校",
+      "和歌山大学",
+      "桐蔭高等学校",
+      "新宮高等学校"
+    ],
+    "answer": "南部高等学校",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "南高梅は、優良母樹選定に関わった南部高等学校園芸科への敬意から名付けられたとされています。",
+    "source": "南高梅振興協議会・紀州梅関連資料"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "日高町の名物である高級魚「クエ」を、カタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "クエ",
+    "accepted": [
+      "くえ"
+    ],
+    "input_hint": "カタカナで答えてください",
+    "explanation": "日高町ではクエ料理が名物で、冬の味覚として旅館や民宿などで提供されています。",
+    "source": "和歌山県日高町「クエ（海からの贈りもの）」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "和歌山県のサンマずしで、県公式レシピがポイントとしているサンマの特徴はどれ？",
+    "image_path": null,
+    "choices": [
+      "脂の少ないサンマを使う",
+      "必ず燻製にする",
+      "頭を完全に落とす",
+      "砂糖だけで締める"
+    ],
+    "answer": "脂の少ないサンマを使う",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "和歌山県のサンマずしレシピでは、12月から1月に紀南沖で獲れる脂の少ないサンマを使うのがポイントとされています。",
+    "source": "和歌山県「サンマずし」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "choice",
+    "text": "湯浅醤油の起源として説明される金山寺味噌の製法を持ち帰った人物は誰？",
+    "image_path": null,
+    "choices": [
+      "法燈円明国師",
+      "空海",
+      "最澄",
+      "一休宗純"
+    ],
+    "answer": "法燈円明国師",
+    "accepted": null,
+    "input_hint": null,
+    "explanation": "湯浅醤油の起源は、法燈円明国師が宋から持ち帰った金山寺味噌の製法に関係するとされています。",
+    "source": "湯浅醤油有限会社「湯浅醤油の歴史と想い」"
+  },
+  {
+    "genre": "gourmet",
+    "difficulty": "hard",
+    "type": "input",
+    "text": "和歌山市のご当地グルメとして紹介される抹茶味のソフトクリーム名を、カタカナで答えてください。",
+    "image_path": null,
+    "choices": null,
+    "answer": "グリーンソフト",
+    "accepted": [
+      "ぐりーんそふと"
+    ],
+    "input_hint": "カタカナで答えてください",
+    "explanation": "グリーンソフトは和歌山市のご当地グルメの一つとして紹介されています。",
+    "source": "和歌山市公式「ご当地グルメ」"
+  }
+]
