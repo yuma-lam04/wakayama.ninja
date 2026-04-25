@@ -39,7 +39,8 @@
     nodesById: {},
     edges: [],
     selectedId: null,
-    filter: "all"
+    filter: "all",
+    positionCache: {}
   };
 
   function initCitrusTree() {
@@ -125,9 +126,12 @@
           id: node.id,
           label: node.name,
           type: node.type || "other",
+          era: node.era || "",
+          origin: node.origin || "",
           family: node.family || "",
           wakayama: node.wakayama ? "true" : "false",
-          virtual: node.virtual ? "true" : "false"
+          virtual: node.virtual ? "true" : "false",
+          uncertain: node.parentUnknown ? "true" : "false"
         },
         classes: [
           "type-" + (node.type || "other"),
@@ -221,6 +225,12 @@
       { selector: ".role-pollen", style: { "line-style": "dashed" } },
       { selector: ".role-unknown", style: { "line-style": "dotted", "line-color": "#C4C8D0", "target-arrow-color": "#C4C8D0" } },
       { selector: ".role-mutation", style: { "line-style": "dashed", "line-color": "#2B7A9E", "target-arrow-color": "#2B7A9E" } },
+      {
+        selector: ".is-hidden-by-filter",
+        style: {
+          "display": "none"
+        }
+      },
       {
         selector: ".is-faded",
         style: {
@@ -335,6 +345,7 @@
   function bindFilters() {
     document.querySelectorAll("[data-filter]").forEach(function (button) {
       button.addEventListener("click", function () {
+        saveCurrentPositions();
         state.filter = button.dataset.filter;
         document.querySelectorAll("[data-filter]").forEach(function (item) {
           item.classList.toggle("is-active", item === button);
@@ -366,29 +377,64 @@
   function applyFilter() {
     if (!state.cy) return;
 
-    state.cy.elements().removeClass("is-faded");
-    if (state.filter === "all") {
+    state.cy.elements().removeClass("is-faded is-hidden-by-filter");
+    state.cy.nodes().forEach(function (node) {
+      node.toggleClass("is-hidden-by-filter", !matchesFilter(node.data()));
+    });
+
+    state.cy.edges().forEach(function (edge) {
+      var visible = !edge.source().hasClass("is-hidden-by-filter") &&
+        !edge.target().hasClass("is-hidden-by-filter");
+      edge.toggleClass("is-hidden-by-filter", !visible);
+    });
+
+    restoreOrLayoutFilter();
+  }
+
+  function matchesFilter(data) {
+    if (state.filter === "all") return true;
+    if (state.filter === "ancestor") return data.type === "ancestor";
+    if (state.filter === "mandarin") return data.type === "mandarin";
+    if (state.filter === "yuzu") return data.type === "yuzu" || data.type === "lemon";
+    if (state.filter === "modern") return data.era === "modern";
+    if (state.filter === "contemporary") return data.era === "contemporary";
+    if (state.filter === "kiyomi") return data.family === "kiyomi";
+    if (state.filter === "wakayama") return data.wakayama === "true";
+    if (state.filter === "uncertain") return data.uncertain === "true" || data.type === "virtual";
+    return true;
+  }
+
+  function saveCurrentPositions() {
+    if (!state.cy) return;
+
+    state.positionCache[state.filter] = {};
+    state.cy.nodes(":visible").forEach(function (node) {
+      state.positionCache[state.filter][node.id()] = {
+        x: node.position("x"),
+        y: node.position("y")
+      };
+    });
+  }
+
+  function restoreOrLayoutFilter() {
+    var visibleNodes = state.cy.nodes(":visible");
+    var cached = state.positionCache[state.filter];
+
+    if (cached && Object.keys(cached).length > 0) {
+      visibleNodes.forEach(function (node) {
+        if (cached[node.id()]) node.position(cached[node.id()]);
+      });
+      state.cy.fit(state.cy.elements(":visible"), 64);
       updateSelectionClasses();
       return;
     }
 
-    state.cy.nodes().forEach(function (node) {
-      var data = node.data();
-      var keep = false;
-
-      if (state.filter === "ancestor") keep = data.type === "ancestor";
-      if (state.filter === "kiyomi") keep = data.family === "kiyomi";
-      if (state.filter === "wakayama") keep = data.wakayama === "true";
-
-      node.toggleClass("is-faded", !keep);
+    var layout = state.cy.layout(getLayoutConfig(registerDagreLayout()));
+    layout.run();
+    layout.promiseOn("layoutstop").then(function () {
+      state.cy.fit(state.cy.elements(":visible"), 64);
+      updateSelectionClasses();
     });
-
-    state.cy.edges().forEach(function (edge) {
-      var keepEdge = !edge.source().hasClass("is-faded") && !edge.target().hasClass("is-faded");
-      edge.toggleClass("is-faded", !keepEdge);
-    });
-
-    updateSelectionClasses();
   }
 
   function focusNode(id, animate) {

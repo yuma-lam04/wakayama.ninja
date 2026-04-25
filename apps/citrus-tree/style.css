@@ -134,19 +134,39 @@
   background-color: var(--wa-white);
 }
 
-.guide-panel {
+.guide-panel,
+.sources-panel {
   margin-bottom: 1rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
   background-color: var(--wa-bg);
 }
 
-.guide-panel summary {
+.guide-panel summary,
+.sources-panel summary {
   min-height: 2.7rem;
   padding: 0.45rem 0.85rem;
   color: var(--wa-ink);
   font-weight: 700;
   cursor: pointer;
+}
+
+.sources-panel ul {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 1.2rem 0.7rem 2rem;
+  font-size: 0.82rem;
+}
+
+.sources-panel a {
+  color: var(--wa-sea);
+}
+
+.sources-panel p {
+  padding: 0 0.85rem 0.9rem;
+  color: var(--wa-ink-light);
+  font-size: 0.78rem;
+  line-height: 1.7;
 }
 
 .guide-grid {
