@@ -2,6 +2,9 @@
   "use strict";
 
   window.CITRUS_DATA = {
+    // 画像を表示したい品種だけ、ノードに以下の形で追加する:
+    // images: [{ src: "images/kiyomi.jpg", alt: "清見の果実", caption: "清見の果実" }]
+    // images がある品種だけ、詳細パネルに画像タブが表示される。
     nodes: [
       { id: "citron", name: "シトロン", nameEn: "Citron", reading: "しとろん", type: "ancestor", origin: "other", era: "ancient", description: "柑橘の原種のひとつ。レモンやライム系の家系に深く関わります。" },
       { id: "pomelo", name: "ブンタン", nameEn: "Pomelo", reading: "ぶんたん ざぼん", type: "ancestor", origin: "other", era: "ancient", description: "柑橘の原種のひとつ。大果で、オレンジやグレープフルーツの祖先にも関わります。" },

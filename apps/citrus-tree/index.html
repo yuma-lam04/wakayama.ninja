@@ -59,6 +59,7 @@
         <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
         <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
         <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="citrus-tree" class="nav-active"><a href="/citrus-tree">柑橘交配ツリー</a></li>
       </ul>
     </div>
   </div>
@@ -137,28 +138,37 @@
           <p class="detail-kicker">選択中の品種</p>
           <h2 id="detailName">未選択</h2>
           <p id="detailReading" class="detail-reading">ノードを選ぶと詳細を表示します。</p>
-          <dl class="detail-meta">
-            <div>
-              <dt>分類</dt>
-              <dd id="detailType">-</dd>
-            </div>
-            <div>
-              <dt>時代</dt>
-              <dd id="detailEra">-</dd>
-            </div>
-            <div>
-              <dt>由来</dt>
-              <dd id="detailOrigin">-</dd>
-            </div>
-          </dl>
-          <p id="detailDescription" class="detail-description">家系図を観測待機中です。</p>
-          <div class="relation-group">
-            <h3>親品種</h3>
-            <div id="parentLinks" class="relation-links"></div>
+          <div class="detail-tabs hidden" id="detailTabs" role="tablist" aria-label="品種詳細の表示切替">
+            <button class="detail-tab is-active" id="infoTab" type="button" role="tab" aria-selected="true" aria-controls="infoPanel" data-detail-tab="info">情報</button>
+            <button class="detail-tab" id="imagesTab" type="button" role="tab" aria-selected="false" aria-controls="imagesPanel" data-detail-tab="images">画像</button>
           </div>
-          <div class="relation-group">
-            <h3>子品種</h3>
-            <div id="childLinks" class="relation-links"></div>
+          <div class="detail-tab-panel" id="infoPanel" role="tabpanel" aria-labelledby="infoTab">
+            <dl class="detail-meta">
+              <div>
+                <dt>分類</dt>
+                <dd id="detailType">-</dd>
+              </div>
+              <div>
+                <dt>時代</dt>
+                <dd id="detailEra">-</dd>
+              </div>
+              <div>
+                <dt>由来</dt>
+                <dd id="detailOrigin">-</dd>
+              </div>
+            </dl>
+            <p id="detailDescription" class="detail-description">家系図を観測待機中です。</p>
+            <div class="relation-group">
+              <h3>親品種</h3>
+              <div id="parentLinks" class="relation-links"></div>
+            </div>
+            <div class="relation-group">
+              <h3>子品種</h3>
+              <div id="childLinks" class="relation-links"></div>
+            </div>
+          </div>
+          <div class="detail-tab-panel hidden" id="imagesPanel" role="tabpanel" aria-labelledby="imagesTab">
+            <div class="image-gallery" id="imageGallery"></div>
           </div>
         </aside>
       </div>
@@ -176,6 +186,7 @@
       <li><a href="/quiz">和歌山クイズ</a></li>
       <li><a href="/mikan-calc">みかん電卓</a></li>
       <li><a href="/sort">和歌山ソート</a></li>
+      <li><a href="/citrus-tree">柑橘交配ツリー</a></li>
     </ul>
     <p class="footer-brand">wakayama.ninja</p>
   </div>

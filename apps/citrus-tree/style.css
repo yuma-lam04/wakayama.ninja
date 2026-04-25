@@ -352,6 +352,35 @@
   font-size: 0.84rem;
 }
 
+.detail-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.9rem 0 0.2rem;
+}
+
+.detail-tab {
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background-color: var(--wa-white);
+  color: var(--wa-ink-light);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-tab.is-active {
+  border-color: var(--wa-orange);
+  background-color: var(--wa-orange-pale);
+  color: var(--wa-ink);
+}
+
+.detail-tab-panel {
+  min-width: 0;
+}
+
 .detail-meta {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -428,6 +457,33 @@
   font-weight: 700;
 }
 
+.image-gallery {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.detail-image {
+  overflow: hidden;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background-color: var(--wa-white);
+}
+
+.detail-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detail-image figcaption {
+  padding: 0.55rem 0.7rem;
+  color: var(--wa-ink-light);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
 .tree-shell.is-expanded {
   position: fixed;
   inset: 0;
@@ -500,11 +556,6 @@ body.has-expanded-tree {
   .graph-layout {
     grid-template-columns: minmax(0, 1fr) 21rem;
     align-items: start;
-  }
-
-  .detail-panel {
-    position: sticky;
-    top: 1rem;
   }
 }
 

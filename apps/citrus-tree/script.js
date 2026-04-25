@@ -61,6 +61,7 @@
     bindFilters();
     bindZoomControls();
     bindViewMode();
+    bindDetailTabs();
 
     focusNode("kiyomi", false);
     setStatus("ドラッグで移動、ホイールやピンチで拡大縮小できます。");
@@ -474,6 +475,57 @@
     setText("detailDescription", node.description || "説明文はまだありません。");
     renderRelations("parentLinks", getParents(node.id));
     renderRelations("childLinks", getChildren(node.id));
+    renderImages(node.images || []);
+  }
+
+  function bindDetailTabs() {
+    document.querySelectorAll("[data-detail-tab]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        setDetailTab(button.dataset.detailTab);
+      });
+    });
+  }
+
+  function setDetailTab(tabName) {
+    var isImages = tabName === "images";
+    var infoPanel = document.getElementById("infoPanel");
+    var imagesPanel = document.getElementById("imagesPanel");
+    var infoTab = document.getElementById("infoTab");
+    var imagesTab = document.getElementById("imagesTab");
+
+    if (!infoPanel || !imagesPanel || !infoTab || !imagesTab) return;
+
+    infoPanel.classList.toggle("hidden", isImages);
+    imagesPanel.classList.toggle("hidden", !isImages);
+    infoTab.classList.toggle("is-active", !isImages);
+    imagesTab.classList.toggle("is-active", isImages);
+    infoTab.setAttribute("aria-selected", String(!isImages));
+    imagesTab.setAttribute("aria-selected", String(isImages));
+  }
+
+  function renderImages(images) {
+    var tabs = document.getElementById("detailTabs");
+    var gallery = document.getElementById("imageGallery");
+    if (!tabs || !gallery) return;
+
+    if (!images.length) {
+      tabs.classList.add("hidden");
+      gallery.innerHTML = "";
+      setDetailTab("info");
+      return;
+    }
+
+    tabs.classList.remove("hidden");
+    gallery.innerHTML = images.map(function (image) {
+      var caption = image.caption
+        ? "<figcaption>" + escapeHtml(image.caption) + "</figcaption>"
+        : "";
+      return "<figure class=\"detail-image\">" +
+        "<img src=\"" + escapeHtml(image.src) + "\" alt=\"" + escapeHtml(image.alt || "") + "\" loading=\"lazy\">" +
+        caption +
+        "</figure>";
+    }).join("");
+    setDetailTab("info");
   }
 
   function getParents(id) {
