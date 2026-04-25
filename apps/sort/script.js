@@ -134,14 +134,18 @@ function resetStepState() {
   state.running = false;
   state.paused = false;
   state.status = "idle";
-  state.compareCount = 0;
-  state.swapCount = 0;
+  resetCounters();
   state.activeIndices = new Set();
   state.swapIndices = new Set();
   state.sortedIndices = new Set();
   state.pivotIndex = null;
   state.showAllLabels = false;
   clearScheduledWork();
+}
+
+function resetCounters() {
+  state.compareCount = 0;
+  state.swapCount = 0;
 }
 
 function clearScheduledWork() {
@@ -330,6 +334,7 @@ function stopAndKeepCurrent() {
   state.running = false;
   state.paused = false;
   state.status = "idle";
+  resetCounters();
   state.activeIndices = new Set();
   state.swapIndices = new Set();
   state.sortedIndices = new Set();
@@ -419,7 +424,7 @@ function processTick() {
     }
 
     applyStep(next.value);
-    if (next.value.type === "swap" || next.value.type === "overwrite") {
+    if (next.value.type === "swap" || shouldAnimateOverwrite(next.value)) {
       animateThisFrame = animateThisFrame || profile.animate;
     }
     steps += 1;
@@ -435,6 +440,10 @@ function processTick() {
 
   renderAll({ animate: animateThisFrame });
   scheduleNextTick(profile.delay);
+}
+
+function shouldAnimateOverwrite(step) {
+  return step.type === "overwrite" && state.algorithm !== "merge";
 }
 
 function applyStep(step) {
@@ -682,9 +691,6 @@ function* selectionSort(items) {
 
 function* insertionSort(items) {
   const length = items.length;
-  if (length > 0) {
-    yield { type: "sorted", indices: [0] };
-  }
 
   for (let index = 1; index < length; index += 1) {
     const current = items[index];
@@ -702,12 +708,10 @@ function* insertionSort(items) {
 
     items[position + 1] = current;
     yield { type: "overwrite", indices: [position + 1] };
+  }
 
-    const sorted = [];
-    for (let sortedIndex = 0; sortedIndex <= index; sortedIndex += 1) {
-      sorted.push(sortedIndex);
-    }
-    yield { type: "sorted", indices: sorted };
+  if (length > 0) {
+    yield { type: "sorted", indices: items.map((_, index) => index) };
   }
 }
 
