@@ -382,6 +382,10 @@ main {
   background: var(--wa-green);
 }
 
+.bar-item.is-sorted .mikan-tag {
+  color: var(--wa-green);
+}
+
 .bar-item.is-pivot .bar-shape {
   box-shadow: inset 0 0 0 3px rgba(26, 26, 26, 0.75);
 }

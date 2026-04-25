@@ -38,6 +38,12 @@ const ALGORITHM_INFO = {
     average: "O(n<sup>2</sup>)",
     worst: "O(n<sup>2</sup>)"
   },
+  cocktail: {
+    title: "カクテルソート",
+    summary: "左から右、右から左へ往復しながら、端に置くべき要素を少しずつ確定していくソートです。",
+    average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
+  },
   selection: {
     title: "選択ソート",
     summary: "未整列の範囲から毎回いちばん端に置きたい要素を選び、先頭側へ持っていくソートです。",
@@ -48,6 +54,18 @@ const ALGORITHM_INFO = {
     title: "挿入ソート",
     summary: "左側の整った列に対して、次の要素を正しい位置へ差し込んでいくソートです。",
     average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
+  },
+  gnome: {
+    title: "ノームソート",
+    summary: "順序が合わない場所を見つけたら隣と交換して一歩戻り、整ったらまた前へ進むソートです。",
+    average: "O(n<sup>2</sup>)",
+    worst: "O(n<sup>2</sup>)"
+  },
+  shell: {
+    title: "シェルソート",
+    summary: "離れた位置の要素を間隔ごとに整えてから、最後に細かく詰める挿入ソートの発展形です。",
+    average: "おおむね O(n log n) から O(n<sup>2</sup>)",
     worst: "O(n<sup>2</sup>)"
   },
   merge: {
@@ -620,10 +638,16 @@ function isSortedOrder(left, right) {
 
 function createGenerator(name, items) {
   switch (name) {
+    case "cocktail":
+      return cocktailSort(items);
     case "selection":
       return selectionSort(items);
     case "insertion":
       return insertionSort(items);
+    case "gnome":
+      return gnomeSort(items);
+    case "shell":
+      return shellSort(items);
     case "merge":
       return mergeSort(items);
     case "quick":
@@ -664,6 +688,56 @@ function* bubbleSort(items) {
 
   if (length > 0) {
     yield { type: "sorted", indices: [0] };
+  }
+}
+
+function* cocktailSort(items) {
+  let start = 0;
+  let end = items.length - 1;
+
+  while (start < end) {
+    let swapped = false;
+
+    for (let index = start; index < end; index += 1) {
+      yield { type: "compare", indices: [index, index + 1] };
+      if (shouldSwapAdjacent(items[index], items[index + 1])) {
+        [items[index], items[index + 1]] = [items[index + 1], items[index]];
+        swapped = true;
+        yield { type: "swap", indices: [index, index + 1] };
+      }
+    }
+    yield { type: "sorted", indices: [end] };
+    end -= 1;
+
+    if (!swapped) {
+      break;
+    }
+
+    swapped = false;
+    for (let index = end; index > start; index -= 1) {
+      yield { type: "compare", indices: [index - 1, index] };
+      if (shouldSwapAdjacent(items[index - 1], items[index])) {
+        [items[index - 1], items[index]] = [items[index], items[index - 1]];
+        swapped = true;
+        yield { type: "swap", indices: [index - 1, index] };
+      }
+    }
+    yield { type: "sorted", indices: [start] };
+    start += 1;
+
+    if (!swapped) {
+      break;
+    }
+  }
+
+  if (items.length > 0) {
+    const sorted = [];
+    for (let index = start; index <= end; index += 1) {
+      sorted.push(index);
+    }
+    if (sorted.length) {
+      yield { type: "sorted", indices: sorted };
+    }
   }
 }
 
@@ -708,6 +782,58 @@ function* insertionSort(items) {
 
     items[position + 1] = current;
     yield { type: "overwrite", indices: [position + 1] };
+  }
+
+  if (length > 0) {
+    yield { type: "sorted", indices: items.map((_, index) => index) };
+  }
+}
+
+function* gnomeSort(items) {
+  let index = 1;
+
+  while (index < items.length) {
+    yield { type: "compare", indices: [index - 1, index] };
+
+    if (!shouldSwapAdjacent(items[index - 1], items[index])) {
+      index += 1;
+      continue;
+    }
+
+    [items[index - 1], items[index]] = [items[index], items[index - 1]];
+    yield { type: "swap", indices: [index - 1, index] };
+    index = Math.max(1, index - 1);
+  }
+
+  if (items.length > 0) {
+    yield { type: "sorted", indices: items.map((_, index) => index) };
+  }
+}
+
+function* shellSort(items) {
+  const length = items.length;
+  let gap = Math.floor(length / 2);
+
+  while (gap > 0) {
+    for (let index = gap; index < length; index += 1) {
+      const current = items[index];
+      let position = index;
+
+      while (position >= gap) {
+        yield { type: "compare", indices: [position - gap, position] };
+        if (!shouldShiftRight(items[position - gap], current)) {
+          break;
+        }
+        items[position] = items[position - gap];
+        yield { type: "overwrite", indices: [position - gap, position] };
+        position -= gap;
+      }
+
+      items[position] = current;
+      yield { type: "overwrite", indices: [position] };
+    }
+
+    gap = Math.floor(gap / 2);
   }
 
   if (length > 0) {
