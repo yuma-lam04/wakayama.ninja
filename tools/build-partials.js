@@ -99,13 +99,6 @@ function renderCardMeta(site) {
       `<span class="card-meta-chip">${escapeHtml(categoryLabel)}</span>`
     );
   }
-  if (site.added) {
-    metaParts.push(
-      `<span class="card-meta-date">公開 ${escapeHtml(site.added)}</span>`
-    );
-  } else if (site.wip) {
-    metaParts.push('<span class="card-meta-date">公開前</span>');
-  }
 
   if (metaParts.length === 0) {
     return "";

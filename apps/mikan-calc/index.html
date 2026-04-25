@@ -17,6 +17,27 @@
 </head>
 <body>
 <!-- PARTIAL:nav active=mikan-calc -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="mikan-calc" class="nav-active"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
 <!-- /PARTIAL:nav -->
 
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -24,6 +45,7 @@
   <main>
     <div class="calc-wrap">
       <!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
 <!-- /PARTIAL:brand -->
       <h1 class="calc-title">みかん電卓</h1>
       <p class="calc-subtitle">

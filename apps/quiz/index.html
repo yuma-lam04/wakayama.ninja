@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>和歌山クイズ | wakayama.ninja</title>
-  <meta name="description" content="和歌山県の知識を試す本格クイズ。10ジャンル×4難易度、エンドレスモードも。">
+  <meta name="description" content="和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。">
   <meta property="og:title" content="和歌山クイズ">
-  <meta property="og:description" content="和歌山県の知識を試す本格クイズ。10ジャンル×4難易度、エンドレスモードも。">
+  <meta property="og:description" content="和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。">
   <meta property="og:url" content="https://wakayama.ninja/quiz">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,16 +17,38 @@
 </head>
 <body>
 <!-- PARTIAL:nav active=quiz -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="quiz" class="nav-active"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
 <!-- /PARTIAL:nav -->
 
   <main class="quiz-app">
     <section class="screen" id="screen-top">
 <!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
 <!-- /PARTIAL:brand -->
       <header class="site-header quiz-hero">
         <h1>和歌山クイズ</h1>
         <p class="subtitle">和歌山の知識、どこまでいける？</p>
-        <p class="hero-note">10ジャンル×4難易度。気軽な1本勝負から、終わらない地元力チャレンジまで。</p>
+        <p class="hero-note">9ジャンル×4難易度。気軽な1本勝負から、終わらない地元力チャレンジまで。</p>
       </header>
 
       <div class="mode-cards">
@@ -187,6 +209,20 @@
   </div>
 
 <!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <ul class="footer-links">
+      <li><a href="/">トップ</a></li>
+      <li><a href="/panda">パンダチェッカー</a></li>
+      <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+      <li><a href="/kenmindo">和歌山県民度診断</a></li>
+      <li><a href="/quiz">和歌山クイズ</a></li>
+      <li><a href="/mikan-calc">みかん電卓</a></li>
+      <li><a href="/sort">和歌山ソート</a></li>
+    </ul>
+    <p class="footer-brand">wakayama.ninja</p>
+  </div>
+</footer>
 <!-- /PARTIAL:footer -->
 
   <script src="/shared/nav.js" defer></script>
