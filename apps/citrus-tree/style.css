@@ -1,5 +1,5 @@
 .tree-app {
-  max-width: 72rem;
+  max-width: 92rem;
 }
 
 .tree-header {
@@ -117,6 +117,155 @@
   color: var(--wa-ink);
 }
 
+.view-button {
+  min-height: 2.3rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--wa-sea);
+  border-radius: 6px;
+  background-color: var(--wa-sea-light);
+  color: var(--wa-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.view-button:hover {
+  background-color: var(--wa-white);
+}
+
+.guide-panel {
+  margin-bottom: 1rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background-color: var(--wa-bg);
+}
+
+.guide-panel summary {
+  min-height: 2.7rem;
+  padding: 0.45rem 0.85rem;
+  color: var(--wa-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0 0.85rem 0.9rem;
+}
+
+.guide-block {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background-color: var(--wa-white);
+}
+
+.guide-block h2 {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.guide-note p,
+.legend-list {
+  color: var(--wa-ink-light);
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+.legend-list {
+  display: grid;
+  gap: 0.42rem;
+  list-style: none;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.node-swatch {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  border: 2px solid var(--wa-white);
+  border-radius: 50%;
+}
+
+.swatch-ancestor {
+  background-color: var(--wa-green);
+}
+
+.swatch-mandarin {
+  background-color: var(--wa-orange);
+}
+
+.swatch-tangor {
+  background-color: var(--wa-orange-light);
+}
+
+.swatch-yuzu {
+  background-color: #B6D957;
+}
+
+.swatch-virtual {
+  background-color: var(--wa-white);
+  border-color: var(--wa-gray);
+  border-style: dashed;
+}
+
+.swatch-wakayama {
+  background-color: var(--wa-orange);
+  border-color: var(--wa-sea);
+  border-width: 4px;
+}
+
+.edge-swatch {
+  position: relative;
+  width: 2.2rem;
+  height: 0;
+  flex: 0 0 auto;
+  border-top: 2px solid #A6ABB3;
+}
+
+.edge-swatch::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -1px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 7px solid #A6ABB3;
+}
+
+.edge-pollen {
+  border-top-style: dashed;
+}
+
+.edge-unknown {
+  border-top-style: dotted;
+  border-top-color: #C4C8D0;
+}
+
+.edge-unknown::after {
+  border-left-color: #C4C8D0;
+}
+
+.edge-mutation {
+  border-top-style: dashed;
+  border-top-color: var(--wa-sea);
+}
+
+.edge-mutation::after {
+  border-left-color: var(--wa-sea);
+}
+
 .graph-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -130,8 +279,8 @@
 
 .citrus-graph {
   width: 100%;
-  min-height: 420px;
-  height: calc(100vh - 230px);
+  min-height: 620px;
+  height: min(980px, calc(100vh - 160px));
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
   background:
@@ -279,9 +428,57 @@
   font-weight: 700;
 }
 
+.tree-shell.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0.85rem;
+}
+
+.tree-shell.is-expanded .tree-toolbar {
+  grid-template-columns: minmax(16rem, 1fr) auto auto;
+}
+
+.tree-shell.is-expanded .guide-panel {
+  flex: 0 0 auto;
+}
+
+.tree-shell.is-expanded .graph-layout {
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.tree-shell.is-expanded .graph-panel {
+  min-height: 0;
+}
+
+.tree-shell.is-expanded .detail-panel {
+  position: static;
+}
+
+.tree-shell.is-expanded .citrus-graph {
+  height: calc(100vh - 11rem);
+  min-height: 620px;
+}
+
+.tree-shell.is-expanded .view-button {
+  background-color: var(--wa-orange-pale);
+  border-color: var(--wa-orange);
+}
+
+body.has-expanded-tree {
+  overflow: hidden;
+}
+
 @media (min-width: 720px) {
   .tree-toolbar {
-    grid-template-columns: minmax(16rem, 1fr) auto;
+    grid-template-columns: minmax(16rem, 1fr) auto auto;
     align-items: end;
   }
 
@@ -289,11 +486,19 @@
     justify-content: flex-end;
     padding-bottom: 0;
   }
+
+  .guide-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .guide-note {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 960px) {
   .graph-layout {
-    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-columns: minmax(0, 1fr) 21rem;
     align-items: start;
   }
 
@@ -313,8 +518,8 @@
   }
 
   .citrus-graph {
-    min-height: 430px;
-    height: calc(100vh - 260px);
+    min-height: 560px;
+    height: calc(100vh - 170px);
   }
 
   .detail-meta {
@@ -324,5 +529,18 @@
   .zoom-controls {
     right: 0.55rem;
     bottom: 2.7rem;
+  }
+
+  .tree-shell.is-expanded {
+    padding: 0.65rem;
+  }
+
+  .tree-shell.is-expanded .tree-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tree-shell.is-expanded .citrus-graph {
+    height: 72vh;
+    min-height: 560px;
   }
 }

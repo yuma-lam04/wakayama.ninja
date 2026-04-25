@@ -60,6 +60,7 @@
     bindSearch();
     bindFilters();
     bindZoomControls();
+    bindViewMode();
 
     focusNode("kiyomi", false);
     setStatus("ドラッグで移動、ホイールやピンチで拡大縮小できます。");
@@ -248,10 +249,10 @@
       return {
         name: "dagre",
         rankDir: "TB",
-        nodeSep: 38,
-        edgeSep: 14,
-        rankSep: 86,
-        padding: 34,
+        nodeSep: 58,
+        edgeSep: 24,
+        rankSep: 142,
+        padding: 64,
         animate: false
       };
     }
@@ -259,8 +260,8 @@
     return {
       name: "breadthfirst",
       directed: true,
-      padding: 34,
-      spacingFactor: 1.25,
+      padding: 64,
+      spacingFactor: 1.7,
       animate: false
     };
   }
@@ -409,9 +410,41 @@
     if (animate) {
       state.cy.animate(viewport, { duration: 320 });
     } else {
-      state.cy.center(node);
-      state.cy.zoom(viewport.zoom);
+      state.cy.fit(state.cy.elements(), 60);
     }
+  }
+
+  function bindViewMode() {
+    var shell = document.querySelector(".tree-shell");
+    var button = document.getElementById("fullscreenButton");
+    if (!shell || !button) return;
+
+    button.addEventListener("click", function () {
+      var isExpanded = shell.classList.toggle("is-expanded");
+      document.body.classList.toggle("has-expanded-tree", isExpanded);
+      button.setAttribute("aria-pressed", String(isExpanded));
+      button.textContent = isExpanded ? "通常表示" : "集中表示";
+      refreshGraphSize(isExpanded ? 90 : 48);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !shell.classList.contains("is-expanded")) return;
+      shell.classList.remove("is-expanded");
+      document.body.classList.remove("has-expanded-tree");
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "集中表示";
+      refreshGraphSize(48);
+    });
+  }
+
+  function refreshGraphSize(padding) {
+    if (!state.cy) return;
+
+    window.setTimeout(function () {
+      state.cy.resize();
+      state.cy.fit(state.cy.elements(), padding);
+      updateSelectionClasses();
+    }, 80);
   }
 
   function clearSelection() {

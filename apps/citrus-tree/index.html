@@ -88,7 +88,39 @@
           <button class="filter-chip" type="button" data-filter="kiyomi">清見F</button>
           <button class="filter-chip" type="button" data-filter="wakayama">和歌山</button>
         </div>
+
+        <button class="view-button" id="fullscreenButton" type="button" aria-pressed="false">集中表示</button>
       </div>
+
+      <details class="guide-panel">
+        <summary>凡例と用語</summary>
+        <div class="guide-grid">
+          <section class="guide-block" aria-label="ノードの凡例">
+            <h2>色と囲み</h2>
+            <ul class="legend-list">
+              <li><span class="node-swatch swatch-ancestor"></span>原種・基盤品種</li>
+              <li><span class="node-swatch swatch-mandarin"></span>みかん・マンダリン類</li>
+              <li><span class="node-swatch swatch-tangor"></span>タンゴールなどの交配柑橘</li>
+              <li><span class="node-swatch swatch-yuzu"></span>ゆず・香酸柑橘類</li>
+              <li><span class="node-swatch swatch-virtual"></span>中間母本。交配途中の系統を白い破線で表示</li>
+              <li><span class="node-swatch swatch-wakayama"></span>水色の囲みは和歌山に関係が深い品種</li>
+            </ul>
+          </section>
+          <section class="guide-block" aria-label="線の凡例">
+            <h2>線の意味</h2>
+            <ul class="legend-list">
+              <li><span class="edge-swatch edge-seed"></span>実線は種子親。種をつけた側の親</li>
+              <li><span class="edge-swatch edge-pollen"></span>破線は花粉親。花粉を提供した側の親</li>
+              <li><span class="edge-swatch edge-unknown"></span>点線は推定・自然交雑など、親子関係に幅があるもの</li>
+              <li><span class="edge-swatch edge-mutation"></span>青い破線は枝変わり。同じ系統から突然変異的に生じたもの</li>
+            </ul>
+          </section>
+          <section class="guide-block guide-note" aria-label="読み方">
+            <h2>読み方</h2>
+            <p>矢印は親から子へ流れます。たとえば「宮川早生 → 清見」は、宮川早生が清見の親として使われた、という意味です。品種をクリックすると、右側または下側に親品種と子品種を表示します。</p>
+          </section>
+        </div>
+      </details>
 
       <div class="graph-layout">
         <div class="graph-panel">
