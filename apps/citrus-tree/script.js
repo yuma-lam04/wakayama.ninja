@@ -1,0 +1,524 @@
+(function () {
+  "use strict";
+
+  var TYPE_LABELS = {
+    ancestor: "原種",
+    mandarin: "マンダリン",
+    orange: "オレンジ",
+    tangor: "タンゴール",
+    tangelo: "タンゼロ",
+    lemon: "レモン・ライム",
+    grapefruit: "グレープフルーツ",
+    pomelo: "ブンタン",
+    yuzu: "香酸柑橘",
+    virtual: "中間母本",
+    other: "その他"
+  };
+
+  var ERA_LABELS = {
+    ancient: "原種・自然交雑",
+    modern: "20世紀育種",
+    contemporary: "清見以降"
+  };
+
+  var ORIGIN_LABELS = {
+    japan: "日本",
+    usa: "アメリカ",
+    other: "その他"
+  };
+
+  var ROLE_LABELS = {
+    seed: "種子親",
+    pollen: "花粉親",
+    unknown: "推定",
+    mutation: "枝変わり"
+  };
+
+  var state = {
+    cy: null,
+    nodesById: {},
+    edges: [],
+    selectedId: null,
+    filter: "all"
+  };
+
+  function initCitrusTree() {
+    if (!window.CITRUS_DATA) {
+      setStatus("データを読み込めませんでした。");
+      return;
+    }
+
+    if (!window.cytoscape) {
+      setStatus("グラフライブラリを読み込めませんでした。通信状態を確認してください。");
+      return;
+    }
+
+    state.nodesById = indexNodes(window.CITRUS_DATA.nodes);
+    state.edges = window.CITRUS_DATA.edges.slice();
+
+    initGraph();
+    bindSearch();
+    bindFilters();
+    bindZoomControls();
+
+    focusNode("kiyomi", false);
+    setStatus("ドラッグで移動、ホイールやピンチで拡大縮小できます。");
+  }
+
+  function indexNodes(nodes) {
+    return nodes.reduce(function (map, node) {
+      map[node.id] = node;
+      return map;
+    }, {});
+  }
+
+  function initGraph() {
+    var elements = buildElements();
+    var hasDagre = registerDagreLayout();
+
+    state.cy = cytoscape({
+      container: document.getElementById("citrusGraph"),
+      elements: elements,
+      minZoom: 0.25,
+      maxZoom: 2.5,
+      wheelSensitivity: 0.18,
+      boxSelectionEnabled: false,
+      style: getGraphStyle(),
+      layout: getLayoutConfig(hasDagre)
+    });
+
+    state.cy.on("tap", "node", function (event) {
+      focusNode(event.target.id(), true);
+    });
+
+    state.cy.on("tap", function (event) {
+      if (event.target === state.cy) {
+        clearSelection();
+      }
+    });
+
+    window.addEventListener("resize", debounce(function () {
+      state.cy.resize();
+      state.cy.fit(undefined, 36);
+    }, 180));
+  }
+
+  function registerDagreLayout() {
+    if (!window.cytoscape || !window.cytoscapeDagre) {
+      return false;
+    }
+
+    if (!cytoscape.prototype.hasOwnProperty("_citrusDagreRegistered")) {
+      cytoscape.use(window.cytoscapeDagre);
+      cytoscape.prototype._citrusDagreRegistered = true;
+    }
+
+    return true;
+  }
+
+  function buildElements() {
+    var nodes = window.CITRUS_DATA.nodes.map(function (node) {
+      return {
+        data: {
+          id: node.id,
+          label: node.name,
+          type: node.type || "other",
+          family: node.family || "",
+          wakayama: node.wakayama ? "true" : "false",
+          virtual: node.virtual ? "true" : "false"
+        },
+        classes: [
+          "type-" + (node.type || "other"),
+          node.family === "kiyomi" ? "family-kiyomi" : "",
+          node.wakayama ? "is-wakayama" : "",
+          node.virtual ? "is-virtual" : ""
+        ].filter(Boolean).join(" ")
+      };
+    });
+
+    var edges = window.CITRUS_DATA.edges.map(function (edge, index) {
+      return {
+        data: {
+          id: edge.source + "-" + edge.target + "-" + index,
+          source: edge.source,
+          target: edge.target,
+          role: edge.role || "unknown"
+        },
+        classes: "role-" + (edge.role || "unknown")
+      };
+    });
+
+    return nodes.concat(edges);
+  }
+
+  function getGraphStyle() {
+    return [
+      {
+        selector: "node",
+        style: {
+          "width": 46,
+          "height": 46,
+          "shape": "ellipse",
+          "background-color": "#FFB84D",
+          "border-width": 2,
+          "border-color": "#FFFFFF",
+          "label": "data(label)",
+          "font-family": "\"Noto Sans JP\", sans-serif",
+          "font-size": 10,
+          "font-weight": 700,
+          "color": "#1A1A1A",
+          "text-wrap": "wrap",
+          "text-max-width": 78,
+          "text-valign": "bottom",
+          "text-halign": "center",
+          "text-margin-y": 7,
+          "overlay-opacity": 0
+        }
+      },
+      { selector: ".type-ancestor", style: { "width": 54, "height": 54, "background-color": "#4A7C59", "color": "#1A1A1A" } },
+      { selector: ".type-mandarin", style: { "background-color": "#FF9900" } },
+      { selector: ".type-orange", style: { "background-color": "#CC7A00", "color": "#1A1A1A" } },
+      { selector: ".type-tangor", style: { "background-color": "#FFB84D" } },
+      { selector: ".type-tangelo", style: { "background-color": "#F5C542" } },
+      { selector: ".type-lemon", style: { "background-color": "#D9D94A" } },
+      { selector: ".type-grapefruit", style: { "background-color": "#FFE08A" } },
+      { selector: ".type-pomelo", style: { "background-color": "#C8D86D" } },
+      { selector: ".type-yuzu", style: { "background-color": "#B6D957" } },
+      { selector: ".type-other", style: { "background-color": "#D1D5DB" } },
+      {
+        selector: ".is-virtual",
+        style: {
+          "width": 36,
+          "height": 36,
+          "background-color": "#FFFFFF",
+          "border-color": "#6B7280",
+          "border-style": "dashed",
+          "font-size": 9,
+          "color": "#4A4A4A"
+        }
+      },
+      {
+        selector: ".is-wakayama",
+        style: {
+          "border-width": 4,
+          "border-color": "#2B7A9E"
+        }
+      },
+      {
+        selector: "edge",
+        style: {
+          "width": 1.5,
+          "line-color": "#A6ABB3",
+          "target-arrow-color": "#A6ABB3",
+          "target-arrow-shape": "triangle",
+          "curve-style": "bezier",
+          "arrow-scale": 0.8,
+          "overlay-opacity": 0
+        }
+      },
+      { selector: ".role-pollen", style: { "line-style": "dashed" } },
+      { selector: ".role-unknown", style: { "line-style": "dotted", "line-color": "#C4C8D0", "target-arrow-color": "#C4C8D0" } },
+      { selector: ".role-mutation", style: { "line-style": "dashed", "line-color": "#2B7A9E", "target-arrow-color": "#2B7A9E" } },
+      {
+        selector: ".is-faded",
+        style: {
+          "opacity": 0.15
+        }
+      },
+      {
+        selector: ".is-highlighted",
+        style: {
+          "border-width": 5,
+          "border-color": "#1A1A1A",
+          "z-index": 20
+        }
+      },
+      {
+        selector: ".is-related",
+        style: {
+          "opacity": 1,
+          "z-index": 10
+        }
+      }
+    ];
+  }
+
+  function getLayoutConfig(hasDagre) {
+    if (hasDagre) {
+      return {
+        name: "dagre",
+        rankDir: "TB",
+        nodeSep: 38,
+        edgeSep: 14,
+        rankSep: 86,
+        padding: 34,
+        animate: false
+      };
+    }
+
+    return {
+      name: "breadthfirst",
+      directed: true,
+      padding: 34,
+      spacingFactor: 1.25,
+      animate: false
+    };
+  }
+
+  function bindSearch() {
+    var input = document.getElementById("searchInput");
+    var suggestions = document.getElementById("searchSuggestions");
+    if (!input || !suggestions) return;
+
+    input.addEventListener("input", function () {
+      var matches = findMatches(input.value);
+      renderSuggestions(matches);
+    });
+
+    input.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter") return;
+      var matches = findMatches(input.value);
+      if (matches[0]) {
+        focusNode(matches[0].id, true);
+        suggestions.classList.add("hidden");
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".search-box")) {
+        suggestions.classList.add("hidden");
+      }
+    });
+  }
+
+  function findMatches(query) {
+    var normalized = normalize(query);
+    if (!normalized) return [];
+
+    return window.CITRUS_DATA.nodes
+      .filter(function (node) {
+        return normalize(node.name).indexOf(normalized) !== -1 ||
+          normalize(node.reading || "").indexOf(normalized) !== -1 ||
+          normalize(node.nameEn || "").indexOf(normalized) !== -1;
+      })
+      .slice(0, 5);
+  }
+
+  function renderSuggestions(matches) {
+    var suggestions = document.getElementById("searchSuggestions");
+    if (!suggestions) return;
+
+    if (matches.length === 0) {
+      suggestions.classList.add("hidden");
+      suggestions.innerHTML = "";
+      return;
+    }
+
+    suggestions.innerHTML = matches.map(function (node) {
+      return "<button type=\"button\" role=\"option\" data-id=\"" + escapeHtml(node.id) + "\">" +
+        "<strong>" + escapeHtml(node.name) + "</strong>" +
+        "<span>" + escapeHtml(TYPE_LABELS[node.type] || TYPE_LABELS.other) + "</span>" +
+        "</button>";
+    }).join("");
+
+    suggestions.classList.remove("hidden");
+    suggestions.querySelectorAll("button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        focusNode(button.dataset.id, true);
+        suggestions.classList.add("hidden");
+      });
+    });
+  }
+
+  function bindFilters() {
+    document.querySelectorAll("[data-filter]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.filter = button.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(function (item) {
+          item.classList.toggle("is-active", item === button);
+        });
+        applyFilter();
+      });
+    });
+  }
+
+  function bindZoomControls() {
+    document.querySelectorAll("[data-zoom]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (!state.cy) return;
+        var action = button.dataset.zoom;
+        if (action === "fit") {
+          state.cy.animate({ fit: { eles: state.cy.elements(), padding: 38 } }, { duration: 250 });
+          return;
+        }
+
+        var factor = action === "in" ? 1.18 : 0.84;
+        state.cy.animate({
+          zoom: Math.max(state.cy.minZoom(), Math.min(state.cy.maxZoom(), state.cy.zoom() * factor)),
+          center: { eles: state.cy.$(":selected") || state.cy.nodes() }
+        }, { duration: 180 });
+      });
+    });
+  }
+
+  function applyFilter() {
+    if (!state.cy) return;
+
+    state.cy.elements().removeClass("is-faded");
+    if (state.filter === "all") {
+      updateSelectionClasses();
+      return;
+    }
+
+    state.cy.nodes().forEach(function (node) {
+      var data = node.data();
+      var keep = false;
+
+      if (state.filter === "ancestor") keep = data.type === "ancestor";
+      if (state.filter === "kiyomi") keep = data.family === "kiyomi";
+      if (state.filter === "wakayama") keep = data.wakayama === "true";
+
+      node.toggleClass("is-faded", !keep);
+    });
+
+    state.cy.edges().forEach(function (edge) {
+      var keepEdge = !edge.source().hasClass("is-faded") && !edge.target().hasClass("is-faded");
+      edge.toggleClass("is-faded", !keepEdge);
+    });
+
+    updateSelectionClasses();
+  }
+
+  function focusNode(id, animate) {
+    var nodeData = state.nodesById[id];
+    if (!nodeData || !state.cy) return;
+
+    state.selectedId = id;
+    state.cy.elements().unselect();
+
+    var node = state.cy.getElementById(id);
+    node.select();
+    updateSelectionClasses();
+    renderDetail(nodeData);
+
+    var viewport = {
+      center: { eles: node },
+      zoom: Math.max(0.9, Math.min(1.35, state.cy.zoom()))
+    };
+
+    if (animate) {
+      state.cy.animate(viewport, { duration: 320 });
+    } else {
+      state.cy.center(node);
+      state.cy.zoom(viewport.zoom);
+    }
+  }
+
+  function clearSelection() {
+    state.selectedId = null;
+    state.cy.elements().unselect();
+    state.cy.elements().removeClass("is-highlighted is-related");
+    applyFilter();
+  }
+
+  function updateSelectionClasses() {
+    if (!state.cy) return;
+    state.cy.elements().removeClass("is-highlighted is-related");
+    if (!state.selectedId) return;
+
+    var node = state.cy.getElementById(state.selectedId);
+    var neighborhood = node.closedNeighborhood();
+    neighborhood.addClass("is-related");
+    node.addClass("is-highlighted");
+  }
+
+  function renderDetail(node) {
+    setText("detailName", node.name);
+    setText("detailReading", [node.nameEn, node.reading].filter(Boolean).join(" / "));
+    setText("detailType", TYPE_LABELS[node.type] || TYPE_LABELS.other);
+    setText("detailEra", ERA_LABELS[node.era] || "-");
+    setText("detailOrigin", ORIGIN_LABELS[node.origin] || "-");
+    setText("detailDescription", node.description || "説明文はまだありません。");
+    renderRelations("parentLinks", getParents(node.id));
+    renderRelations("childLinks", getChildren(node.id));
+  }
+
+  function getParents(id) {
+    return state.edges
+      .filter(function (edge) { return edge.target === id; })
+      .map(function (edge) {
+        return {
+          node: state.nodesById[edge.source],
+          role: edge.role
+        };
+      })
+      .filter(function (item) { return item.node; });
+  }
+
+  function getChildren(id) {
+    return state.edges
+      .filter(function (edge) { return edge.source === id; })
+      .map(function (edge) {
+        return {
+          node: state.nodesById[edge.target],
+          role: edge.role
+        };
+      })
+      .filter(function (item) { return item.node; });
+  }
+
+  function renderRelations(targetId, relations) {
+    var target = document.getElementById(targetId);
+    if (!target) return;
+
+    if (relations.length === 0) {
+      target.innerHTML = "<span class=\"empty-relation\">なし</span>";
+      return;
+    }
+
+    target.innerHTML = relations.map(function (relation) {
+      return "<button type=\"button\" data-id=\"" + escapeHtml(relation.node.id) + "\">" +
+        escapeHtml(relation.node.name) +
+        "<span>" + escapeHtml(ROLE_LABELS[relation.role] || ROLE_LABELS.unknown) + "</span>" +
+        "</button>";
+    }).join("");
+
+    target.querySelectorAll("button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        focusNode(button.dataset.id, true);
+      });
+    });
+  }
+
+  function setStatus(message) {
+    setText("graphStatus", message);
+  }
+
+  function setText(id, value) {
+    var element = document.getElementById(id);
+    if (element) element.textContent = value;
+  }
+
+  function normalize(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function debounce(callback, wait) {
+    var timer = null;
+    return function () {
+      clearTimeout(timer);
+      timer = setTimeout(callback, wait);
+    };
+  }
+
+  onReady(initCitrusTree);
+})();

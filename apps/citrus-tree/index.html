@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>柑橘交配ツリー | wakayama.ninja</title>
+  <meta name="description" content="みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できるネットワーク図です。">
+  <meta property="og:title" content="柑橘交配ツリー">
+  <meta property="og:description" content="みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できます。">
+  <meta property="og:url" content="https://wakayama.ninja/citrus-tree">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/citrus-tree">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "柑橘交配ツリー",
+    "description": "みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できるネットワーク図です。",
+    "url": "https://wakayama.ninja/citrus-tree",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=citrus-tree -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:nav -->
+
+  <main class="tree-app">
+    <header class="site-header tree-header">
+<!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
+<!-- /PARTIAL:brand -->
+      <h1>柑橘交配ツリー</h1>
+      <p class="subtitle">みかんの家系図</p>
+    </header>
+
+    <section class="tree-shell" aria-label="柑橘品種の交配ネットワーク">
+      <div class="tree-toolbar">
+        <div class="search-box">
+          <label class="field-label" for="searchInput">品種検索</label>
+          <input id="searchInput" class="search-input" type="search" placeholder="品種名を検索..." autocomplete="off">
+          <div id="searchSuggestions" class="suggestions hidden" role="listbox" aria-label="検索候補"></div>
+        </div>
+
+        <div class="filter-row" aria-label="表示フィルター">
+          <button class="filter-chip is-active" type="button" data-filter="all">全て</button>
+          <button class="filter-chip" type="button" data-filter="ancestor">原種</button>
+          <button class="filter-chip" type="button" data-filter="kiyomi">清見F</button>
+          <button class="filter-chip" type="button" data-filter="wakayama">和歌山</button>
+        </div>
+      </div>
+
+      <div class="graph-layout">
+        <div class="graph-panel">
+          <div id="citrusGraph" class="citrus-graph" aria-label="柑橘品種の交配図"></div>
+          <div class="zoom-controls" aria-label="ズーム操作">
+            <button type="button" data-zoom="in" aria-label="拡大">+</button>
+            <button type="button" data-zoom="out" aria-label="縮小">-</button>
+            <button type="button" data-zoom="fit">リセット</button>
+          </div>
+          <p id="graphStatus" class="graph-status" role="status" aria-live="polite">データを読み込み中です。</p>
+        </div>
+
+        <aside class="detail-panel" id="detailPanel" aria-live="polite">
+          <p class="detail-kicker">選択中の品種</p>
+          <h2 id="detailName">未選択</h2>
+          <p id="detailReading" class="detail-reading">ノードを選ぶと詳細を表示します。</p>
+          <dl class="detail-meta">
+            <div>
+              <dt>分類</dt>
+              <dd id="detailType">-</dd>
+            </div>
+            <div>
+              <dt>時代</dt>
+              <dd id="detailEra">-</dd>
+            </div>
+            <div>
+              <dt>由来</dt>
+              <dd id="detailOrigin">-</dd>
+            </div>
+          </dl>
+          <p id="detailDescription" class="detail-description">家系図を観測待機中です。</p>
+          <div class="relation-group">
+            <h3>親品種</h3>
+            <div id="parentLinks" class="relation-links"></div>
+          </div>
+          <div class="relation-group">
+            <h3>子品種</h3>
+            <div id="childLinks" class="relation-links"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <ul class="footer-links">
+      <li><a href="/">トップ</a></li>
+      <li><a href="/panda">パンダチェッカー</a></li>
+      <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+      <li><a href="/kenmindo">和歌山県民度診断</a></li>
+      <li><a href="/quiz">和歌山クイズ</a></li>
+      <li><a href="/mikan-calc">みかん電卓</a></li>
+      <li><a href="/sort">和歌山ソート</a></li>
+    </ul>
+    <p class="footer-brand">wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:footer -->
+
+  <script src="/shared/nav.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape-dagre/2.5.0/cytoscape-dagre.min.js" defer></script>
+  <script src="citrus-data.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

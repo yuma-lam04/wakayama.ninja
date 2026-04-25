@@ -64,5 +64,16 @@
     "tags": ["和歌山", "ソート", "可視化"],
     "added": "2026-04-24",
     "wip": false
+  },
+  {
+    "key": "citrus-tree",
+    "title": "柑橘交配ツリー",
+    "icon": "🍊",
+    "description": "みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できる",
+    "url": "#",
+    "category": "tool",
+    "tags": ["柑橘", "みかん", "品種", "交配", "系統図"],
+    "added": null,
+    "wip": true
   }
 ]
