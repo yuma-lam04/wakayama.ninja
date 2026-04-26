@@ -89,6 +89,7 @@
       style: getGraphStyle(),
       layout: getLayoutConfig(hasDagre)
     });
+    window.__citrusCy = state.cy;
 
     state.cy.on("tap", "node", function (event) {
       focusNode(event.target.id(), true);
@@ -234,7 +235,7 @@
       {
         selector: ".is-faded",
         style: {
-          "opacity": 0.15
+          "opacity": 0.28
         }
       },
       {
@@ -377,18 +378,60 @@
   function applyFilter() {
     if (!state.cy) return;
 
-    state.cy.elements().removeClass("is-faded is-hidden-by-filter");
+    state.cy.elements().removeClass("is-faded is-hidden-by-filter is-filter-match is-filter-context");
+    var visibleNodeIds = getVisibleNodeIdsForFilter();
+
     state.cy.nodes().forEach(function (node) {
-      node.toggleClass("is-hidden-by-filter", !matchesFilter(node.data()));
+      var isVisible = visibleNodeIds.has(node.id());
+      var isMatch = matchesFilter(node.data());
+      node.toggleClass("is-hidden-by-filter", !isVisible);
+      node.toggleClass("is-filter-match", isVisible && isMatch);
+      node.toggleClass("is-filter-context", isVisible && !isMatch);
+      node.toggleClass("is-faded", isVisible && !isMatch);
     });
 
     state.cy.edges().forEach(function (edge) {
       var visible = !edge.source().hasClass("is-hidden-by-filter") &&
         !edge.target().hasClass("is-hidden-by-filter");
       edge.toggleClass("is-hidden-by-filter", !visible);
+      edge.toggleClass("is-faded", visible &&
+        edge.source().hasClass("is-filter-context") &&
+        edge.target().hasClass("is-filter-context"));
     });
 
     restoreOrLayoutFilter();
+  }
+
+  function getVisibleNodeIdsForFilter() {
+    var ids = new Set();
+
+    if (state.filter === "all") {
+      state.cy.nodes().forEach(function (node) {
+        ids.add(node.id());
+      });
+      return ids;
+    }
+
+    state.cy.nodes().forEach(function (node) {
+      if (matchesFilter(node.data())) {
+        ids.add(node.id());
+        node.connectedEdges().forEach(function (edge) {
+          ids.add(edge.source().id());
+          ids.add(edge.target().id());
+        });
+      }
+    });
+
+    if (state.selectedId) {
+      ids.add(state.selectedId);
+      var selected = state.cy.getElementById(state.selectedId);
+      selected.connectedEdges().forEach(function (edge) {
+        ids.add(edge.source().id());
+        ids.add(edge.target().id());
+      });
+    }
+
+    return ids;
   }
 
   function matchesFilter(data) {
@@ -442,6 +485,7 @@
     if (!nodeData || !state.cy) return;
 
     state.selectedId = id;
+    ensureSelectedNodeVisible(id);
     state.cy.elements().unselect();
 
     var node = state.cy.getElementById(id);
@@ -494,6 +538,24 @@
     }, 80);
   }
 
+  function ensureSelectedNodeVisible(id) {
+    if (state.filter === "all") return;
+
+    var node = state.cy.getElementById(id);
+    if (!node.length || !node.hasClass("is-hidden-by-filter")) return;
+
+    node.removeClass("is-hidden-by-filter is-faded is-filter-context");
+    node.addClass("is-filter-match");
+    node.connectedEdges().forEach(function (edge) {
+      edge.removeClass("is-hidden-by-filter");
+      var other = edge.source().id() === id ? edge.target() : edge.source();
+      other.removeClass("is-hidden-by-filter");
+      if (!matchesFilter(other.data())) {
+        other.addClass("is-filter-context is-faded");
+      }
+    });
+  }
+
   function clearSelection() {
     state.selectedId = null;
     state.cy.elements().unselect();
@@ -508,6 +570,7 @@
 
     var node = state.cy.getElementById(state.selectedId);
     var neighborhood = node.closedNeighborhood();
+    neighborhood.removeClass("is-faded");
     neighborhood.addClass("is-related");
     node.addClass("is-highlighted");
   }
