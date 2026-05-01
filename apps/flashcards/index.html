@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資格単語帳 | wakayama.ninja</title>
+  <meta name="description" content="資格勉強用の単語帳アプリ。復習予定の管理とAIによるカード生成をブラウザ内で行えます。">
+  <meta property="og:title" content="資格単語帳">
+  <meta property="og:description" content="資格勉強用の単語帳アプリ。復習予定の管理とAIによるカード生成をブラウザ内で行えます。">
+  <meta property="og:url" content="https://wakayama.ninja/flashcards">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/flashcards">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "資格単語帳",
+    "description": "資格勉強用の単語帳アプリ。復習予定の管理とAIによるカード生成をブラウザ内で行えます。",
+    "url": "https://wakayama.ninja/flashcards",
+    "applicationCategory": "EducationalApplication",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=flashcards -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:nav -->
+
+  <main class="flashcard-app">
+    <header class="site-header app-header">
+<!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
+<!-- /PARTIAL:brand -->
+      <h1>資格単語帳</h1>
+      <p class="subtitle">復習アルゴリズムにより、効率的な学習をサポートします。</p>
+    </header>
+
+    <section class="status-strip" aria-label="学習状況">
+      <article class="metric-card">
+        <span class="metric-label">今日の復習</span>
+        <strong class="metric-value" id="dueCount">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">カード数</span>
+        <strong class="metric-value" id="totalCount">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">資格</span>
+        <strong class="metric-value" id="qualificationCount">0</strong>
+      </article>
+    </section>
+
+    <nav class="app-tabs" aria-label="単語帳メニュー">
+      <button class="tab-button is-active" type="button" data-view="home">ホーム</button>
+      <button class="tab-button" type="button" data-view="review">復習</button>
+      <button class="tab-button" type="button" data-view="manage">カード管理</button>
+      <button class="tab-button" type="button" data-view="generate">AI生成</button>
+      <button class="tab-button" type="button" data-view="settings">設定</button>
+    </nav>
+
+    <p class="app-message hidden" id="appMessage" role="status" aria-live="polite"></p>
+
+    <section class="view-panel is-active" id="view-home" data-view-panel="home">
+      <div class="panel-heading">
+        <h2>デッキ概要</h2>
+        <p>復習待ちのカードと、資格ごとの残量を表示します。</p>
+      </div>
+      <div class="home-actions">
+        <button class="btn-primary" id="startDueReview" type="button">今日の復習を始める</button>
+        <button class="quiet-button" type="button" data-jump-view="manage">カードを追加</button>
+      </div>
+      <div class="deck-list" id="deckList"></div>
+    </section>
+
+    <section class="view-panel" id="view-review" data-view-panel="review">
+      <div class="panel-heading">
+        <h2>復習</h2>
+        <p>表面を見て、意味を思い出してから判定します。</p>
+      </div>
+
+      <div class="review-filter">
+        <label class="field">
+          <span class="field-label">資格で絞り込み</span>
+          <select id="reviewQualification"></select>
+        </label>
+        <button class="quiet-button" id="reloadReview" type="button">復習カードを更新</button>
+      </div>
+
+      <div class="review-empty" id="reviewEmpty">
+        <p>復習待ちのカードはありません。</p>
+      </div>
+
+      <article class="review-card hidden" id="reviewCard">
+        <div class="review-meta">
+          <span id="reviewProgress">0 / 0</span>
+          <span id="reviewCategory">-</span>
+        </div>
+        <button class="flashcard" id="flipCard" type="button" aria-live="polite">
+          <span class="card-face-label" id="cardFaceLabel">表</span>
+          <span class="card-face-text" id="cardFaceText"></span>
+        </button>
+        <div class="review-actions hidden" id="reviewActions">
+          <button class="answer-button answer-wrong" id="markWrong" type="button">不正解</button>
+          <button class="answer-button answer-correct" id="markCorrect" type="button">正解</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="view-panel" id="view-manage" data-view-panel="manage">
+      <div class="panel-heading">
+        <h2>カード管理</h2>
+        <p>単語、意味、資格、カテゴリを登録します。</p>
+      </div>
+
+      <form class="card-form" id="cardForm">
+        <input type="hidden" id="cardId">
+        <label class="field">
+          <span class="field-label">表面</span>
+          <input id="frontInput" type="text" required autocomplete="off" placeholder="例: DNS">
+        </label>
+        <label class="field">
+          <span class="field-label">裏面</span>
+          <textarea id="backInput" required rows="3" placeholder="例: ドメイン名をIPアドレスへ変換する仕組み"></textarea>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">資格</span>
+            <input id="qualificationInput" type="text" required autocomplete="off" placeholder="基本情報技術者">
+          </label>
+          <label class="field">
+            <span class="field-label">カテゴリ</span>
+            <input id="categoryInput" type="text" required autocomplete="off" placeholder="ネットワーク">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit" id="saveCardButton">カードを保存</button>
+          <button class="quiet-button" type="button" id="resetCardForm">入力をクリア</button>
+        </div>
+      </form>
+
+      <div class="card-tools">
+        <label class="field">
+          <span class="field-label">検索</span>
+          <input id="cardSearch" type="search" autocomplete="off" placeholder="単語・意味・資格・カテゴリ">
+        </label>
+        <label class="field">
+          <span class="field-label">表示</span>
+          <select id="cardFilter"></select>
+        </label>
+      </div>
+
+      <div class="card-list" id="cardList"></div>
+    </section>
+
+    <section class="view-panel" id="view-generate" data-view-panel="generate">
+      <div class="panel-heading">
+        <h2>AI生成</h2>
+        <p>Anthropic APIキーを使ってカード候補を生成します。</p>
+      </div>
+
+      <div class="generation-layout">
+        <form class="generator-form" id="generatorForm">
+          <fieldset class="mode-field">
+            <legend class="field-label">生成モード</legend>
+            <label class="radio-card">
+              <input type="radio" name="generateMode" value="free" checked>
+              <span>
+                <strong>自由指示</strong>
+                <small>作りたい範囲を文章で指定</small>
+              </span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="generateMode" value="convert">
+              <span>
+                <strong>変換</strong>
+                <small>メモや単語リストをカード化</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label">資格</span>
+              <input id="generateQualification" type="text" value="基本情報技術者">
+            </label>
+            <label class="field">
+              <span class="field-label">カテゴリ</span>
+              <input id="generateCategory" type="text" value="ネットワーク">
+            </label>
+          </div>
+          <label class="field count-field">
+            <span class="field-label">生成数 <strong id="generateCountLabel">10</strong></span>
+            <input id="generateCount" type="range" min="3" max="20" value="10">
+          </label>
+          <label class="field">
+            <span class="field-label">指示・素材</span>
+            <textarea id="generatePrompt" rows="7" required placeholder="例: 基本情報技術者試験のネットワーク分野で、頻出用語を10個作って"></textarea>
+          </label>
+          <button class="btn-primary" type="submit" id="generateButton">カード候補を生成</button>
+        </form>
+
+        <div class="preview-panel">
+          <div class="preview-heading">
+            <h3>生成候補</h3>
+            <button class="quiet-button" id="addGeneratedCards" type="button" disabled>選択した候補を追加</button>
+          </div>
+          <div class="generated-list" id="generatedList">
+            <p class="empty-note">まだ候補はありません。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="view-settings" data-view-panel="settings">
+      <div class="panel-heading">
+        <h2>設定</h2>
+        <p>APIキーと学習データを端末内で管理します。</p>
+      </div>
+
+      <form class="settings-card" id="apiKeyForm">
+        <label class="field">
+          <span class="field-label">Anthropic APIキー</span>
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-ant-...">
+        </label>
+        <label class="check-row">
+          <input id="rememberApiKey" type="checkbox" checked>
+          <span>このブラウザに保存する</span>
+        </label>
+        <p class="settings-note">保存したキーはこのブラウザのlocalStorageにのみ置かれます。共有端末では保存しない設定が安全です。</p>
+        <button class="btn-primary" type="submit">APIキーを反映</button>
+      </form>
+
+      <div class="settings-card">
+        <h3>データ移行</h3>
+        <div class="data-actions">
+          <button class="quiet-button" id="exportData" type="button">JSONをエクスポート</button>
+          <label class="import-button">
+            JSONをインポート
+            <input id="importData" type="file" accept="application/json,.json">
+          </label>
+          <button class="danger-button" id="clearData" type="button">全カードを削除</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <ul class="footer-links">
+      <li><a href="/">トップ</a></li>
+      <li><a href="/panda">パンダチェッカー</a></li>
+      <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+      <li><a href="/kenmindo">和歌山県民度診断</a></li>
+      <li><a href="/quiz">和歌山クイズ</a></li>
+      <li><a href="/mikan-calc">みかん電卓</a></li>
+      <li><a href="/sort">和歌山ソート</a></li>
+      <li><a href="/citrus-tree">柑橘交配ツリー</a></li>
+    </ul>
+    <p class="footer-brand">wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
