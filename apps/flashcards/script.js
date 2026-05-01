@@ -594,8 +594,12 @@
     var toolUse = (data.content || []).find(function (block) {
       return block.type === "tool_use" && block.name === "emit_flashcards";
     });
-    if (toolUse && toolUse.input && Array.isArray(toolUse.input.cards)) {
-      return toolUse.input.cards;
+    if (toolUse && toolUse.input) {
+      try {
+        return normalizeGeneratedPayload(toolUse.input);
+      } catch (error) {
+        throw new Error("Claudeのtool応答をカード形式として読めませんでした。応答形式: " + describeAnthropicContent(data));
+      }
     }
 
     var text = (data.content || []).filter(function (block) {
@@ -604,9 +608,13 @@
       return block.text;
     }).join("\n");
 
-    return parseGeneratedJson(text).map(function (item) {
-      return item;
-    });
+    if (text.trim()) {
+      return parseGeneratedJson(text).map(function (item) {
+        return item;
+      });
+    }
+
+    throw new Error("Claudeからカード本文を取得できませんでした。応答形式: " + describeAnthropicContent(data));
   }
 
   async function requestGeminiCards(apiKey, prompt) {
@@ -760,6 +768,16 @@
 
   function getOpenAiErrorMessage(data, status) {
     return (data && data.error && data.error.message) || "API error: " + status;
+  }
+
+  function describeAnthropicContent(data) {
+    var contentTypes = ((data && data.content) || []).map(function (block) {
+      return block.type + (block.name ? ":" + block.name : "");
+    }).join(", ");
+    return [
+      "stop_reason=" + ((data && data.stop_reason) || "不明"),
+      "content=" + (contentTypes || "空"),
+    ].join(" / ");
   }
 
   function parseGeneratedJson(text) {
