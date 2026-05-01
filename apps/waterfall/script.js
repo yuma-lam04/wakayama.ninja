@@ -90,6 +90,25 @@ async function setupWaterfallSound() {
   }
 }
 
+function animateWaterfallRibbons() {
+  const group = document.getElementById("waterfallRibbons");
+
+  if (!group) {
+    return;
+  }
+
+  const ribbons = Array.from(group.children);
+  const animate = (time) => {
+    ribbons.forEach((ribbon, index) => {
+      const pulse = 0.5 + Math.sin(time * 0.0025 + index * 1.7) * 0.18;
+      ribbon.setAttribute("material", "opacity", Math.max(0.32, pulse).toFixed(2));
+    });
+    requestAnimationFrame(animate);
+  };
+
+  requestAnimationFrame(animate);
+}
+
 function initVrButton() {
   const scene = document.getElementById("waterfallScene");
   const button = document.getElementById("enterVrButton");
@@ -115,6 +134,7 @@ function initVrButton() {
 
 function initPage() {
   applyInfoPanelTexture();
+  animateWaterfallRibbons();
   setupWaterfallSound();
   initVrButton();
 }
