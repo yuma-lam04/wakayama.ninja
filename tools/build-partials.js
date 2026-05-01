@@ -40,6 +40,7 @@ const CATEGORY_LABELS = {
   daily: "デイリー",
   quiz: "クイズ",
   tool: "ツール",
+  vr: "VR",
 };
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
@@ -96,7 +97,7 @@ function renderCardMeta(site) {
 
   if (categoryLabel) {
     metaParts.push(
-      `<span class="card-meta-chip">${escapeHtml(categoryLabel)}</span>`
+      `<span class="card-meta-chip card-meta-chip--${escapeHtml(site.category)}">${escapeHtml(categoryLabel)}</span>`
     );
   }
 

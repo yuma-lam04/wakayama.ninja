@@ -75,5 +75,16 @@
     "tags": ["柑橘", "みかん", "品種", "交配", "系統図"],
     "added": "2026-04-26",
     "wip": false
+  },
+  {
+    "key": "waterfall",
+    "title": "那智の滝 VR",
+    "icon": "🏔️",
+    "description": "落差133mの那智の滝を実寸スケールでVR体験",
+    "url": "/waterfall",
+    "category": "vr",
+    "tags": ["VR", "那智の滝", "和歌山", "WebXR"],
+    "added": null,
+    "wip": true
   }
 ]

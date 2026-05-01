@@ -13,7 +13,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
-const ALLOWED_CATEGORIES = new Set(["counter", "daily", "quiz", "tool"]);
+const ALLOWED_CATEGORIES = new Set(["counter", "daily", "quiz", "tool", "vr"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SITE_KEY_RE = /^[a-z0-9_-]+$/;
 
@@ -92,8 +92,8 @@ sites.forEach((site, index) => {
     fail(`${label}.added は YYYY-MM-DD 形式の文字列か null である必要があります`);
   }
 
-  if (site.wip && site.url !== "#") {
-    fail(`${label} は wip=true のとき url を "#" にしてください`);
+  if (site.wip && site.url !== "#" && !site.url.startsWith("/")) {
+    fail(`${label} は wip=true のとき url を "#" または "/" で始まる内部パスにしてください`);
   }
 
   if (!site.wip && site.url === "#") {

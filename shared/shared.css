@@ -347,6 +347,11 @@ main {
   background-color: var(--wa-bg);
 }
 
+.card-meta-chip--vr {
+  background: var(--wa-sea-light);
+  color: var(--wa-sea);
+}
+
 .card-meta-date {
   font-size: 0.72rem;
   color: var(--wa-gray);

@@ -18,6 +18,7 @@ const CHANGEFREQ = {
   quiz: "weekly",
   counter: "monthly",
   tool: "monthly",
+  vr: "monthly",
 };
 
 function escapeXml(value) {
