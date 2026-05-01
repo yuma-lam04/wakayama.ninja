@@ -535,7 +535,7 @@
       context.userInput,
       "",
       "出力はJSON配列のみ。各要素は front, back, qualification, category を持つこと。",
-      "front は単語または短い問い、back は覚えるべき意味を2文以内で書くこと。",
+      "front は単語または短い問い、back は覚えるべき意味を1文・80字以内で書くこと。",
       "qualification は全カードで指定された資格名を使うこと。",
       "category は各カード内容に応じて最も適切な学習カテゴリを付けること。既定カテゴリは迷った場合だけ使うこと。",
     ];
@@ -562,7 +562,7 @@
       },
       body: JSON.stringify({
         model: getCurrentModel(),
-        max_tokens: 2400,
+        max_tokens: 6000,
         system: "You create flashcards and must call the provided tool with valid structured card data. Do not answer in prose.",
         tools: [
           {
@@ -666,7 +666,7 @@
       body: JSON.stringify({
         model: getCurrentModel(),
         input: prompt,
-        max_output_tokens: 2400,
+        max_output_tokens: 6000,
         text: {
           format: {
             type: "json_schema",
@@ -710,7 +710,7 @@
           },
           back: {
             type: "string",
-            description: "カード裏面。覚えるべき意味や説明。2文以内。",
+            description: "カード裏面。覚えるべき意味や説明。1文・80字以内。",
           },
           qualification: {
             type: "string",
@@ -743,7 +743,7 @@
               },
               back: {
                 type: "string",
-                description: "カード裏面。覚えるべき意味や説明。2文以内。",
+                description: "カード裏面。覚えるべき意味や説明。1文・80字以内。",
               },
               qualification: {
                 type: "string",
