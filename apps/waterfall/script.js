@@ -64,6 +64,32 @@ function applyInfoPanelTexture() {
   }
 }
 
+async function setupWaterfallSound() {
+  const sound = document.getElementById("waterfallSound");
+
+  if (!sound || typeof fetch !== "function") {
+    return;
+  }
+
+  try {
+    const response = await fetch("waterfall.mp3", {
+      method: "HEAD",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return;
+    }
+
+    sound.setAttribute(
+      "sound",
+      "src: url(waterfall.mp3); autoplay: true; loop: true; positional: true; distanceModel: inverse; refDistance: 18; rolloffFactor: 0.8; volume: 0.85"
+    );
+  } catch (error) {
+    // Audio is optional. Missing or blocked audio must not stop the VR scene.
+  }
+}
+
 function initVrButton() {
   const scene = document.getElementById("waterfallScene");
   const button = document.getElementById("enterVrButton");
@@ -89,6 +115,7 @@ function initVrButton() {
 
 function initPage() {
   applyInfoPanelTexture();
+  setupWaterfallSound();
   initVrButton();
 }
 

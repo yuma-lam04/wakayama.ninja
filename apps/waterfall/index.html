@@ -61,10 +61,6 @@
         renderer="antialias: true; colorManagement: true"
         vr-mode-ui="enabled: true"
         fog="type: exponential; color: #dceff2; density: 0.008">
-        <a-assets timeout="1000">
-          <audio id="waterfallAudio" src="waterfall.mp3" preload="auto"></audio>
-        </a-assets>
-
         <a-sky color="#87CEEB"></a-sky>
 
         <a-plane
@@ -118,8 +114,8 @@
         </a-entity>
 
         <a-entity
-          position="0 66 -0.2"
-          sound="src: #waterfallAudio; autoplay: true; loop: true; positional: true; distanceModel: inverse; refDistance: 18; rolloffFactor: 0.8; volume: 0.85">
+          id="waterfallSound"
+          position="0 66 -0.2">
         </a-entity>
 
         <a-light type="ambient" color="#ffffff" intensity="0.72"></a-light>
