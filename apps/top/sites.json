@@ -44,6 +44,17 @@
     "wip": false
   },
   {
+    "key": "flashcards",
+    "title": "資格単語帳",
+    "icon": "🃏",
+    "description": "資格勉強用の単語帳。復習管理とAIによるカード生成をブラウザ内で行えます。",
+    "url": "/flashcards",
+    "category": "tool",
+    "tags": ["資格", "単語帳", "学習", "AI"],
+    "added": "2026-05-02",
+    "wip": false
+  },
+  {
     "key": "mikan-calc",
     "title": "みかん電卓",
     "icon": "🧮",

@@ -52,9 +52,11 @@
         <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
         <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
         <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
         <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
         <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
         <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
+        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
       </ul>
     </div>
   </div>
@@ -74,7 +76,7 @@
         <div class="card-body">
           <h2 class="card-title">パンダチェッカー</h2>
           <p class="card-desc">アドベンチャーワールドのパンダ、今何頭いるか確認できます。</p>
-          <div class="card-meta"><span class="card-meta-chip">カウンター</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--counter">カウンター</span></div>
         </div>
       </a>
 
@@ -83,7 +85,7 @@
         <div class="card-body">
           <h2 class="card-title">今日の和歌山おみくじ</h2>
           <p class="card-desc">毎日変わる和歌山テイストのおみくじ。結果をシェアしよう。</p>
-          <div class="card-meta"><span class="card-meta-chip">デイリー</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--daily">デイリー</span></div>
         </div>
       </a>
 
@@ -92,7 +94,7 @@
         <div class="card-body">
           <h2 class="card-title">和歌山県民度診断</h2>
           <p class="card-desc">10問で和歌山県民度を診断します。あなたはどれくらい和歌山県民？</p>
-          <div class="card-meta"><span class="card-meta-chip">クイズ</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--quiz">クイズ</span></div>
         </div>
       </a>
 
@@ -101,7 +103,16 @@
         <div class="card-body">
           <h2 class="card-title">和歌山クイズ</h2>
           <p class="card-desc">和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。</p>
-          <div class="card-meta"><span class="card-meta-chip">クイズ</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--quiz">クイズ</span></div>
+        </div>
+      </a>
+
+      <a href="/flashcards" class="site-card" data-key="flashcards" data-category="tool" data-tags="資格,単語帳,学習,AI" data-added="2026-05-02">
+        <span class="card-icon">🃏</span>
+        <div class="card-body">
+          <h2 class="card-title">資格単語帳</h2>
+          <p class="card-desc">資格勉強用の単語帳。復習管理とAIによるカード生成をブラウザ内で行えます。</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--tool">ツール</span></div>
         </div>
       </a>
 
@@ -110,7 +121,7 @@
         <div class="card-body">
           <h2 class="card-title">みかん電卓</h2>
           <p class="card-desc">計算するとみかんが降ってくる電卓。和歌山県民の必需品。</p>
-          <div class="card-meta"><span class="card-meta-chip">ツール</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--tool">ツール</span></div>
         </div>
       </a>
 
@@ -119,7 +130,7 @@
         <div class="card-body">
           <h2 class="card-title">和歌山ソート</h2>
           <p class="card-desc">みかんと山を並べ替えて眺めるだけのページ</p>
-          <div class="card-meta"><span class="card-meta-chip">ツール</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--tool">ツール</span></div>
         </div>
       </a>
 
@@ -128,7 +139,16 @@
         <div class="card-body">
           <h2 class="card-title">柑橘交配ツリー</h2>
           <p class="card-desc">みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できる</p>
-          <div class="card-meta"><span class="card-meta-chip">ツール</span></div>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--tool">ツール</span></div>
+        </div>
+      </a>
+
+      <a href="/waterfall" class="site-card site-card--wip" data-key="waterfall" data-category="vr" data-tags="VR,那智の滝,和歌山,WebXR" data-added="">
+        <span class="card-icon">🏔️</span>
+        <div class="card-body">
+          <h2 class="card-title">那智の滝 VR<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">落差133mの那智の滝を実寸スケールでVR体験</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--vr">VR</span></div>
         </div>
       </a>
       <!-- /SITES:cards -->
@@ -149,9 +169,11 @@
       <li><a href="/fortune">今日の和歌山おみくじ</a></li>
       <li><a href="/kenmindo">和歌山県民度診断</a></li>
       <li><a href="/quiz">和歌山クイズ</a></li>
+      <li><a href="/flashcards">資格単語帳</a></li>
       <li><a href="/mikan-calc">みかん電卓</a></li>
       <li><a href="/sort">和歌山ソート</a></li>
       <li><a href="/citrus-tree">柑橘交配ツリー</a></li>
+      <li><a href="/waterfall">那智の滝 VR</a></li>
     </ul>
     <p class="footer-brand">wakayama.ninja</p>
   </div>

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://wakayama.ninja/top</loc>
-    <lastmod>2026-04-26</lastmod>
+    <lastmod>2026-05-02</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
@@ -24,6 +24,11 @@
     <loc>https://wakayama.ninja/quiz</loc>
     <lastmod>2026-04-25</lastmod>
     <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://wakayama.ninja/flashcards</loc>
+    <lastmod>2026-05-02</lastmod>
+    <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://wakayama.ninja/mikan-calc</loc>
