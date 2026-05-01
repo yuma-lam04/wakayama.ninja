@@ -3,14 +3,49 @@
 
   var STORAGE_KEY = "wakayamaFlashcards.cards.v1";
   var API_KEY_STORAGE = "wakayamaFlashcards.anthropicKey.v1";
-  var MODEL = "claude-sonnet-4-6";
+  var SETTINGS_STORAGE = "wakayamaFlashcards.aiSettings.v2";
+  var PROVIDERS = {
+    anthropic: {
+      label: "Anthropic Claude",
+      keyLabel: "Anthropic APIキー",
+      keyPlaceholder: "sk-ant-...",
+      defaultModel: "claude-sonnet-4-6",
+      models: ["claude-sonnet-4-6", "claude-opus-4-7"],
+    },
+    gemini: {
+      label: "Google Gemini",
+      keyLabel: "Gemini APIキー",
+      keyPlaceholder: "AIza...",
+      defaultModel: "gemini-2.5-flash",
+      models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    },
+    openai: {
+      label: "OpenAI",
+      keyLabel: "OpenAI APIキー",
+      keyPlaceholder: "sk-...",
+      defaultModel: "gpt-5.2",
+      models: ["gpt-5.2", "gpt-5-mini", "gpt-5-nano", "gpt-4.1"],
+    },
+  };
   var state = {
     cards: [],
     reviewQueue: [],
     reviewIndex: 0,
     isBackVisible: false,
     generatedCards: [],
-    apiKey: "",
+    aiSettings: {
+      provider: "anthropic",
+      keys: {
+        anthropic: "",
+        gemini: "",
+        openai: "",
+      },
+      models: {
+        anthropic: PROVIDERS.anthropic.defaultModel,
+        gemini: PROVIDERS.gemini.defaultModel,
+        openai: PROVIDERS.openai.defaultModel,
+      },
+    },
   };
 
   function $(id) {
@@ -56,7 +91,7 @@
       }) : [];
     } catch (error) {
       state.cards = [];
-      showMessage("保存データを読み込めませんでした。破損を検知しました。");
+      showMessage("保存データを読み込めませんでした。破損を検知しました。", { type: "error", sticky: true });
     }
   }
 
@@ -65,14 +100,71 @@
     renderAll();
   }
 
-  function showMessage(message) {
+  function loadAiSettings() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(SETTINGS_STORAGE) || "{}");
+      state.aiSettings.provider = PROVIDERS[parsed.provider] ? parsed.provider : "anthropic";
+      state.aiSettings.keys.anthropic = String(((parsed.keys || {}).anthropic) || localStorage.getItem(API_KEY_STORAGE) || "");
+      state.aiSettings.keys.gemini = String(((parsed.keys || {}).gemini) || "");
+      state.aiSettings.keys.openai = String(((parsed.keys || {}).openai) || "");
+      state.aiSettings.models.anthropic = String(((parsed.models || {}).anthropic) || PROVIDERS.anthropic.defaultModel);
+      state.aiSettings.models.gemini = String(((parsed.models || {}).gemini) || PROVIDERS.gemini.defaultModel);
+      state.aiSettings.models.openai = String(((parsed.models || {}).openai) || PROVIDERS.openai.defaultModel);
+    } catch (error) {
+      state.aiSettings.provider = "anthropic";
+    }
+  }
+
+  function saveAiSettings(persistKeys) {
+    var keys = {
+      anthropic: state.aiSettings.keys.anthropic,
+      gemini: state.aiSettings.keys.gemini,
+      openai: state.aiSettings.keys.openai,
+    };
+    if (persistKeys === false) {
+      keys[state.aiSettings.provider] = "";
+    }
+
+    localStorage.setItem(SETTINGS_STORAGE, JSON.stringify({
+      provider: state.aiSettings.provider,
+      keys: keys,
+      models: state.aiSettings.models,
+    }));
+    localStorage.removeItem(API_KEY_STORAGE);
+  }
+
+  function updateProviderUi() {
+    var provider = state.aiSettings.provider;
+    var config = getProviderConfig();
+    $("providerSelect").value = provider;
+    $("apiKeyLabel").textContent = config.keyLabel;
+    $("apiKeyInput").placeholder = config.keyPlaceholder;
+    $("apiKeyInput").value = state.aiSettings.keys[provider] || "";
+    $("modelInput").value = state.aiSettings.models[provider] || config.defaultModel;
+    $("activeProviderLabel").textContent = config.label;
+    $("modelOptions").innerHTML = (config.models || []).map(function (model) {
+      return '<option value="' + escapeHtml(model) + '"></option>';
+    }).join("");
+  }
+
+  function showMessage(message, options) {
+    options = options || {};
     var node = $("appMessage");
-    node.textContent = message;
+    $("appMessageText").textContent = message;
+    node.classList.toggle("is-error", options.type === "error");
+    node.classList.toggle("is-sticky", Boolean(options.sticky));
     node.classList.remove("hidden");
     window.clearTimeout(showMessage.timer);
-    showMessage.timer = window.setTimeout(function () {
-      node.classList.add("hidden");
-    }, 4200);
+    if (!options.sticky) {
+      showMessage.timer = window.setTimeout(function () {
+        node.classList.add("hidden");
+      }, options.duration || 4200);
+    }
+  }
+
+  function hideMessage() {
+    window.clearTimeout(showMessage.timer);
+    $("appMessage").classList.add("hidden");
   }
 
   function setView(view) {
@@ -339,11 +431,20 @@
     $("generateCountLabel").textContent = $("generateCount").value;
   }
 
+  function updateGenerateModeUi() {
+    var mode = document.querySelector("input[name='generateMode']:checked").value;
+    $("generateCount").disabled = mode === "convert";
+    document.querySelector(".count-field").classList.toggle("hidden", mode === "convert");
+  }
+
   async function generateCards(event) {
     event.preventDefault();
     var apiKey = getCurrentApiKey();
     if (!apiKey) {
-      showMessage("先に設定でAnthropic APIキーを反映してください。");
+      showMessage("先に設定で" + getProviderConfig().keyLabel + "を反映してください。", {
+        type: "error",
+        sticky: true,
+      });
       setView("settings");
       return;
     }
@@ -358,7 +459,7 @@
       renderGeneratedCards();
       showMessage(cards.length + "件の候補を生成しました。");
     } catch (error) {
-      showMessage("AI生成に失敗しました: " + error.message);
+      showMessage("AI生成に失敗しました: " + error.message, { type: "error", sticky: true });
     } finally {
       button.disabled = false;
       button.textContent = "カード候補を生成";
@@ -366,33 +467,91 @@
   }
 
   function getCurrentApiKey() {
-    return ($("apiKeyInput").value.trim() || state.apiKey || "").trim();
+    var provider = state.aiSettings.provider;
+    return ($("apiKeyInput").value.trim() || state.aiSettings.keys[provider] || "").trim();
+  }
+
+  function getProviderConfig() {
+    return PROVIDERS[state.aiSettings.provider] || PROVIDERS.anthropic;
+  }
+
+  function getCurrentModel() {
+    var provider = state.aiSettings.provider;
+    return ($("modelInput").value.trim() || state.aiSettings.models[provider] || getProviderConfig().defaultModel).trim();
   }
 
   async function requestGeneratedCards(apiKey) {
+    var context = getGenerationContext();
+    var prompt = buildGenerationPrompt(context);
+    var provider = state.aiSettings.provider;
+    var items;
+    if (provider === "gemini") {
+      items = await requestGeminiCards(apiKey, prompt);
+    } else if (provider === "openai") {
+      items = await requestOpenAiCards(apiKey, prompt);
+    } else {
+      items = await requestAnthropicCards(apiKey, prompt);
+    }
+
+    return items.map(function (item) {
+      return normalizeCard({
+        front: item.front,
+        back: item.back,
+        qualification: item.qualification || context.qualification,
+        category: item.category || context.category,
+        nextReviewDate: addDays(0),
+      });
+    }).filter(function (card) {
+      return card.front && card.back;
+    });
+  }
+
+  function getGenerationContext() {
     var mode = document.querySelector("input[name='generateMode']:checked").value;
     var qualification = $("generateQualification").value.trim() || "未分類";
     var category = $("generateCategory").value.trim() || "未分類";
     var count = Number($("generateCount").value);
     var userInput = $("generatePrompt").value.trim();
-    var task = mode === "convert"
-      ? "次のメモまたは単語リストを、資格勉強用のフラッシュカードに変換してください。必要なら簡潔な意味を補ってください。"
-      : "次の指示に従って、資格勉強用のフラッシュカードを作ってください。";
+    return {
+      mode: mode,
+      qualification: qualification,
+      category: category,
+      count: count,
+      userInput: userInput,
+    };
+  }
 
-    var prompt = [
-      task,
+  function buildGenerationPrompt(context) {
+    var lines = [
+      context.mode === "convert"
+        ? "次のメモまたは単語リストを、資格勉強用のフラッシュカードに変換してください。必要なら簡潔な意味を補ってください。"
+        : "次の指示に従って、資格勉強用のフラッシュカードを作ってください。",
       "",
-      "資格: " + qualification,
-      "カテゴリ: " + category,
-      "生成数: " + count,
+      "資格: " + context.qualification,
+      "既定カテゴリ: " + context.category,
+      context.mode === "convert" ? "" : "生成数: " + context.count,
       "",
       "入力:",
-      userInput,
+      context.userInput,
       "",
       "出力はJSON配列のみ。各要素は front, back, qualification, category を持つこと。",
       "front は単語または短い問い、back は覚えるべき意味を2文以内で書くこと。",
-    ].join("\n");
+      "qualification は全カードで指定された資格名を使うこと。",
+      "category は各カード内容に応じて最も適切な学習カテゴリを付けること。既定カテゴリは迷った場合だけ使うこと。",
+    ];
 
+    if (context.mode === "convert") {
+      lines.push("入力内の各用語・各項目を原則1枚ずつカード化すること。入力に存在しない用語を水増ししないこと。");
+    } else {
+      lines.push("指定された生成数に合わせてカードを作ること。");
+    }
+
+    return lines.filter(function (line) {
+      return line !== "";
+    }).join("\n");
+  }
+
+  async function requestAnthropicCards(apiKey, prompt) {
     var response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -402,7 +561,7 @@
         "anthropic-dangerous-direct-browser-access": "true",
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: getCurrentModel(),
         max_tokens: 2400,
         messages: [
           {
@@ -427,16 +586,161 @@
     }).join("\n");
 
     return parseGeneratedJson(text).map(function (item) {
-      return normalizeCard({
-        front: item.front,
-        back: item.back,
-        qualification: item.qualification || qualification,
-        category: item.category || category,
-        nextReviewDate: addDays(0),
-      });
-    }).filter(function (card) {
-      return card.front && card.back;
+      return item;
     });
+  }
+
+  async function requestGeminiCards(apiKey, prompt) {
+    var model = encodeURIComponent(getCurrentModel());
+    var response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: prompt,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseJsonSchema: getCardJsonSchema(),
+        },
+      }),
+    });
+
+    var data = await response.json().catch(function () {
+      return null;
+    });
+    if (!response.ok) {
+      throw new Error(getGeminiErrorMessage(data, response.status));
+    }
+
+    var parts = (((data || {}).candidates || [])[0] || {}).content;
+    var text = ((parts && parts.parts) || []).map(function (part) {
+      return part.text || "";
+    }).join("\n");
+    return parseGeneratedJson(text);
+  }
+
+  async function requestOpenAiCards(apiKey, prompt) {
+    var response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "authorization": "Bearer " + apiKey,
+      },
+      body: JSON.stringify({
+        model: getCurrentModel(),
+        input: prompt,
+        max_output_tokens: 2400,
+        text: {
+          format: {
+            type: "json_schema",
+            name: "flashcard_cards",
+            strict: true,
+            schema: getOpenAiCardsSchema(),
+          },
+        },
+      }),
+    });
+
+    var data = await response.json().catch(function () {
+      return null;
+    });
+    if (!response.ok) {
+      throw new Error(getOpenAiErrorMessage(data, response.status));
+    }
+
+    var text = data && data.output_text;
+    if (!text && data && Array.isArray(data.output)) {
+      text = data.output.map(function (item) {
+        return (item.content || []).map(function (part) {
+          return part.text || "";
+        }).join("");
+      }).join("\n");
+    }
+
+    return parseGeneratedJson(text || "");
+  }
+
+  function getCardJsonSchema() {
+    return {
+      type: "array",
+      minItems: 1,
+      items: {
+        type: "object",
+        properties: {
+          front: {
+            type: "string",
+            description: "カード表面。単語または短い問い。",
+          },
+          back: {
+            type: "string",
+            description: "カード裏面。覚えるべき意味や説明。2文以内。",
+          },
+          qualification: {
+            type: "string",
+            description: "資格名。",
+          },
+          category: {
+            type: "string",
+            description: "学習カテゴリ。",
+          },
+        },
+        required: ["front", "back", "qualification", "category"],
+      },
+    };
+  }
+
+  function getOpenAiCardsSchema() {
+    return {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        cards: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              front: {
+                type: "string",
+                description: "カード表面。単語または短い問い。",
+              },
+              back: {
+                type: "string",
+                description: "カード裏面。覚えるべき意味や説明。2文以内。",
+              },
+              qualification: {
+                type: "string",
+                description: "資格名。",
+              },
+              category: {
+                type: "string",
+                description: "学習カテゴリ。",
+              },
+            },
+            required: ["front", "back", "qualification", "category"],
+          },
+        },
+      },
+      required: ["cards"],
+    };
+  }
+
+  function getGeminiErrorMessage(data, status) {
+    return (data && data.error && data.error.message) || "API error: " + status;
+  }
+
+  function getOpenAiErrorMessage(data, status) {
+    return (data && data.error && data.error.message) || "API error: " + status;
   }
 
   function parseGeneratedJson(text) {
@@ -444,6 +748,7 @@
     try {
       var parsed = JSON.parse(cleaned);
       if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.cards)) return parsed.cards;
     } catch (error) {
       var start = cleaned.indexOf("[");
       var end = cleaned.lastIndexOf("]");
@@ -451,6 +756,7 @@
         var sliced = cleaned.slice(start, end + 1);
         var fallback = JSON.parse(sliced);
         if (Array.isArray(fallback)) return fallback;
+        if (fallback && Array.isArray(fallback.cards)) return fallback.cards;
       }
     }
     throw new Error("JSON配列を読み取れませんでした。");
@@ -495,15 +801,20 @@
 
   function saveApiKey(event) {
     event.preventDefault();
+    var provider = state.aiSettings.provider;
     var key = $("apiKeyInput").value.trim();
-    state.apiKey = key;
+    var model = $("modelInput").value.trim() || getProviderConfig().defaultModel;
+    state.aiSettings.models[provider] = model;
     if ($("rememberApiKey").checked && key) {
-      localStorage.setItem(API_KEY_STORAGE, key);
-      showMessage("APIキーを保存しました。");
+      state.aiSettings.keys[provider] = key;
+      saveAiSettings();
+      showMessage(getProviderConfig().label + "の設定を保存しました。");
     } else {
-      localStorage.removeItem(API_KEY_STORAGE);
-      showMessage("APIキーをこのセッションに反映しました。");
+      state.aiSettings.keys[provider] = key;
+      saveAiSettings(false);
+      showMessage(getProviderConfig().label + "の設定をこのセッションに反映しました。");
     }
+    updateProviderUi();
   }
 
   function exportData() {
@@ -596,20 +907,30 @@
       answerReview(false);
     });
     $("generateCount").addEventListener("input", updateGenerateCountLabel);
+    document.querySelectorAll("input[name='generateMode']").forEach(function (input) {
+      input.addEventListener("change", updateGenerateModeUi);
+    });
     $("generatorForm").addEventListener("submit", generateCards);
     $("addGeneratedCards").addEventListener("click", addGeneratedCards);
     $("apiKeyForm").addEventListener("submit", saveApiKey);
     $("exportData").addEventListener("click", exportData);
     $("importData").addEventListener("change", importData);
     $("clearData").addEventListener("click", clearData);
+    $("providerSelect").addEventListener("change", function () {
+      state.aiSettings.provider = $("providerSelect").value;
+      saveAiSettings();
+      updateProviderUi();
+    });
+    $("appMessageClose").addEventListener("click", hideMessage);
   }
 
   function initPage() {
-    state.apiKey = localStorage.getItem(API_KEY_STORAGE) || "";
-    $("apiKeyInput").value = state.apiKey;
+    loadAiSettings();
     loadCards();
     bindEvents();
+    updateProviderUi();
     updateGenerateCountLabel();
+    updateGenerateModeUi();
     renderAll();
     prepareReviewQueue();
   }

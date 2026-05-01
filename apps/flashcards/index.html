@@ -99,7 +99,10 @@
       <button class="tab-button" type="button" data-view="settings">設定</button>
     </nav>
 
-    <p class="app-message hidden" id="appMessage" role="status" aria-live="polite"></p>
+    <div class="app-message hidden" id="appMessage" role="status" aria-live="polite">
+      <span id="appMessageText"></span>
+      <button class="message-close" id="appMessageClose" type="button" aria-label="通知を閉じる">×</button>
+    </div>
 
     <section class="view-panel is-active" id="view-home" data-view-panel="home">
       <div class="panel-heading">
@@ -196,7 +199,7 @@
     <section class="view-panel" id="view-generate" data-view-panel="generate">
       <div class="panel-heading">
         <h2>AI生成</h2>
-        <p>Anthropic APIキーを使ってカード候補を生成します。</p>
+        <p><span id="activeProviderLabel">選択中のAI</span>を使ってカード候補を生成します。</p>
       </div>
 
       <div class="generation-layout">
@@ -225,7 +228,7 @@
               <input id="generateQualification" type="text" value="基本情報技術者">
             </label>
             <label class="field">
-              <span class="field-label">カテゴリ</span>
+              <span class="field-label">既定カテゴリ</span>
               <input id="generateCategory" type="text" value="ネットワーク">
             </label>
           </div>
@@ -260,15 +263,28 @@
 
       <form class="settings-card" id="apiKeyForm">
         <label class="field">
-          <span class="field-label">Anthropic APIキー</span>
+          <span class="field-label">AIプロバイダー</span>
+          <select id="providerSelect">
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label" id="apiKeyLabel">Anthropic APIキー</span>
           <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-ant-...">
+        </label>
+        <label class="field">
+          <span class="field-label">モデル</span>
+          <input id="modelInput" type="text" autocomplete="off" list="modelOptions">
+          <datalist id="modelOptions"></datalist>
         </label>
         <label class="check-row">
           <input id="rememberApiKey" type="checkbox" checked>
           <span>このブラウザに保存する</span>
         </label>
-        <p class="settings-note">保存したキーはこのブラウザのlocalStorageにのみ置かれます。共有端末では保存しない設定が安全です。</p>
-        <button class="btn-primary" type="submit">APIキーを反映</button>
+        <p class="settings-note">保存したキーとモデル設定はこのブラウザのlocalStorageにのみ置かれます。共有端末では保存しない設定が安全です。</p>
+        <button class="btn-primary" type="submit">AI設定を反映</button>
       </form>
 
       <div class="settings-card">
