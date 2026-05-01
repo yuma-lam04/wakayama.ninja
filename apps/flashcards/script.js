@@ -2,6 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "wakayamaFlashcards.cards.v1";
+  var ACTIVITY_STORAGE = "wakayamaFlashcards.activity.v1";
   var API_KEY_STORAGE = "wakayamaFlashcards.anthropicKey.v1";
   var SETTINGS_STORAGE = "wakayamaFlashcards.aiSettings.v2";
   var PROVIDERS = {
@@ -33,6 +34,8 @@
     reviewIndex: 0,
     isBackVisible: false,
     generatedCards: [],
+    activity: {},
+    selectedActivityDate: formatDateKey(new Date()),
     aiSettings: {
       provider: "anthropic",
       keys: {
@@ -62,6 +65,13 @@
     var date = todayStart();
     date.setDate(date.getDate() + days);
     return date.toISOString();
+  }
+
+  function formatDateKey(date) {
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, "0");
+    var day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
   }
 
   function uid() {
@@ -98,6 +108,37 @@
   function saveCards() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cards));
     renderAll();
+  }
+
+  function loadActivity() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(ACTIVITY_STORAGE) || "{}");
+      state.activity = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      state.activity = {};
+    }
+  }
+
+  function saveActivity() {
+    localStorage.setItem(ACTIVITY_STORAGE, JSON.stringify(state.activity));
+  }
+
+  function recordReviewActivity(isCorrect) {
+    var key = formatDateKey(new Date());
+    var record = state.activity[key] || {
+      reviewed: 0,
+      correct: 0,
+      wrong: 0,
+    };
+    record.reviewed += 1;
+    if (isCorrect) {
+      record.correct += 1;
+    } else {
+      record.wrong += 1;
+    }
+    state.activity[key] = record;
+    state.selectedActivityDate = key;
+    saveActivity();
   }
 
   function loadAiSettings() {
@@ -200,6 +241,65 @@
     $("qualificationCount").textContent = uniqueValues("qualification").length;
   }
 
+  function renderActivity() {
+    var todayKey = formatDateKey(new Date());
+    var totals = getActivityTotals();
+    var today = state.activity[todayKey] || { reviewed: 0, correct: 0, wrong: 0 };
+    $("todayReviewed").textContent = today.reviewed + "枚";
+    $("totalReviewed").textContent = totals.reviewed + "枚";
+    $("overallAccuracy").textContent = totals.reviewed ? Math.round((totals.correct / totals.reviewed) * 100) + "%" : "-";
+
+    var days = buildActivityDays(182);
+    $("activityGrid").innerHTML = days.map(function (day) {
+      var record = state.activity[day.key] || { reviewed: 0, correct: 0, wrong: 0 };
+      var level = getActivityLevel(record.reviewed);
+      var label = day.key + " 復習" + record.reviewed + "枚 正解" + record.correct + " 不正解" + record.wrong;
+      return '<button class="activity-day' + (day.key === state.selectedActivityDate ? " is-selected" : "") + '" type="button" data-activity-date="' + day.key + '" data-level="' + level + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '"></button>';
+    }).join("");
+    renderActivityDetail();
+  }
+
+  function renderActivityDetail() {
+    var key = state.selectedActivityDate;
+    var record = state.activity[key] || { reviewed: 0, correct: 0, wrong: 0 };
+    var accuracy = record.reviewed ? Math.round((record.correct / record.reviewed) * 100) + "%" : "-";
+    $("activityDetail").textContent = key + " / 復習 " + record.reviewed + "枚 / 正解 " + record.correct + " / 不正解 " + record.wrong + " / 正答率 " + accuracy;
+  }
+
+  function getActivityTotals() {
+    return Object.keys(state.activity).reduce(function (total, key) {
+      var record = state.activity[key] || {};
+      total.reviewed += Number(record.reviewed || 0);
+      total.correct += Number(record.correct || 0);
+      total.wrong += Number(record.wrong || 0);
+      return total;
+    }, { reviewed: 0, correct: 0, wrong: 0 });
+  }
+
+  function buildActivityDays(daysCount) {
+    var today = todayStart();
+    var start = new Date(today);
+    start.setDate(start.getDate() - daysCount + 1);
+    start.setDate(start.getDate() - start.getDay());
+    var days = [];
+    var cursor = new Date(start);
+    while (cursor <= today) {
+      days.push({
+        key: formatDateKey(cursor),
+      });
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return days;
+  }
+
+  function getActivityLevel(reviewed) {
+    if (reviewed >= 20) return 4;
+    if (reviewed >= 10) return 3;
+    if (reviewed >= 5) return 2;
+    if (reviewed >= 1) return 1;
+    return 0;
+  }
+
   function renderDeckList() {
     var deckList = $("deckList");
     var qualifications = uniqueValues("qualification");
@@ -281,6 +381,7 @@
 
   function renderAll() {
     renderStats();
+    renderActivity();
     renderDeckList();
     renderSelectOptions();
     renderCardList();
@@ -415,6 +516,7 @@
       stored.nextReviewDate = addDays(1);
     }
     stored.updatedAt = new Date().toISOString();
+    recordReviewActivity(isCorrect);
     state.reviewIndex += 1;
     state.isBackVisible = false;
     saveCards();
@@ -980,6 +1082,12 @@
     $("exportData").addEventListener("click", exportData);
     $("importData").addEventListener("change", importData);
     $("clearData").addEventListener("click", clearData);
+    $("activityGrid").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-activity-date]");
+      if (!button) return;
+      state.selectedActivityDate = button.dataset.activityDate;
+      renderActivity();
+    });
     $("providerSelect").addEventListener("change", function () {
       state.aiSettings.provider = $("providerSelect").value;
       saveAiSettings();
@@ -991,6 +1099,7 @@
   function initPage() {
     loadAiSettings();
     loadCards();
+    loadActivity();
     bindEvents();
     updateProviderUi();
     updateGenerateCountLabel();

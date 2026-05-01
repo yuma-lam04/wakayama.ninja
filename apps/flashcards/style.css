@@ -19,6 +19,7 @@
 .card-form,
 .settings-card,
 .preview-panel,
+.activity-panel,
 .review-card,
 .review-empty {
   background: var(--wa-white);
@@ -121,6 +122,7 @@
 }
 
 .panel-heading h2,
+.activity-heading h3,
 .settings-card h3,
 .preview-heading h3 {
   margin: 0 0 0.25rem;
@@ -128,6 +130,7 @@
 }
 
 .panel-heading p,
+.activity-heading p,
 .settings-note,
 .empty-note {
   margin: 0;
@@ -185,6 +188,98 @@
 
 .home-actions {
   margin-bottom: 1rem;
+}
+
+.activity-panel {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.activity-heading {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.activity-summary {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.activity-summary div {
+  min-width: 4.5rem;
+}
+
+.activity-summary dt {
+  color: var(--wa-gray);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.activity-summary dd {
+  margin: 0;
+  color: var(--wa-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.activity-grid-wrap {
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.activity-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 0.8rem);
+  grid-auto-columns: 0.8rem;
+  gap: 0.22rem;
+  width: max-content;
+}
+
+.activity-day {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 2px;
+  background: var(--wa-bg);
+  cursor: pointer;
+}
+
+.activity-day[data-level="1"] {
+  background: #DFF0E4;
+  border-color: #C9E2D0;
+}
+
+.activity-day[data-level="2"] {
+  background: #A8D8B4;
+  border-color: #8EC59D;
+}
+
+.activity-day[data-level="3"] {
+  background: #6EA87B;
+  border-color: #5B9368;
+}
+
+.activity-day[data-level="4"] {
+  background: var(--wa-green);
+  border-color: var(--wa-green);
+}
+
+.activity-day.is-selected {
+  outline: 2px solid var(--wa-orange);
+  outline-offset: 1px;
+}
+
+.activity-detail {
+  margin: 0;
+  color: var(--wa-ink-light);
+  font-size: 0.88rem;
 }
 
 .deck-list,
@@ -439,15 +534,30 @@ select:focus {
 }
 
 .preview-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   align-self: start;
   max-height: min(72vh, 44rem);
-  overflow-y: auto;
+  overflow: hidden;
   padding: 1rem;
 }
 
 .preview-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  background: var(--wa-white);
+  border-bottom: 1px solid var(--wa-gray-light);
+}
+
+.preview-panel .generated-list {
+  overflow-y: auto;
+  padding-top: 0.75rem;
+  padding-right: 0.25rem;
 }
 
 .generated-card {
@@ -476,9 +586,18 @@ select:focus {
   .form-grid,
   .generation-layout,
   .card-tools,
+  .activity-heading,
   .managed-card,
   .review-actions {
     grid-template-columns: 1fr;
+  }
+
+  .activity-heading {
+    display: grid;
+  }
+
+  .activity-summary {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .metric-card {
