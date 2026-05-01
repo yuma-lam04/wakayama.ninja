@@ -563,6 +563,18 @@
       body: JSON.stringify({
         model: getCurrentModel(),
         max_tokens: 2400,
+        system: "You create flashcards and must call the provided tool with valid structured card data. Do not answer in prose.",
+        tools: [
+          {
+            name: "emit_flashcards",
+            description: "Return generated flashcards as structured data.",
+            input_schema: getOpenAiCardsSchema(),
+          },
+        ],
+        tool_choice: {
+          type: "tool",
+          name: "emit_flashcards",
+        },
         messages: [
           {
             role: "user",
@@ -577,6 +589,13 @@
     });
     if (!response.ok) {
       throw new Error((data && data.error && data.error.message) || "API error: " + response.status);
+    }
+
+    var toolUse = (data.content || []).find(function (block) {
+      return block.type === "tool_use" && block.name === "emit_flashcards";
+    });
+    if (toolUse && toolUse.input && Array.isArray(toolUse.input.cards)) {
+      return toolUse.input.cards;
     }
 
     var text = (data.content || []).filter(function (block) {
@@ -744,22 +763,49 @@
   }
 
   function parseGeneratedJson(text) {
-    var cleaned = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    var cleaned = String(text || "").trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
     try {
-      var parsed = JSON.parse(cleaned);
-      if (Array.isArray(parsed)) return parsed;
-      if (parsed && Array.isArray(parsed.cards)) return parsed.cards;
+      return normalizeGeneratedPayload(JSON.parse(cleaned));
     } catch (error) {
-      var start = cleaned.indexOf("[");
-      var end = cleaned.lastIndexOf("]");
-      if (start >= 0 && end > start) {
-        var sliced = cleaned.slice(start, end + 1);
-        var fallback = JSON.parse(sliced);
-        if (Array.isArray(fallback)) return fallback;
-        if (fallback && Array.isArray(fallback.cards)) return fallback.cards;
+      var candidates = extractJsonCandidates(cleaned);
+      for (var i = 0; i < candidates.length; i += 1) {
+        try {
+          return normalizeGeneratedPayload(JSON.parse(candidates[i]));
+        } catch (innerError) {
+          // Try the next candidate.
+        }
       }
     }
-    throw new Error("JSON配列を読み取れませんでした。");
+    var preview = cleaned.slice(0, 120).replace(/\s+/g, " ");
+    throw new Error("モデルがカード形式のJSONを返しませんでした。" + (preview ? " 返答冒頭: " + preview : ""));
+  }
+
+  function normalizeGeneratedPayload(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (typeof payload === "string") return normalizeGeneratedPayload(JSON.parse(payload));
+    if (payload && Array.isArray(payload.cards)) return payload.cards;
+    if (payload && payload.front && payload.back) return [payload];
+    throw new Error("Unsupported generated payload");
+  }
+
+  function extractJsonCandidates(text) {
+    var candidates = [];
+    var arrayStart = text.indexOf("[");
+    var arrayEnd = text.lastIndexOf("]");
+    if (arrayStart >= 0 && arrayEnd > arrayStart) {
+      candidates.push(text.slice(arrayStart, arrayEnd + 1));
+    }
+
+    var objectStart = text.indexOf("{");
+    var objectEnd = text.lastIndexOf("}");
+    if (objectStart >= 0 && objectEnd > objectStart) {
+      candidates.push(text.slice(objectStart, objectEnd + 1));
+    }
+
+    return candidates;
   }
 
   function renderGeneratedCards() {
