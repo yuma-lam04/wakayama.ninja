@@ -107,133 +107,34 @@ function createWaterTexture(time) {
   return canvas;
 }
 
-function createRockGeometry() {
-  const width = 34;
-  const height = 142;
-  const geometry = new THREE.PlaneGeometry(width, height, 16, 64);
-  const position = geometry.attributes.position;
-
-  for (let index = 0; index < position.count; index += 1) {
-    const x = position.getX(index);
-    const y = position.getY(index);
-    const ridge =
-      Math.sin(x * 0.75 + y * 0.08) * 0.42 +
-      Math.sin(x * 1.7 - y * 0.05) * 0.18 +
-      Math.cos(y * 0.13) * 0.12;
-    position.setZ(index, ridge);
-  }
-
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function createWaterfallGeometry() {
-  const geometry = new THREE.PlaneGeometry(13, 132, 8, 80);
-  const position = geometry.attributes.position;
-
-  for (let index = 0; index < position.count; index += 1) {
-    const x = position.getX(index);
-    const y = position.getY(index);
-    const wave = Math.sin(y * 0.18 + x * 0.9) * 0.16 + Math.sin(y * 0.43) * 0.05;
-    position.setZ(index, wave);
-  }
-
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function createBasinGeometry() {
-  const geometry = new THREE.BufferGeometry();
-  const radialSegments = 56;
-  const rings = 6;
-  const vertices = [];
-  const indices = [];
-
-  for (let ring = 0; ring <= rings; ring += 1) {
-    const t = ring / rings;
-    const radius = 2 + t * 8.5;
-    const y = -2.15 + Math.pow(t, 1.7) * 2.2;
-
-    for (let segment = 0; segment < radialSegments; segment += 1) {
-      const angle = (segment / radialSegments) * Math.PI * 2;
-      const ripple = Math.sin(segment * 0.7 + ring * 1.9) * 0.08;
-      vertices.push(
-        Math.cos(angle) * (radius + ripple),
-        y,
-        Math.sin(angle) * (radius * 0.72 + ripple)
-      );
-    }
-  }
-
-  for (let ring = 0; ring < rings; ring += 1) {
-    for (let segment = 0; segment < radialSegments; segment += 1) {
-      const current = ring * radialSegments + segment;
-      const next = ring * radialSegments + ((segment + 1) % radialSegments);
-      const below = (ring + 1) * radialSegments + segment;
-      const belowNext = (ring + 1) * radialSegments + ((segment + 1) % radialSegments);
-      indices.push(current, below, next);
-      indices.push(next, below, belowNext);
-    }
-  }
-
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 function registerWaterComponents() {
-  if (!window.AFRAME || AFRAME.components["water-curtain-flow"]) {
+  if (!window.AFRAME || AFRAME.components["water-sheet-flow"]) {
     return;
   }
 
-  AFRAME.registerComponent("water-curtain-flow", {
+  AFRAME.registerComponent("water-sheet-flow", {
     init() {
-      this.texture = new THREE.CanvasTexture(createWaterTexture(0));
-      this.texture.wrapS = THREE.ClampToEdgeWrapping;
-      this.texture.wrapT = THREE.RepeatWrapping;
-      this.material = new THREE.MeshBasicMaterial({
-        map: this.texture,
-        transparent: true,
-        opacity: 0.88,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      this.mesh = new THREE.Mesh(createWaterfallGeometry(), this.material);
-      this.el.setObject3D("mesh", this.mesh);
+      this.texture = null;
+      this.mesh = null;
     },
     tick(time) {
       if (!window.THREE) return;
-      createWaterTexture(time);
-      this.texture.needsUpdate = true;
-    },
-  });
 
-  AFRAME.registerComponent("rock-wall-mesh", {
-    init() {
-      const material = new THREE.MeshStandardMaterial({
-        color: 0x4a4a4a,
-        roughness: 0.95,
-        metalness: 0,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(createRockGeometry(), material);
-      this.el.setObject3D("mesh", mesh);
-    },
-  });
+      this.mesh = this.mesh || this.el.getObject3D("mesh");
+      if (!this.mesh) return;
 
-  AFRAME.registerComponent("basin-bowl", {
-    init() {
-      const material = new THREE.MeshStandardMaterial({
-        color: 0x123f5d,
-        roughness: 0.8,
-        metalness: 0,
-        transparent: true,
-        opacity: 0.56,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(createBasinGeometry(), material);
-      this.el.setObject3D("mesh", mesh);
+      if (!this.texture) {
+        this.texture = new THREE.CanvasTexture(createWaterTexture(time));
+        this.texture.wrapS = THREE.ClampToEdgeWrapping;
+        this.texture.wrapT = THREE.RepeatWrapping;
+        this.mesh.material.map = this.texture;
+        this.mesh.material.transparent = true;
+      } else {
+        createWaterTexture(time);
+        this.texture.needsUpdate = true;
+      }
+
+      this.mesh.material.needsUpdate = true;
     },
   });
 
@@ -279,23 +180,13 @@ async function setupWaterfallSound() {
 function attachWaterComponents() {
   const sheet = document.getElementById("waterSheet");
   const group = document.getElementById("waterfallRibbons");
-  const rockWall = document.getElementById("rockWallMesh");
-  const basin = document.getElementById("basinMesh");
 
   if (sheet) {
-    sheet.setAttribute("water-curtain-flow", "");
+    sheet.setAttribute("water-sheet-flow", "");
   }
 
   if (group) {
     group.setAttribute("falling-drop-pulse", "");
-  }
-
-  if (rockWall) {
-    rockWall.setAttribute("rock-wall-mesh", "");
-  }
-
-  if (basin) {
-    basin.setAttribute("basin-bowl", "");
   }
 }
 
