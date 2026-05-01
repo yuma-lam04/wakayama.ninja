@@ -107,34 +107,48 @@ function createWaterTexture(time) {
   return canvas;
 }
 
-function applyWaterTexture() {
-  const sheet = document.getElementById("waterSheet");
-
-  if (!sheet || !window.THREE) {
+function registerWaterComponents() {
+  if (!window.AFRAME || AFRAME.components["water-sheet-flow"]) {
     return;
   }
 
-  let texture;
-  const animate = (time) => {
-    const mesh = sheet.getObject3D("mesh");
-    if (mesh) {
-      if (!texture) {
-        texture = new THREE.CanvasTexture(createWaterTexture(time));
-        texture.wrapS = THREE.ClampToEdgeWrapping;
-        texture.wrapT = THREE.RepeatWrapping;
-        mesh.material.map = texture;
-        mesh.material.transparent = true;
+  AFRAME.registerComponent("water-sheet-flow", {
+    init() {
+      this.texture = null;
+      this.mesh = null;
+    },
+    tick(time) {
+      if (!window.THREE) return;
+
+      this.mesh = this.mesh || this.el.getObject3D("mesh");
+      if (!this.mesh) return;
+
+      if (!this.texture) {
+        this.texture = new THREE.CanvasTexture(createWaterTexture(time));
+        this.texture.wrapS = THREE.ClampToEdgeWrapping;
+        this.texture.wrapT = THREE.RepeatWrapping;
+        this.mesh.material.map = this.texture;
+        this.mesh.material.transparent = true;
       } else {
         createWaterTexture(time);
-        texture.needsUpdate = true;
+        this.texture.needsUpdate = true;
       }
-      mesh.material.needsUpdate = true;
-    }
 
-    requestAnimationFrame(animate);
-  };
+      this.mesh.material.needsUpdate = true;
+    },
+  });
 
-  requestAnimationFrame(animate);
+  AFRAME.registerComponent("falling-drop-pulse", {
+    init() {
+      this.drops = Array.from(this.el.querySelectorAll(".falling-drop"));
+    },
+    tick(time) {
+      this.drops.forEach((drop, index) => {
+        const pulse = 0.5 + Math.sin(time * 0.0025 + index * 1.7) * 0.18;
+        drop.setAttribute("material", "opacity", Math.max(0.32, pulse).toFixed(2));
+      });
+    },
+  });
 }
 
 async function setupWaterfallSound() {
@@ -163,23 +177,17 @@ async function setupWaterfallSound() {
   }
 }
 
-function animateWaterfallRibbons() {
+function attachWaterComponents() {
+  const sheet = document.getElementById("waterSheet");
   const group = document.getElementById("waterfallRibbons");
 
-  if (!group) {
-    return;
+  if (sheet) {
+    sheet.setAttribute("water-sheet-flow", "");
   }
 
-  const ribbons = Array.from(group.querySelectorAll(".falling-drop"));
-  const animate = (time) => {
-    ribbons.forEach((ribbon, index) => {
-      const pulse = 0.5 + Math.sin(time * 0.0025 + index * 1.7) * 0.18;
-      ribbon.setAttribute("material", "opacity", Math.max(0.32, pulse).toFixed(2));
-    });
-    requestAnimationFrame(animate);
-  };
-
-  requestAnimationFrame(animate);
+  if (group) {
+    group.setAttribute("falling-drop-pulse", "");
+  }
 }
 
 function initVrButton() {
@@ -206,9 +214,9 @@ function initVrButton() {
 }
 
 function initPage() {
+  registerWaterComponents();
   applyInfoPanelTexture();
-  applyWaterTexture();
-  animateWaterfallRibbons();
+  attachWaterComponents();
   setupWaterfallSound();
   initVrButton();
 }
