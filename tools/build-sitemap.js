@@ -5,21 +5,15 @@
  * apps/top/sites.json から公開済みサイトの sitemap.xml を生成する。
  */
 
-const fs = require("fs");
 const path = require("path");
+const {
+  CATEGORY_CHANGEFREQ,
+  ROOT,
+  SITE_ORIGIN,
+  loadSites,
+} = require("./site-metadata");
 
-const ROOT = path.resolve(__dirname, "..");
-const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
 const SITEMAP_PATH = path.join(ROOT, "apps", "sitemap.xml");
-const SITE_ORIGIN = "https://wakayama.ninja";
-
-const CHANGEFREQ = {
-  daily: "daily",
-  quiz: "weekly",
-  counter: "monthly",
-  tool: "monthly",
-  vr: "monthly",
-};
 
 function escapeXml(value) {
   return String(value)
@@ -28,10 +22,6 @@ function escapeXml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-function loadSites() {
-  return JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
 }
 
 function renderUrl({ loc, lastmod, changefreq }) {
@@ -61,7 +51,7 @@ function buildEntries(sites) {
     ...published.map((site) => ({
       loc: `${SITE_ORIGIN}${site.url}`,
       lastmod: site.added,
-      changefreq: CHANGEFREQ[site.category] || "monthly",
+      changefreq: CATEGORY_CHANGEFREQ[site.category] || "monthly",
     })),
   ];
 }

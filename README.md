@@ -2,7 +2,7 @@
 
 和歌山関係の小さなWebサイトやアプリを置いていくリポジトリ。
 
-静的なサブサイトを中心に、必要なところだけFastAPIバックエンドを併用しています。詳細な構成・運用メモは `Codex/wakayama_ninja.md` に寄せています。
+静的なサブサイトを中心に、必要なところだけFastAPIバックエンドを併用しています。
 
 ## サイト
 
@@ -46,6 +46,13 @@ node tools/build-partials.js
 node tools/build-sitemap.js
 ```
 
+APIテスト用の依存関係は本番依存と分けています。
+
+```powershell
+python -m pip install -r api/requirements-dev.txt
+python -m pytest tests
+```
+
 ローカル確認はリポジトリルートでサーバーを立てます。
 
 ```powershell
@@ -71,4 +78,5 @@ API (`api/`) はこの静的サイト用rsyncとは別管理です。
 - `_partials/nav.html` と `_partials/footer.html` が常設リンクのソースです
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
 - 新しいサイトを公開するときは `sites.json`、必要に応じて nav/footer、`apps/sitemap.xml` を同期します
-- 詳細なルール、インフラ、API、デザイン方針は `Codex/wakayama_ninja.md` を参照してください
+- `mikan-calc` は背景 canvas のスクロール挙動を保つため、footer を置かない例外です
+- Codex向けの詳細な構成・運用メモは、このリポジトリ外のローカル作業用コンテキストに分離しています

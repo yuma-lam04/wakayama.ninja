@@ -10,12 +10,45 @@
 
 const fs = require("fs");
 const path = require("path");
+const {
+  ALLOWED_CATEGORIES,
+  DATE_RE,
+  OPTIONAL_FOOTER_SITE_KEYS,
+  ROOT,
+  SITES_JSON,
+  SITE_KEY_RE,
+} = require("./site-metadata");
 
-const ROOT = path.resolve(__dirname, "..");
-const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
-const ALLOWED_CATEGORIES = new Set(["counter", "daily", "quiz", "tool", "vr"]);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const SITE_KEY_RE = /^[a-z0-9_-]+$/;
+const APPS_DIR = path.join(ROOT, "apps");
+
+function validateRoutePage(label, site) {
+  if (typeof site.url !== "string" || !site.url.startsWith("/")) {
+    return;
+  }
+
+  const routePath = path.join(APPS_DIR, site.url.slice(1), "index.html");
+  if (!fs.existsSync(routePath)) {
+    fail(`${label}.url "${site.url}" に対応する index.html が見つかりません`);
+    return;
+  }
+
+  const html = fs.readFileSync(routePath, "utf8");
+  const requiredSnippets = [
+    ['<link rel="stylesheet" href="/shared/shared.css">', "shared.css"],
+    ['<script src="/shared/nav.js" defer></script>', "shared/nav.js"],
+    [`<!-- PARTIAL:nav active=${site.key} -->`, "nav partial"],
+  ];
+
+  if (!OPTIONAL_FOOTER_SITE_KEYS.has(site.key)) {
+    requiredSnippets.push(["<!-- PARTIAL:footer -->", "footer partial"]);
+  }
+
+  for (const [snippet, name] of requiredSnippets) {
+    if (!html.includes(snippet)) {
+      fail(`${label}.url "${site.url}" のページに ${name} が見つかりません`);
+    }
+  }
+}
 
 function fail(message) {
   console.error(`[error] ${message}`);
@@ -99,6 +132,8 @@ sites.forEach((site, index) => {
   if (!site.wip && site.url === "#") {
     fail(`${label} は公開済みサイトなら url を "#" 以外にしてください`);
   }
+
+  validateRoutePage(label, site);
 });
 
 if (process.exitCode) {

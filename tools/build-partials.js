@@ -30,18 +30,10 @@
 
 const fs = require("fs");
 const path = require("path");
+const { getCategoryLabel, loadSites, ROOT, SITES_JSON } = require("./site-metadata");
 
-const ROOT = path.resolve(__dirname, "..");
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
-const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
-const CATEGORY_LABELS = {
-  counter: "カウンター",
-  daily: "デイリー",
-  quiz: "クイズ",
-  tool: "ツール",
-  vr: "VR",
-};
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
@@ -58,7 +50,7 @@ for (const file of fs.readdirSync(PARTIALS_DIR)) {
 }
 
 // sites.json を読み込んでキャッシュ(トップページ用)
-const sites = loadSites();
+const sites = loadSitesSafely();
 
 /**
  * HTMLエスケープ(テキストノード・属性値共通で使える簡易版)
@@ -73,22 +65,17 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function loadSites() {
+function loadSitesSafely() {
   if (!fs.existsSync(SITES_JSON)) {
     return [];
   }
 
   try {
-    return JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
+    return loadSites();
   } catch (e) {
     console.warn(`  [warn] sites.json parse error: ${e.message}`);
     return [];
   }
-}
-
-function getCategoryLabel(category) {
-  if (!category) return "";
-  return CATEGORY_LABELS[category] || category;
 }
 
 function renderCardMeta(site) {
