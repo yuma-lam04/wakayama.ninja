@@ -1,4 +1,12 @@
 {
+  "scripts": {
+    "build:partials": "node tools/build-partials.js",
+    "build:sitemap": "node tools/build-sitemap.js",
+    "check:js": "node tools/check-js.js",
+    "test:api": "node tools/run-api-tests.js",
+    "validate:sites": "node tools/validate-sites.js",
+    "verify": "npm run validate:sites && npm run check:js && npm run build:partials && npm run build:sitemap && npm run test:api"
+  },
   "devDependencies": {
     "@playwright/test": "^1.59.1"
   }
