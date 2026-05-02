@@ -5,6 +5,7 @@
  * apps/top/sites.json から公開済みサイトの sitemap.xml を生成する。
  */
 
+const fs = require("fs");
 const path = require("path");
 const {
   CATEGORY_CHANGEFREQ,
