@@ -342,6 +342,22 @@ function renderItems() {
     colorPopover.className = "color-popover";
     colorPopover.classList.toggle("hidden", state.openColorId !== item.id);
 
+    const colorGrid = document.createElement("div");
+    colorGrid.className = "color-grid";
+
+    const colorWheel = document.createElement("div");
+    colorWheel.className = "color-wheel";
+    const colorWheelHole = document.createElement("span");
+    colorWheelHole.className = "color-wheel-hole";
+    colorWheel.append(colorWheelHole);
+
+    function selectColor(color) {
+      item.color = color;
+      state.openColorId = null;
+      saveItems();
+      update();
+    }
+
     COLORS.forEach((color) => {
       const isUsed = getUsedColors(item.id).has(color);
       const swatch = document.createElement("button");
@@ -355,13 +371,29 @@ function renderItems() {
         if (isUsed) {
           return;
         }
-        item.color = color;
-        state.openColorId = null;
-        saveItems();
-        update();
+        selectColor(color);
       });
-      colorPopover.append(swatch);
+      colorGrid.append(swatch);
+
+      const arcSwatch = document.createElement("button");
+      const angle = -170 + (170 / (COLORS.length - 1)) * COLORS.indexOf(color);
+      arcSwatch.type = "button";
+      arcSwatch.className = "color-arc-swatch";
+      arcSwatch.disabled = state.spinning || isUsed;
+      arcSwatch.style.setProperty("--swatch-color", color);
+      arcSwatch.style.setProperty("--arc-angle", `${angle}deg`);
+      arcSwatch.setAttribute("aria-label", `${color} を選択`);
+      arcSwatch.setAttribute("aria-pressed", String(normalizeColor(item.color) === color));
+      arcSwatch.addEventListener("click", () => {
+        if (isUsed) {
+          return;
+        }
+        selectColor(color);
+      });
+      colorWheel.append(arcSwatch);
     });
+
+    colorPopover.append(colorGrid, colorWheel);
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
