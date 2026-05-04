@@ -151,31 +151,18 @@ function drawMikanShell(cx, cy, radius) {
 
 function drawMikanStem(cx, cy, radius) {
   const stemBaseY = cy - radius + radius * 0.12;
-  const stemWidth = radius * 0.08;
   const stemHeight = radius * 0.18;
 
   ctx.save();
-  ctx.translate(cx, stemBaseY);
-  ctx.rotate(-0.18);
+  ctx.translate(cx + radius * 0.02, stemBaseY - stemHeight * 0.45);
+  ctx.rotate(0.34);
   ctx.beginPath();
-  ctx.moveTo(-stemWidth * 0.35, stemHeight * 0.35);
-  ctx.quadraticCurveTo(-stemWidth * 0.65, -stemHeight * 0.45, 0, -stemHeight);
-  ctx.quadraticCurveTo(stemWidth * 0.62, -stemHeight * 0.45, stemWidth * 0.35, stemHeight * 0.35);
-  ctx.closePath();
-  ctx.fillStyle = "#6B4A1E";
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(cx + radius * 0.05, stemBaseY - stemHeight * 0.55);
-  ctx.rotate(0.42);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, radius * 0.13, radius * 0.055, 0, 0, TAU);
+  ctx.ellipse(0, 0, radius * 0.15, radius * 0.065, 0, 0, TAU);
   ctx.fillStyle = "#4A7C59";
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(-radius * 0.1, 0);
-  ctx.quadraticCurveTo(0, -radius * 0.015, radius * 0.1, 0);
+  ctx.moveTo(-radius * 0.11, 0);
+  ctx.quadraticCurveTo(0, -radius * 0.016, radius * 0.11, 0);
   ctx.strokeStyle = "#E8F0EA";
   ctx.lineWidth = Math.max(1, radius * 0.008);
   ctx.stroke();
@@ -411,16 +398,7 @@ function normalizeAngle(angle) {
 }
 
 function easeRouletteSpin(t) {
-  if (t < 0.18) {
-    return 0.12 * (1 - Math.cos((t / 0.18) * Math.PI / 2));
-  }
-
-  if (t < 0.48) {
-    return 0.12 + ((t - 0.18) / 0.3) * 0.42;
-  }
-
-  const tail = (t - 0.48) / 0.52;
-  return 0.54 + (1 - Math.pow(1 - tail, 4)) * 0.46;
+  return 1 - Math.pow(1 - t, 4);
 }
 
 function spin() {
