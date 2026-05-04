@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>みかんルーレット | wakayama.ninja</title>
+  <meta name="description" content="みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。">
+  <meta property="og:title" content="みかんルーレット">
+  <meta property="og:description" content="みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。">
+  <meta property="og:url" content="https://wakayama.ninja/roulette">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/roulette">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "みかんルーレット",
+    "description": "みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。",
+    "url": "https://wakayama.ninja/roulette",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=roulette -->
+<!-- /PARTIAL:nav -->
+
+  <main>
+    <header class="site-header roulette-header">
+<!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
+      <h1>みかんルーレット</h1>
+      <p class="subtitle">回して決める。みかんだけど。</p>
+    </header>
+
+    <section class="roulette-stage" aria-label="ルーレット">
+      <div class="wheel-wrap" id="wheelWrap" aria-busy="false">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="rouletteCanvas" aria-label="みかん断面のルーレット"></canvas>
+      </div>
+
+      <button class="btn-primary spin-button" id="spinButton" type="button" aria-label="ルーレットを回す">
+        回す
+      </button>
+      <p class="spin-note" id="spinNote">項目を2つ以上追加すると回せます。</p>
+    </section>
+
+    <section class="result-area" id="resultArea" aria-live="polite">
+      <p class="result-kicker">結果</p>
+      <p class="result-text" id="resultText">項目を追加してルーレットを回そう</p>
+    </section>
+
+    <section class="history-area" aria-label="結果履歴">
+      <div class="section-heading">
+        <h2>履歴</h2>
+        <button class="text-button" id="clearHistoryButton" type="button">履歴を消す</button>
+      </div>
+      <ol class="history-list" id="historyList"></ol>
+      <p class="empty-text" id="emptyHistoryText">まだ回転ログはありません。</p>
+    </section>
+
+    <section class="editor-area" aria-label="項目編集">
+      <div class="section-heading">
+        <h2>項目</h2>
+        <p class="limit-text" id="itemCountText">0 / 20</p>
+      </div>
+      <div class="item-list" id="itemList"></div>
+      <button class="add-button" id="addItemButton" type="button">+ 項目を追加</button>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

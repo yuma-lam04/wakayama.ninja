@@ -1,0 +1,470 @@
+const STORAGE_KEY = "roulette-items";
+const MAX_ITEMS = 20;
+const COLORS = [
+  "#FFB347",
+  "#FFA733",
+  "#FF9933",
+  "#FFCC66",
+  "#FFD280",
+  "#F5A623",
+  "#FFBF69",
+  "#FFC94C",
+];
+
+const TAU = Math.PI * 2;
+const POINTER_ANGLE = -Math.PI / 2;
+
+const state = {
+  items: [],
+  history: [],
+  rotation: 0,
+  spinning: false,
+  highlightedId: null,
+  toastTimer: 0,
+};
+
+let canvas;
+let ctx;
+let wheelWrap;
+let spinButton;
+let spinNote;
+let resultArea;
+let resultText;
+let historyList;
+let emptyHistoryText;
+let clearHistoryButton;
+let itemList;
+let addItemButton;
+let itemCountText;
+let toast;
+
+function createId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function normalizeRatio(value) {
+  const ratio = Number.parseFloat(value);
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+}
+
+function sanitizeItems(items) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
+  return items
+    .slice(0, MAX_ITEMS)
+    .map((item) => ({
+      id: typeof item.id === "string" && item.id ? item.id : createId(),
+      label: typeof item.label === "string" ? item.label : "",
+      ratio: normalizeRatio(item.ratio),
+    }));
+}
+
+function loadItems() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    return [];
+  }
+
+  try {
+    return sanitizeItems(JSON.parse(raw));
+  } catch (error) {
+    console.warn("roulette-items could not be parsed", error);
+    return [];
+  }
+}
+
+function saveItems() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+}
+
+function getWeightedItems() {
+  return state.items.map((item) => ({
+    ...item,
+    weight: normalizeRatio(item.ratio),
+  }));
+}
+
+function getSegments() {
+  const weighted = getWeightedItems();
+  const total = weighted.reduce((sum, item) => sum + item.weight, 0);
+  let cursor = 0;
+
+  return weighted.map((item, index) => {
+    const span = total > 0 ? (item.weight / total) * TAU : 0;
+    const segment = {
+      ...item,
+      color: COLORS[index % COLORS.length],
+      start: cursor,
+      end: cursor + span,
+      span,
+    };
+    cursor += span;
+    return segment;
+  });
+}
+
+function truncateLabel(label) {
+  const chars = Array.from(label.trim());
+  if (chars.length <= 8) {
+    return chars.join("");
+  }
+  return `${chars.slice(0, 8).join("")}...`;
+}
+
+function setupCanvasSize() {
+  const size = Math.max(240, Math.round(canvas.getBoundingClientRect().width));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
+  canvas.style.width = `${size}px`;
+  canvas.style.height = `${size}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return size;
+}
+
+function drawMikanShell(cx, cy, radius) {
+  const peel = radius * 0.095;
+  const pith = radius * 0.038;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, TAU);
+  ctx.fillStyle = "#E88A00";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - peel * 0.42, 0, TAU);
+  ctx.strokeStyle = "#FF9900";
+  ctx.lineWidth = peel;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - peel - pith * 0.5, 0, TAU);
+  ctx.strokeStyle = "#FFF8F0";
+  ctx.lineWidth = pith;
+  ctx.stroke();
+}
+
+function drawEmptyWheel(cx, cy, radius) {
+  drawMikanShell(cx, cy, radius);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.73, 0, TAU);
+  ctx.fillStyle = "#FFF3E0";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.09, 0, TAU);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+
+  ctx.fillStyle = "#6B7280";
+  ctx.font = "700 15px 'Noto Sans JP', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("項目を追加してください", cx, cy);
+}
+
+function drawSegmentText(segment, cx, cy, innerRadius) {
+  const label = truncateLabel(segment.label);
+  if (!label) {
+    return;
+  }
+
+  const angle = segment.start + segment.span / 2 + state.rotation;
+  const textRadius = innerRadius * 0.62;
+  const x = cx + Math.cos(angle) * textRadius;
+  const y = cy + Math.sin(angle) * textRadius;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle + Math.PI / 2);
+  if (angle > Math.PI / 2 && angle < Math.PI * 1.5) {
+    ctx.rotate(Math.PI);
+  }
+  ctx.fillStyle = "#5A3300";
+  ctx.font = "700 13px 'Noto Sans JP', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
+}
+
+function drawWheel() {
+  const size = setupCanvasSize();
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size * 0.47;
+  const peel = radius * 0.095;
+  const pith = radius * 0.038;
+  const innerRadius = radius - peel - pith;
+  const centerRadius = radius * 0.09;
+  const segments = getSegments();
+
+  ctx.clearRect(0, 0, size, size);
+
+  if (segments.length === 0) {
+    drawEmptyWheel(cx, cy, radius);
+    return;
+  }
+
+  drawMikanShell(cx, cy, radius);
+
+  segments.forEach((segment) => {
+    const isHighlighted = segment.id === state.highlightedId;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, innerRadius, segment.start + state.rotation, segment.end + state.rotation);
+    ctx.closePath();
+    ctx.fillStyle = isHighlighted ? "#FFF1A8" : segment.color;
+    ctx.fill();
+    ctx.strokeStyle = "#FFE8C8";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+
+  segments.forEach((segment) => drawSegmentText(segment, cx, cy, innerRadius));
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, centerRadius, 0, TAU);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.strokeStyle = "#FFE8C8";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function renderItems() {
+  itemList.innerHTML = "";
+
+  state.items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.dataset.id = item.id;
+
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.placeholder = "項目名";
+    labelInput.value = item.label;
+    labelInput.disabled = state.spinning;
+    labelInput.addEventListener("input", () => {
+      item.label = labelInput.value;
+      saveItems();
+      deleteButton.setAttribute("aria-label", `${item.label || "この項目"} を削除`);
+      drawWheel();
+    });
+
+    const ratioInput = document.createElement("input");
+    ratioInput.type = "number";
+    ratioInput.min = "0.1";
+    ratioInput.step = "0.1";
+    ratioInput.placeholder = "1";
+    ratioInput.className = "ratio-input";
+    ratioInput.value = String(item.ratio);
+    ratioInput.disabled = state.spinning;
+    ratioInput.addEventListener("input", () => {
+      item.ratio = normalizeRatio(ratioInput.value);
+      saveItems();
+      drawWheel();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "×";
+    deleteButton.disabled = state.spinning || state.items.length < 2;
+    deleteButton.setAttribute("aria-label", `${item.label || "この項目"} を削除`);
+    deleteButton.addEventListener("click", () => removeItem(item.id));
+
+    row.append(labelInput, ratioInput, deleteButton);
+    itemList.append(row);
+  });
+}
+
+function renderHistory() {
+  historyList.innerHTML = "";
+  emptyHistoryText.classList.toggle("hidden", state.history.length > 0);
+  clearHistoryButton.disabled = state.spinning || state.history.length === 0;
+
+  state.history.forEach((label, index) => {
+    const entry = document.createElement("li");
+    entry.textContent = label || "名称未設定";
+    entry.value = index + 1;
+    historyList.append(entry);
+  });
+}
+
+function updateControls() {
+  const canSpin = state.items.length >= 2 && !state.spinning;
+  spinButton.disabled = !canSpin;
+  addItemButton.disabled = state.spinning || state.items.length >= MAX_ITEMS;
+  itemCountText.textContent = `${state.items.length} / ${MAX_ITEMS}`;
+  wheelWrap.setAttribute("aria-busy", String(state.spinning));
+
+  if (state.spinning) {
+    spinNote.textContent = "みかん断面、演算中です。";
+  } else if (state.items.length === 0) {
+    spinNote.textContent = "項目を2つ以上追加すると回せます。";
+  } else if (state.items.length === 1) {
+    spinNote.textContent = "2つ以上の項目が必要です";
+  } else {
+    spinNote.textContent = "比率に応じて、みかんの房が少しえこひいきします。";
+  }
+}
+
+function update() {
+  renderItems();
+  renderHistory();
+  updateControls();
+  drawWheel();
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  window.clearTimeout(state.toastTimer);
+  state.toastTimer = window.setTimeout(() => {
+    toast.textContent = "";
+  }, 2600);
+}
+
+function addItem() {
+  if (state.items.length >= MAX_ITEMS) {
+    showToast("項目は20件までです。みかんの房にも限界があります。");
+    return;
+  }
+
+  const item = {
+    id: createId(),
+    label: "",
+    ratio: 1,
+  };
+  state.items.push(item);
+  saveItems();
+  update();
+
+  const input = itemList.querySelector(`[data-id="${item.id}"] input`);
+  if (input) {
+    input.focus();
+  }
+}
+
+function removeItem(id) {
+  if (state.items.length < 2 || state.spinning) {
+    return;
+  }
+  state.items = state.items.filter((item) => item.id !== id);
+  saveItems();
+  update();
+}
+
+function chooseWeightedSegment(segments) {
+  const total = segments.reduce((sum, segment) => sum + segment.weight, 0);
+  let target = Math.random() * total;
+  return segments.find((segment) => {
+    target -= segment.weight;
+    return target <= 0;
+  }) || segments[segments.length - 1];
+}
+
+function normalizeAngle(angle) {
+  return ((angle % TAU) + TAU) % TAU;
+}
+
+function easeInOutSine(t) {
+  return -(Math.cos(Math.PI * t) - 1) / 2;
+}
+
+function spin() {
+  if (state.spinning || state.items.length < 2) {
+    return;
+  }
+
+  const segments = getSegments();
+  const winner = chooseWeightedSegment(segments);
+  const margin = winner.span * 0.1;
+  const safeStart = winner.start + margin;
+  const safeEnd = winner.end - margin;
+  const landingAngle = safeStart + Math.random() * Math.max(0.001, safeEnd - safeStart);
+  const current = state.rotation;
+  const desiredRotation = normalizeAngle(POINTER_ANGLE - landingAngle);
+  const deltaToDesired = normalizeAngle(desiredRotation - normalizeAngle(current));
+  const extraTurns = 6 + Math.floor(Math.random() * 3);
+  const totalDelta = extraTurns * TAU + deltaToDesired;
+  const startRotation = current;
+  const duration = 4200 + Math.random() * 1200;
+  const start = performance.now();
+
+  state.spinning = true;
+  state.highlightedId = null;
+  resultArea.classList.remove("is-fresh");
+  resultText.textContent = "回転中……みかんに判断を委ねています";
+  update();
+
+  function frame(now) {
+    const progress = Math.min(1, (now - start) / duration);
+    state.rotation = startRotation + totalDelta * easeInOutSine(progress);
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    finishSpin(winner);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function finishSpin(winner) {
+  state.rotation = normalizeAngle(state.rotation);
+  state.spinning = false;
+  state.highlightedId = winner.id;
+  state.history.unshift(winner.label || "名称未設定");
+  state.history = state.history.slice(0, 10);
+  resultText.textContent = `${winner.label || "名称未設定"} に決まり！`;
+  resultArea.classList.remove("is-fresh");
+  void resultArea.offsetWidth;
+  resultArea.classList.add("is-fresh");
+  update();
+
+  window.setTimeout(() => {
+    state.highlightedId = null;
+    drawWheel();
+  }, 850);
+}
+
+function initPage() {
+  canvas = document.getElementById("rouletteCanvas");
+  ctx = canvas.getContext("2d");
+  wheelWrap = document.getElementById("wheelWrap");
+  spinButton = document.getElementById("spinButton");
+  spinNote = document.getElementById("spinNote");
+  resultArea = document.getElementById("resultArea");
+  resultText = document.getElementById("resultText");
+  historyList = document.getElementById("historyList");
+  emptyHistoryText = document.getElementById("emptyHistoryText");
+  clearHistoryButton = document.getElementById("clearHistoryButton");
+  itemList = document.getElementById("itemList");
+  addItemButton = document.getElementById("addItemButton");
+  itemCountText = document.getElementById("itemCountText");
+  toast = document.getElementById("toast");
+
+  state.items = loadItems();
+
+  spinButton.addEventListener("click", spin);
+  addItemButton.addEventListener("click", addItem);
+  clearHistoryButton.addEventListener("click", () => {
+    state.history = [];
+    update();
+  });
+  window.addEventListener("resize", drawWheel);
+
+  update();
+}
+
+onReady(initPage);
