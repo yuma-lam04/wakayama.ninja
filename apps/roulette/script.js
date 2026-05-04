@@ -89,13 +89,43 @@ function getGradientColor(amount) {
   return mixColor(GRADIENT_COLORS[index], GRADIENT_COLORS[index + 1], scaled - index);
 }
 
+function getGradientPositionFromColor(color) {
+  const normalized = normalizeColor(color);
+  if (!normalized) {
+    return 0.5;
+  }
+
+  const target = hexToRgb(normalized);
+  let bestPosition = 0.5;
+  let bestDistance = Number.POSITIVE_INFINITY;
+
+  for (let step = 0; step <= 100; step += 1) {
+    const position = step / 100;
+    const candidate = hexToRgb(getGradientColor(position));
+    const distance =
+      (candidate.r - target.r) ** 2
+      + (candidate.g - target.g) ** 2
+      + (candidate.b - target.b) ** 2;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestPosition = position;
+    }
+  }
+
+  return bestPosition;
+}
+
 function getColorFromWheelEvent(event, wheel) {
   const rect = wheel.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.bottom + rect.width * 0.03;
   const angle = Math.atan2(event.clientY - centerY, event.clientX - centerX);
   const clamped = Math.max(-Math.PI, Math.min(0, angle));
-  return getGradientColor((clamped + Math.PI) / Math.PI);
+  const position = (clamped + Math.PI) / Math.PI;
+  return {
+    color: getGradientColor(position),
+    position,
+  };
 }
 
 function sanitizeItems(items) {
@@ -119,6 +149,9 @@ function sanitizeItems(items) {
         label: typeof item.label === "string" ? item.label : "",
         ratio: normalizeRatio(item.ratio),
         color,
+        colorPosition: Number.isFinite(item.colorPosition)
+          ? Math.max(0, Math.min(1, item.colorPosition))
+          : getGradientPositionFromColor(color),
       };
     });
 }
@@ -393,15 +426,20 @@ function renderItems() {
     colorWheelHole.className = "color-wheel-hole";
     const colorWheelMarker = document.createElement("span");
     colorWheelMarker.className = "color-wheel-marker";
+    colorWheelMarker.style.setProperty("--marker-angle", `${-180 + (item.colorPosition || 0) * 180}deg`);
     colorWheel.append(colorWheelHole);
     colorWheel.append(colorWheelMarker);
     colorWheel.addEventListener("click", (event) => {
-      selectColor(getColorFromWheelEvent(event, colorWheel));
+      selectColor(getColorFromWheelEvent(event, colorWheel), { keepOpen: true });
     });
 
-    function selectColor(color) {
+    function selectColor(selection, options = {}) {
+      const color = typeof selection === "string" ? selection : selection.color;
       item.color = color;
-      state.openColorId = null;
+      item.colorPosition = typeof selection === "string"
+        ? getGradientPositionFromColor(color)
+        : selection.position;
+      state.openColorId = options.keepOpen ? item.id : null;
       saveItems();
       update();
     }
@@ -498,6 +536,7 @@ function addItem() {
     ratio: 1,
     color: pickAvailableColor(getUsedColors()),
   };
+  item.colorPosition = getGradientPositionFromColor(item.color);
   state.items.push(item);
   saveItems();
   update();

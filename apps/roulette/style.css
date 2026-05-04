@@ -322,12 +322,15 @@ main {
 
 .color-wheel-marker {
   position: absolute;
-  left: 50%;
-  top: 0.4rem;
+  left: calc(50% - 0.39rem);
+  bottom: 0.1rem;
   z-index: 2;
   width: 0.78rem;
   height: 0.78rem;
-  transform: translateX(-50%);
+  transform:
+    rotate(var(--marker-angle))
+    translateX(3.05rem)
+    rotate(calc(-1 * var(--marker-angle)));
   border-radius: 50%;
   background: var(--item-color);
   border: 2px solid var(--wa-white);
@@ -454,8 +457,12 @@ main {
   }
 
   .color-wheel-marker {
-    top: 0.36rem;
     width: 0.68rem;
     height: 0.68rem;
+    left: calc(50% - 0.34rem);
+    transform:
+      rotate(var(--marker-angle))
+      translateX(2.55rem)
+      rotate(calc(-1 * var(--marker-angle)));
   }
 }
