@@ -97,5 +97,16 @@
     "tags": ["VR", "那智の滝", "和歌山", "WebXR"],
     "added": "2026-05-02",
     "wip": false
+  },
+  {
+    "key": "roulette",
+    "title": "みかんルーレット",
+    "icon": "🍊",
+    "description": "みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。",
+    "url": "/roulette",
+    "category": "tool",
+    "tags": ["ルーレット", "みかん", "ランダム"],
+    "added": "2026-05-04",
+    "wip": false
   }
 ]
