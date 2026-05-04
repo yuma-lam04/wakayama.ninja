@@ -13,6 +13,7 @@ const COLORS = [
 
 const TAU = Math.PI * 2;
 const POINTER_ANGLE = -Math.PI / 2;
+const STEM_BASE_ANGLE = POINTER_ANGLE + 0.55;
 
 const state = {
   items: [],
@@ -149,20 +150,22 @@ function drawMikanShell(cx, cy, radius) {
   ctx.stroke();
 }
 
-function drawMikanStem(cx, cy, radius) {
-  const stemBaseY = cy - radius + radius * 0.12;
-  const stemHeight = radius * 0.18;
+function drawMikanStem(cx, cy, radius, rotation) {
+  const angle = STEM_BASE_ANGLE + rotation;
+  const markRadius = radius * 0.94;
+  const x = cx + Math.cos(angle) * markRadius;
+  const y = cy + Math.sin(angle) * markRadius;
 
   ctx.save();
-  ctx.translate(cx + radius * 0.02, stemBaseY - stemHeight * 0.45);
-  ctx.rotate(0.34);
+  ctx.translate(x, y);
+  ctx.rotate(angle + Math.PI / 2 + 0.34);
   ctx.beginPath();
-  ctx.ellipse(0, 0, radius * 0.15, radius * 0.065, 0, 0, TAU);
+  ctx.ellipse(0, 0, radius * 0.13, radius * 0.055, 0, 0, TAU);
   ctx.fillStyle = "#4A7C59";
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(-radius * 0.11, 0);
-  ctx.quadraticCurveTo(0, -radius * 0.016, radius * 0.11, 0);
+  ctx.moveTo(-radius * 0.095, 0);
+  ctx.quadraticCurveTo(0, -radius * 0.014, radius * 0.095, 0);
   ctx.strokeStyle = "#E8F0EA";
   ctx.lineWidth = Math.max(1, radius * 0.008);
   ctx.stroke();
@@ -187,7 +190,7 @@ function drawEmptyWheel(cx, cy, radius) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("項目を追加してください", cx, cy);
-  drawMikanStem(cx, cy, radius);
+  drawMikanStem(cx, cy, radius, state.rotation);
 }
 
 function drawSegmentText(segment, cx, cy, innerRadius) {
@@ -258,7 +261,7 @@ function drawWheel() {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  drawMikanStem(cx, cy, radius);
+  drawMikanStem(cx, cy, radius, state.rotation);
 }
 
 function renderItems() {
