@@ -1,12 +1,12 @@
 const STORAGE_KEY = "roulette-items";
 const MAX_ITEMS = 20;
 const COLORS = [
-  "#FFB347", "#FFA733", "#FF9933", "#FFCC66",
-  "#FFD280", "#F5A623", "#FFBF69", "#FFC94C",
-  "#FFB000", "#FFAA1A", "#FF9F1C", "#FFB84D",
-  "#FFC15E", "#FFC76A", "#FFAD3D", "#F8A12A",
-  "#F6B24A", "#F7C25F", "#F9A825", "#FDBA3B",
-  "#FFBE55", "#F5B041", "#FFAB40", "#FFC857",
+  "#FFD280", "#FFCC66", "#FFC857", "#FFC94C",
+  "#FFC76A", "#FFC15E", "#FFBE55", "#FFBF69",
+  "#FDBA3B", "#FFB84D", "#FFB347", "#F6B24A",
+  "#F5B041", "#FFAD3D", "#FFAB40", "#FFAA1A",
+  "#FFA733", "#FFB000", "#F9A825", "#F8A12A",
+  "#F5A623", "#FF9F1C", "#FF9933", "#E88A00",
 ];
 
 const TAU = Math.PI * 2;

@@ -25,15 +25,15 @@ main {
 
 .wheel-pointer {
   position: absolute;
-  top: 0.12rem;
+  top: 1.35rem;
   left: 50%;
   z-index: 2;
   width: 0;
   height: 0;
   transform: translateX(-50%);
-  border-left: 0.85rem solid transparent;
-  border-right: 0.85rem solid transparent;
-  border-top: 1.45rem solid var(--wa-ink);
+  border-left: 0.78rem solid transparent;
+  border-right: 0.78rem solid transparent;
+  border-top: 2.25rem solid var(--wa-ink);
   filter: drop-shadow(0 2px 0 rgba(26, 26, 26, 0.12));
 }
 
