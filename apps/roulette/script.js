@@ -149,6 +149,39 @@ function drawMikanShell(cx, cy, radius) {
   ctx.stroke();
 }
 
+function drawMikanStem(cx, cy, radius) {
+  const stemBaseY = cy - radius + radius * 0.12;
+  const stemWidth = radius * 0.08;
+  const stemHeight = radius * 0.18;
+
+  ctx.save();
+  ctx.translate(cx, stemBaseY);
+  ctx.rotate(-0.18);
+  ctx.beginPath();
+  ctx.moveTo(-stemWidth * 0.35, stemHeight * 0.35);
+  ctx.quadraticCurveTo(-stemWidth * 0.65, -stemHeight * 0.45, 0, -stemHeight);
+  ctx.quadraticCurveTo(stemWidth * 0.62, -stemHeight * 0.45, stemWidth * 0.35, stemHeight * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = "#6B4A1E";
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(cx + radius * 0.05, stemBaseY - stemHeight * 0.55);
+  ctx.rotate(0.42);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius * 0.13, radius * 0.055, 0, 0, TAU);
+  ctx.fillStyle = "#4A7C59";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-radius * 0.1, 0);
+  ctx.quadraticCurveTo(0, -radius * 0.015, radius * 0.1, 0);
+  ctx.strokeStyle = "#E8F0EA";
+  ctx.lineWidth = Math.max(1, radius * 0.008);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawEmptyWheel(cx, cy, radius) {
   drawMikanShell(cx, cy, radius);
 
@@ -167,6 +200,7 @@ function drawEmptyWheel(cx, cy, radius) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("項目を追加してください", cx, cy);
+  drawMikanStem(cx, cy, radius);
 }
 
 function drawSegmentText(segment, cx, cy, innerRadius) {
@@ -236,6 +270,8 @@ function drawWheel() {
   ctx.strokeStyle = "#FFE8C8";
   ctx.lineWidth = 2;
   ctx.stroke();
+
+  drawMikanStem(cx, cy, radius);
 }
 
 function renderItems() {
@@ -306,13 +342,13 @@ function updateControls() {
   wheelWrap.setAttribute("aria-busy", String(state.spinning));
 
   if (state.spinning) {
-    spinNote.textContent = "みかん断面、演算中です。";
+    spinNote.textContent = "みかん回転中...";
   } else if (state.items.length === 0) {
-    spinNote.textContent = "項目を2つ以上追加すると回せます。";
+    spinNote.textContent = "項目を2つ以上設定してください";
   } else if (state.items.length === 1) {
     spinNote.textContent = "2つ以上の項目が必要です";
   } else {
-    spinNote.textContent = "比率に応じて、みかんの房が少しえこひいきします。";
+    spinNote.textContent = "あなたの運命をみかんに委ねよう";
   }
 }
 
@@ -374,8 +410,17 @@ function normalizeAngle(angle) {
   return ((angle % TAU) + TAU) % TAU;
 }
 
-function easeInOutSine(t) {
-  return -(Math.cos(Math.PI * t) - 1) / 2;
+function easeRouletteSpin(t) {
+  if (t < 0.18) {
+    return 0.12 * (1 - Math.cos((t / 0.18) * Math.PI / 2));
+  }
+
+  if (t < 0.48) {
+    return 0.12 + ((t - 0.18) / 0.3) * 0.42;
+  }
+
+  const tail = (t - 0.48) / 0.52;
+  return 0.54 + (1 - Math.pow(1 - tail, 4)) * 0.46;
 }
 
 function spin() {
@@ -395,18 +440,18 @@ function spin() {
   const extraTurns = 6 + Math.floor(Math.random() * 3);
   const totalDelta = extraTurns * TAU + deltaToDesired;
   const startRotation = current;
-  const duration = 4200 + Math.random() * 1200;
+  const duration = 6200 + Math.random() * 1600;
   const start = performance.now();
 
   state.spinning = true;
   state.highlightedId = null;
   resultArea.classList.remove("is-fresh");
-  resultText.textContent = "回転中……みかんに判断を委ねています";
+  resultText.textContent = "みかん回転中...";
   update();
 
   function frame(now) {
     const progress = Math.min(1, (now - start) / duration);
-    state.rotation = startRotation + totalDelta * easeInOutSine(progress);
+    state.rotation = startRotation + totalDelta * easeRouletteSpin(progress);
     drawWheel();
 
     if (progress < 1) {
