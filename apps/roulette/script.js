@@ -8,6 +8,7 @@ const COLORS = [
   "#FFA733", "#FFB000", "#F9A825", "#F8A12A",
   "#F5A623", "#FF9F1C", "#FF9933", "#E88A00",
 ];
+const GRADIENT_COLORS = ["#FFD280", "#FFC857", "#FFBF69", "#FFB347", "#FFAA1A", "#F5A623", "#FF9933", "#E88A00"];
 
 const TAU = Math.PI * 2;
 const POINTER_ANGLE = -Math.PI / 2;
@@ -52,11 +53,49 @@ function normalizeRatio(value) {
 
 function normalizeColor(value) {
   const color = String(value || "").toUpperCase();
-  return COLORS.includes(color) ? color : "";
+  return /^#[0-9A-F]{6}$/.test(color) ? color : "";
 }
 
 function pickAvailableColor(usedColors) {
   return COLORS.find((color) => !usedColors.has(color)) || COLORS[0];
+}
+
+function hexToRgb(color) {
+  return {
+    r: Number.parseInt(color.slice(1, 3), 16),
+    g: Number.parseInt(color.slice(3, 5), 16),
+    b: Number.parseInt(color.slice(5, 7), 16),
+  };
+}
+
+function rgbToHex({ r, g, b }) {
+  return `#${[r, g, b].map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+function mixColor(start, end, amount) {
+  const from = hexToRgb(start);
+  const to = hexToRgb(end);
+  return rgbToHex({
+    r: from.r + (to.r - from.r) * amount,
+    g: from.g + (to.g - from.g) * amount,
+    b: from.b + (to.b - from.b) * amount,
+  });
+}
+
+function getGradientColor(amount) {
+  const value = Math.max(0, Math.min(1, amount));
+  const scaled = value * (GRADIENT_COLORS.length - 1);
+  const index = Math.min(GRADIENT_COLORS.length - 2, Math.floor(scaled));
+  return mixColor(GRADIENT_COLORS[index], GRADIENT_COLORS[index + 1], scaled - index);
+}
+
+function getColorFromWheelEvent(event, wheel) {
+  const rect = wheel.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.bottom + rect.width * 0.03;
+  const angle = Math.atan2(event.clientY - centerY, event.clientX - centerX);
+  const clamped = Math.max(-Math.PI, Math.min(0, angle));
+  return getGradientColor((clamped + Math.PI) / Math.PI);
 }
 
 function sanitizeItems(items) {
@@ -345,11 +384,20 @@ function renderItems() {
     const colorGrid = document.createElement("div");
     colorGrid.className = "color-grid";
 
-    const colorWheel = document.createElement("div");
+    const colorWheel = document.createElement("button");
+    colorWheel.type = "button";
     colorWheel.className = "color-wheel";
+    colorWheel.disabled = state.spinning;
+    colorWheel.setAttribute("aria-label", "半円グラデーションから色を選択");
     const colorWheelHole = document.createElement("span");
     colorWheelHole.className = "color-wheel-hole";
+    const colorWheelMarker = document.createElement("span");
+    colorWheelMarker.className = "color-wheel-marker";
     colorWheel.append(colorWheelHole);
+    colorWheel.append(colorWheelMarker);
+    colorWheel.addEventListener("click", (event) => {
+      selectColor(getColorFromWheelEvent(event, colorWheel));
+    });
 
     function selectColor(color) {
       item.color = color;
@@ -375,22 +423,6 @@ function renderItems() {
       });
       colorGrid.append(swatch);
 
-      const arcSwatch = document.createElement("button");
-      const angle = -170 + (170 / (COLORS.length - 1)) * COLORS.indexOf(color);
-      arcSwatch.type = "button";
-      arcSwatch.className = "color-arc-swatch";
-      arcSwatch.disabled = state.spinning || isUsed;
-      arcSwatch.style.setProperty("--swatch-color", color);
-      arcSwatch.style.setProperty("--arc-angle", `${angle}deg`);
-      arcSwatch.setAttribute("aria-label", `${color} を選択`);
-      arcSwatch.setAttribute("aria-pressed", String(normalizeColor(item.color) === color));
-      arcSwatch.addEventListener("click", () => {
-        if (isUsed) {
-          return;
-        }
-        selectColor(color);
-      });
-      colorWheel.append(arcSwatch);
     });
 
     colorPopover.append(colorGrid, colorWheel);
