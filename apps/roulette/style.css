@@ -25,7 +25,7 @@ main {
 
 .wheel-pointer {
   position: absolute;
-  top: -0.35rem;
+  top: 0.12rem;
   left: 50%;
   z-index: 2;
   width: 0;
@@ -150,11 +150,28 @@ main {
   margin-bottom: 0.85rem;
 }
 
+.item-label-row,
 .item-row {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 5rem 2.4rem 2.25rem;
   gap: 0.45rem;
+}
+
+.item-label-row {
+  margin-bottom: 0.4rem;
+  padding: 0 0.15rem;
+  color: var(--wa-gray);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.item-label-row span:nth-child(2),
+.item-label-row span:nth-child(3) {
+  text-align: center;
+}
+
+.item-row {
+  position: relative;
   align-items: center;
 }
 
@@ -310,6 +327,12 @@ main {
   .item-row {
     grid-template-columns: minmax(0, 1fr) 3.8rem 2.25rem 2.15rem;
     gap: 0.35rem;
+  }
+
+  .item-label-row {
+    grid-template-columns: minmax(0, 1fr) 3.8rem 2.25rem 2.15rem;
+    gap: 0.35rem;
+    font-size: 0.7rem;
   }
 
   .item-row input {
