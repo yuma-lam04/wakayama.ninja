@@ -1,19 +1,17 @@
 const STORAGE_KEY = "roulette-items";
 const MAX_ITEMS = 20;
 const COLORS = [
-  "#FFB347",
-  "#FFA733",
-  "#FF9933",
-  "#FFCC66",
-  "#FFD280",
-  "#F5A623",
-  "#FFBF69",
-  "#FFC94C",
+  "#FFB347", "#FFA733", "#FF9933", "#FFCC66",
+  "#FFD280", "#F5A623", "#FFBF69", "#FFC94C",
+  "#FFB000", "#FFAA1A", "#FF9F1C", "#FFB84D",
+  "#FFC15E", "#FFC76A", "#FFAD3D", "#F8A12A",
+  "#F6B24A", "#F7C25F", "#F9A825", "#FDBA3B",
+  "#FFBE55", "#F5B041", "#FFAB40", "#FFC857",
 ];
 
 const TAU = Math.PI * 2;
 const POINTER_ANGLE = -Math.PI / 2;
-const STEM_BASE_ANGLE = POINTER_ANGLE + 0.55;
+const STEM_BASE_ANGLE = POINTER_ANGLE;
 
 const state = {
   items: [],
@@ -21,6 +19,7 @@ const state = {
   rotation: 0,
   spinning: false,
   highlightedId: null,
+  openColorId: null,
   toastTimer: 0,
 };
 
@@ -51,18 +50,38 @@ function normalizeRatio(value) {
   return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
 }
 
+function normalizeColor(value) {
+  const color = String(value || "").toUpperCase();
+  return COLORS.includes(color) ? color : "";
+}
+
+function pickAvailableColor(usedColors) {
+  return COLORS.find((color) => !usedColors.has(color)) || COLORS[0];
+}
+
 function sanitizeItems(items) {
   if (!Array.isArray(items)) {
     return [];
   }
 
+  const usedColors = new Set();
+
   return items
     .slice(0, MAX_ITEMS)
-    .map((item) => ({
-      id: typeof item.id === "string" && item.id ? item.id : createId(),
-      label: typeof item.label === "string" ? item.label : "",
-      ratio: normalizeRatio(item.ratio),
-    }));
+    .map((item) => {
+      const savedColor = normalizeColor(item.color);
+      const color = savedColor && !usedColors.has(savedColor)
+        ? savedColor
+        : pickAvailableColor(usedColors);
+      usedColors.add(color);
+
+      return {
+        id: typeof item.id === "string" && item.id ? item.id : createId(),
+        label: typeof item.label === "string" ? item.label : "",
+        ratio: normalizeRatio(item.ratio),
+        color,
+      };
+    });
 }
 
 function loadItems() {
@@ -90,6 +109,15 @@ function getWeightedItems() {
   }));
 }
 
+function getUsedColors(exceptId) {
+  return new Set(
+    state.items
+      .filter((item) => item.id !== exceptId)
+      .map((item) => normalizeColor(item.color))
+      .filter(Boolean)
+  );
+}
+
 function getSegments() {
   const weighted = getWeightedItems();
   const total = weighted.reduce((sum, item) => sum + item.weight, 0);
@@ -99,7 +127,7 @@ function getSegments() {
     const span = total > 0 ? (item.weight / total) * TAU : 0;
     const segment = {
       ...item,
-      color: COLORS[index % COLORS.length],
+      color: normalizeColor(item.color) || COLORS[index % COLORS.length],
       start: cursor,
       end: cursor + span,
       span,
@@ -298,6 +326,43 @@ function renderItems() {
       drawWheel();
     });
 
+    const colorButton = document.createElement("button");
+    colorButton.type = "button";
+    colorButton.className = "color-button";
+    colorButton.disabled = state.spinning;
+    colorButton.setAttribute("aria-label", `${item.label || "この項目"} の色を変更`);
+    colorButton.setAttribute("aria-expanded", String(state.openColorId === item.id));
+    colorButton.style.setProperty("--item-color", normalizeColor(item.color) || COLORS[0]);
+    colorButton.addEventListener("click", () => {
+      state.openColorId = state.openColorId === item.id ? null : item.id;
+      renderItems();
+    });
+
+    const colorPopover = document.createElement("div");
+    colorPopover.className = "color-popover";
+    colorPopover.classList.toggle("hidden", state.openColorId !== item.id);
+
+    COLORS.forEach((color) => {
+      const isUsed = getUsedColors(item.id).has(color);
+      const swatch = document.createElement("button");
+      swatch.type = "button";
+      swatch.className = "color-swatch";
+      swatch.disabled = state.spinning || isUsed;
+      swatch.style.setProperty("--swatch-color", color);
+      swatch.setAttribute("aria-label", `${color} を選択`);
+      swatch.setAttribute("aria-pressed", String(normalizeColor(item.color) === color));
+      swatch.addEventListener("click", () => {
+        if (isUsed) {
+          return;
+        }
+        item.color = color;
+        state.openColorId = null;
+        saveItems();
+        update();
+      });
+      colorPopover.append(swatch);
+    });
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
@@ -306,7 +371,7 @@ function renderItems() {
     deleteButton.setAttribute("aria-label", `${item.label || "この項目"} を削除`);
     deleteButton.addEventListener("click", () => removeItem(item.id));
 
-    row.append(labelInput, ratioInput, deleteButton);
+    row.append(labelInput, ratioInput, colorButton, deleteButton, colorPopover);
     itemList.append(row);
   });
 }
@@ -367,6 +432,7 @@ function addItem() {
     id: createId(),
     label: "",
     ratio: 1,
+    color: pickAvailableColor(getUsedColors()),
   };
   state.items.push(item);
   saveItems();
@@ -487,6 +553,16 @@ function initPage() {
   clearHistoryButton.addEventListener("click", () => {
     state.history = [];
     update();
+  });
+  document.addEventListener("click", (event) => {
+    if (
+      state.openColorId
+      && !event.target.closest(".color-button")
+      && !event.target.closest(".color-popover")
+    ) {
+      state.openColorId = null;
+      renderItems();
+    }
   });
   window.addEventListener("resize", drawWheel);
 
