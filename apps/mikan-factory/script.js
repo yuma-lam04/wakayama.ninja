@@ -46,7 +46,7 @@ const state = {
   inputMode: "controller",
   boardMessage: "VR入場で選果を開始",
   boardFeedback: "",
-  boardTone: "#1A1A1A",
+  boardTone: "#101418",
 };
 
 function byId(id) {
@@ -182,13 +182,17 @@ function createBoardCanvas() {
   ctx.fillStyle = state.boardTone;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = '700 46px "Noto Sans JP", sans-serif';
   ctx.fillText(state.boardMessage, canvas.width / 2, 66);
 
-  ctx.fillStyle = state.boardFeedback ? "#FFE9BF" : "#ffffff";
+  ctx.fillStyle = state.boardFeedback ? "#FFE066" : "#ffffff";
   ctx.font = '700 42px "Noto Sans JP", sans-serif';
   ctx.fillText(state.boardFeedback || "みかんは掴まず、箱を選びます", canvas.width / 2, 132);
 
@@ -196,7 +200,7 @@ function createBoardCanvas() {
   ctx.font = '700 38px "Noto Sans JP", sans-serif';
   ctx.fillText(`スコア ${state.score} / ${TOTAL_ITEMS * 100}   成功 ${state.correct} / ${state.processed}`, canvas.width / 2, 198);
 
-  ctx.fillStyle = "#FFE9BF";
+  ctx.fillStyle = "#FFE066";
   ctx.font = '400 30px "Noto Sans JP", sans-serif';
   ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 258);
 
@@ -214,7 +218,8 @@ function renderBoardTexture() {
     if (!renderBoardTexture.texture) {
       renderBoardTexture.texture = new THREE.CanvasTexture(createBoardCanvas());
       mesh.material.map = renderBoardTexture.texture;
-      mesh.material.transparent = true;
+      mesh.material.transparent = false;
+      mesh.material.opacity = 1;
     } else {
       createBoardCanvas();
       renderBoardTexture.texture.needsUpdate = true;
@@ -239,11 +244,11 @@ function updateSceneText(message) {
 }
 
 function flashBoard(correct) {
-  state.boardTone = correct ? "#2F6F46" : "#7A4A14";
+  state.boardTone = correct ? "#138A36" : "#B3261E";
   renderBoardTexture();
 
   window.setTimeout(() => {
-    state.boardTone = "#1A1A1A";
+    state.boardTone = "#101418";
     renderBoardTexture();
   }, 440);
 }
@@ -315,7 +320,7 @@ function resetState() {
   state.processed = 0;
   state.score = 0;
   state.boardFeedback = "";
-  state.boardTone = "#1A1A1A";
+  state.boardTone = "#101418";
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
@@ -331,14 +336,6 @@ function setInputMode(mode) {
 
   document.querySelectorAll("[data-input-mode]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.inputMode === mode);
-  });
-
-  document.querySelectorAll(".mode-selector").forEach((selector) => {
-    const active = selector.dataset.inputMode === mode;
-    const plane = selector.querySelector("a-plane");
-    if (plane) {
-      plane.setAttribute("color", active ? "#FFB84D" : "#F7F5F0");
-    }
   });
 
   const note = byId("inputModeNote");
