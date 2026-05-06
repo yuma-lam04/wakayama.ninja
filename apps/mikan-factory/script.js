@@ -46,7 +46,7 @@ const state = {
   inputMode: "controller",
   boardMessage: "VR入場で選果を開始",
   boardFeedback: "",
-  boardTone: "#101418",
+  boardTone: "#FF9900",
 };
 
 function byId(id) {
@@ -180,29 +180,32 @@ function createBoardCanvas() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   ctx.fillStyle = state.boardTone;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, canvas.width, 86);
 
-  ctx.strokeStyle = "#FFFFFF";
-  ctx.lineWidth = 10;
-  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 86, canvas.width, canvas.height - 86);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 12;
+  ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+
+  ctx.fillStyle = "#111111";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.font = '700 54px "Noto Sans JP", sans-serif';
+  ctx.fillText(state.boardMessage, canvas.width / 2, 44);
+
+  ctx.fillStyle = state.boardFeedback ? "#111111" : "#333333";
+  ctx.font = '700 52px "Noto Sans JP", sans-serif';
+  ctx.fillText(state.boardFeedback || "みかんは掴まず、箱を選びます", canvas.width / 2, 138);
+
+  ctx.fillStyle = "#111111";
   ctx.font = '700 46px "Noto Sans JP", sans-serif';
-  ctx.fillText(state.boardMessage, canvas.width / 2, 66);
+  ctx.fillText(`スコア ${state.score} / ${TOTAL_ITEMS * 100}   成功 ${state.correct} / ${state.processed}`, canvas.width / 2, 208);
 
-  ctx.fillStyle = state.boardFeedback ? "#FFE066" : "#ffffff";
-  ctx.font = '700 42px "Noto Sans JP", sans-serif';
-  ctx.fillText(state.boardFeedback || "みかんは掴まず、箱を選びます", canvas.width / 2, 132);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = '700 38px "Noto Sans JP", sans-serif';
-  ctx.fillText(`スコア ${state.score} / ${TOTAL_ITEMS * 100}   成功 ${state.correct} / ${state.processed}`, canvas.width / 2, 198);
-
-  ctx.fillStyle = "#FFE066";
-  ctx.font = '400 30px "Noto Sans JP", sans-serif';
-  ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 258);
+  ctx.fillStyle = "#333333";
+  ctx.font = '700 34px "Noto Sans JP", sans-serif';
+  ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 270);
 
   return canvas;
 }
@@ -244,11 +247,11 @@ function updateSceneText(message) {
 }
 
 function flashBoard(correct) {
-  state.boardTone = correct ? "#138A36" : "#B3261E";
+  state.boardTone = correct ? "#35D35E" : "#FF4A3D";
   renderBoardTexture();
 
   window.setTimeout(() => {
-    state.boardTone = "#101418";
+    state.boardTone = "#FF9900";
     renderBoardTexture();
   }, 440);
 }
@@ -320,7 +323,7 @@ function resetState() {
   state.processed = 0;
   state.score = 0;
   state.boardFeedback = "";
-  state.boardTone = "#101418";
+  state.boardTone = "#FF9900";
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
