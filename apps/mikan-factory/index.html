@@ -149,8 +149,8 @@
 
         <a-entity id="resultBoard" position="0 2.35 -4.35">
           <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
-          <a-text id="sceneStatusText" value="箱を選んで選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
-          <a-text id="sceneHintText" value="PC: ボタン / VR: 箱を視線またはコントローラーで選択" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+          <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
+          <a-text id="sceneHintText" value="Quest 3: コントローラーの線を箱に合わせてトリガー" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
         </a-entity>
 
         <a-light type="ambient" color="#ffffff" intensity="0.74"></a-light>
@@ -182,7 +182,7 @@
         <button class="sub-button" id="resetButton" type="button">リセット</button>
         <button class="sub-button" id="enterVrButton" type="button">VRで入場</button>
       </div>
-      <p class="status-text" id="statusText" role="status" aria-live="polite">開始を押すと、みかんが流れ始めます。</p>
+      <p class="status-text" id="statusText" role="status" aria-live="polite">VRで入場すると、みかんが流れ始めます。</p>
       <p class="note-text">これは実際の選果基準ではありません。選果場の空気だけを抽出した簡易演算です。</p>
     </section>
   </main>

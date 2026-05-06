@@ -161,7 +161,7 @@ function updateSceneText(message) {
   if (hint) {
     hint.setAttribute(
       "value",
-      state.finished ? "リセットまたは開始で再演算" : "PC: ボタン / VR: 箱を視線またはコントローラーで選択"
+      state.finished ? "ブラウザ画面でリセットできます" : "Quest 3: コントローラーの線を箱に合わせてトリガー"
     );
   }
 }
@@ -231,7 +231,7 @@ function resetState() {
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
-  updateHud("開始を押すと、みかんが流れ始めます。");
+  updateHud("VRで入場すると、みかんが流れ始めます。");
 }
 
 function startSorting() {
@@ -262,6 +262,12 @@ function initVrButton() {
   const rig = byId("cameraRig");
   if (!scene || !button) return;
 
+  scene.addEventListener("enter-vr", () => {
+    if (!state.active || state.finished) {
+      startSorting();
+    }
+  });
+
   button.addEventListener("click", () => {
     if (rig) {
       rig.setAttribute("position", "0 0 0");
@@ -277,6 +283,9 @@ function initVrButton() {
 function bindControls() {
   document.querySelectorAll("[data-choice]").forEach((control) => {
     control.addEventListener("click", () => {
+      if (!state.active && !state.finished && control.tagName !== "BUTTON") {
+        startSorting();
+      }
       chooseRipeness(control.dataset.choice);
     });
   });
