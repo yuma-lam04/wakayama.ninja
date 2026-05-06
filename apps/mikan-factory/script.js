@@ -44,6 +44,9 @@ const state = {
   startedAt: 0,
   lastAdvanceAt: 0,
   inputMode: "controller",
+  boardMessage: "VR入場で選果を開始",
+  boardFeedback: "",
+  boardTone: "#1A1A1A",
 };
 
 function byId(id) {
@@ -167,38 +170,81 @@ function getRank() {
   return "要再選果";
 }
 
-function updateSceneText(message) {
-  const status = byId("sceneStatusText");
-  const hint = byId("sceneHintText");
-  const score = byId("sceneScoreText");
-  const mode = byId("sceneModeText");
-  if (status) status.setAttribute("value", message);
-  if (hint) {
-    hint.setAttribute("value", state.finished ? "ブラウザ画面でリセットできます" : "みかんは掴まず、箱を選びます");
-  }
-  if (score) {
-    score.setAttribute("value", `スコア ${state.score} / ${TOTAL_ITEMS * 100}　成功 ${state.correct} / ${state.processed}`);
-  }
-  if (mode) {
-    mode.setAttribute("value", state.finished ? "再演算する場合はブラウザ画面でリセット" : INPUT_MODE_TEXT[state.inputMode].hint);
+function createBoardCanvas() {
+  const canvas = createBoardCanvas.canvas || document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 320;
+  createBoardCanvas.canvas = canvas;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = state.boardTone;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = '700 46px "Noto Sans JP", sans-serif';
+  ctx.fillText(state.boardMessage, canvas.width / 2, 66);
+
+  ctx.fillStyle = state.boardFeedback ? "#FFE9BF" : "#ffffff";
+  ctx.font = '700 42px "Noto Sans JP", sans-serif';
+  ctx.fillText(state.boardFeedback || "みかんは掴まず、箱を選びます", canvas.width / 2, 132);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = '700 38px "Noto Sans JP", sans-serif';
+  ctx.fillText(`スコア ${state.score} / ${TOTAL_ITEMS * 100}   成功 ${state.correct} / ${state.processed}`, canvas.width / 2, 198);
+
+  ctx.fillStyle = "#FFE9BF";
+  ctx.font = '400 30px "Noto Sans JP", sans-serif';
+  ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 258);
+
+  return canvas;
+}
+
+function renderBoardTexture() {
+  const board = byId("sceneBoardPlane");
+  if (!board || !window.THREE) return;
+
+  const applyTexture = () => {
+    const mesh = board.getObject3D("mesh");
+    if (!mesh) return;
+
+    if (!renderBoardTexture.texture) {
+      renderBoardTexture.texture = new THREE.CanvasTexture(createBoardCanvas());
+      mesh.material.map = renderBoardTexture.texture;
+      mesh.material.transparent = true;
+    } else {
+      createBoardCanvas();
+      renderBoardTexture.texture.needsUpdate = true;
+    }
+
+    mesh.material.needsUpdate = true;
+  };
+
+  if (board.hasLoaded) {
+    applyTexture();
+  } else {
+    board.addEventListener("loaded", applyTexture, { once: true });
   }
 }
 
-function flashBoard(correct) {
-  const board = byId("sceneBoardPlane");
-  if (!board) return;
+function updateSceneText(message) {
+  state.boardMessage = message;
+  if (state.finished) {
+    state.boardFeedback = "再演算する場合はブラウザ画面でリセット";
+  }
+  renderBoardTexture();
+}
 
-  board.setAttribute("color", correct ? "#2F6F46" : "#7A4A14");
-  board.setAttribute("animation__feedback", {
-    property: "opacity",
-    from: 0.95,
-    to: 0.78,
-    dur: 420,
-    easing: "easeOutQuad",
-  });
+function flashBoard(correct) {
+  state.boardTone = correct ? "#2F6F46" : "#7A4A14";
+  renderBoardTexture();
 
   window.setTimeout(() => {
-    board.setAttribute("color", "#1A1A1A");
+    state.boardTone = "#1A1A1A";
+    renderBoardTexture();
   }, 440);
 }
 
@@ -248,6 +294,7 @@ function chooseRipeness(choice) {
   const actual = RIPENESS[item.ripeness].label;
   const selected = RIPENESS[choice].label;
   const message = correct ? `正解 +100: ${actual}` : `不正解 +0: ${selected}ではなく${actual}`;
+  state.boardFeedback = correct ? "正解 +100" : `不正解 +0 / 正解は${actual}`;
   flashBoard(correct);
 
   if (state.processed >= TOTAL_ITEMS) {
@@ -267,6 +314,8 @@ function resetState() {
   state.correct = 0;
   state.processed = 0;
   state.score = 0;
+  state.boardFeedback = "";
+  state.boardTone = "#1A1A1A";
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
@@ -284,11 +333,20 @@ function setInputMode(mode) {
     button.classList.toggle("is-active", button.dataset.inputMode === mode);
   });
 
+  document.querySelectorAll(".mode-selector").forEach((selector) => {
+    const active = selector.dataset.inputMode === mode;
+    const plane = selector.querySelector("a-plane");
+    if (plane) {
+      plane.setAttribute("color", active ? "#FFB84D" : "#F7F5F0");
+    }
+  });
+
   const note = byId("inputModeNote");
   if (note) {
     note.textContent = INPUT_MODE_TEXT[mode].note;
   }
 
+  state.boardFeedback = "";
   updateSceneText(state.active ? "箱を選んで、現在のみかんを仕分けてください。" : "VR入場で選果を開始");
 }
 

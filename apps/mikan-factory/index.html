@@ -151,11 +151,18 @@
         </a-entity>
 
         <a-entity id="resultBoard" position="0 1.85 -3.75">
-          <a-plane id="sceneBoardPlane" width="5.8" height="1.55" color="#1A1A1A" opacity="0.78"></a-plane>
-          <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.34 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
-          <a-text id="sceneHintText" value="みかんは掴まず、箱を選びます" position="0 -0.02 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
-          <a-text id="sceneScoreText" value="スコア 0 / 1200" position="0 -0.34 0.03" align="center" color="#FFFFFF" width="5.2"></a-text>
-          <a-text id="sceneModeText" value="入力: コントローラーのポインターで箱を選択" position="0 -0.62 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+          <a-plane id="sceneBoardPlane" width="5.8" height="1.55" color="#1A1A1A" opacity="0.78" material="shader: flat"></a-plane>
+        </a-entity>
+
+        <a-entity id="sceneModeControls" position="0 0.95 -3.18">
+          <a-entity class="mode-selector selectable" data-input-mode="controller" position="-0.85 0 0">
+            <a-plane width="1.45" height="0.42" color="#FFFFFF" opacity="0.92"></a-plane>
+            <a-text value="ポインター" position="0 0 0.02" align="center" color="#1A1A1A" width="3.6"></a-text>
+          </a-entity>
+          <a-entity class="mode-selector selectable" data-input-mode="gaze" position="0.85 0 0">
+            <a-plane width="1.45" height="0.42" color="#F7F5F0" opacity="0.92"></a-plane>
+            <a-text value="視線" position="0 0 0.02" align="center" color="#1A1A1A" width="4"></a-text>
+          </a-entity>
         </a-entity>
 
         <a-light type="ambient" color="#ffffff" intensity="0.74"></a-light>
