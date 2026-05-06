@@ -119,17 +119,17 @@
 
         <a-sky color="#F7F5F0"></a-sky>
         <a-plane rotation="-90 0 0" width="16" height="14" color="#E8F0EA" roughness="1"></a-plane>
-        <a-plane position="0 0.02 -0.9" rotation="-90 0 0" width="11" height="1.25" color="#4A4A4A" roughness="0.9"></a-plane>
-        <a-plane position="0 0.04 -0.9" rotation="-90 0 0" width="10.6" height="0.82" color="#2F3437" roughness="0.95"></a-plane>
-        <a-box position="-5.4 0.32 -0.9" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
-        <a-box position="5.4 0.32 -0.9" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
+        <a-plane position="0 0.02 -2.2" rotation="-90 0 0" width="11" height="1.25" color="#4A4A4A" roughness="0.9"></a-plane>
+        <a-plane position="0 0.04 -2.2" rotation="-90 0 0" width="10.6" height="0.82" color="#2F3437" roughness="0.95"></a-plane>
+        <a-box position="-5.4 0.32 -2.2" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="5.4 0.32 -2.2" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
 
         <a-entity id="mikanLine"></a-entity>
-        <a-entity id="selectionGlow" position="0 0.08 -0.9">
+        <a-entity id="selectionGlow" position="0 0.08 -2.2">
           <a-ring rotation="-90 0 0" radius-inner="0.48" radius-outer="0.62" color="#FFB84D" opacity="0.88"></a-ring>
         </a-entity>
 
-        <a-entity id="crateGroup" position="0 0 -3.35">
+        <a-entity id="crateGroup" position="0 0 -4">
           <a-entity class="sorting-crate selectable" data-choice="green" position="-3.2 0.48 0">
             <a-box width="1.7" height="0.84" depth="1.15" color="#4A7C59"></a-box>
             <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
@@ -147,7 +147,7 @@
           </a-entity>
         </a-entity>
 
-        <a-entity id="resultBoard" position="0 2.55 -3.7">
+        <a-entity id="resultBoard" position="0 2.35 -4.35">
           <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
           <a-text id="sceneStatusText" value="箱を選んで選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
           <a-text id="sceneHintText" value="PC: ボタン / VR: 箱を視線またはコントローラーで選択" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
@@ -158,8 +158,8 @@
 
         <a-entity id="leftHand" laser-controls="hand: left" raycaster="objects: .selectable; far: 8" line="color: #2B7A9E"></a-entity>
         <a-entity id="rightHand" laser-controls="hand: right" raycaster="objects: .selectable; far: 8" line="color: #FF9900"></a-entity>
-        <a-entity id="cameraRig" position="0 0 4.8">
-          <a-camera look-controls wasd-controls position="0 1.6 0">
+        <a-entity id="cameraRig" position="0 0 0" rotation="0 0 0">
+          <a-camera look-controls wasd-controls-enabled="false" position="0 1.6 0" rotation="0 0 0">
             <a-cursor
               raycaster="objects: .selectable"
               fuse="true"

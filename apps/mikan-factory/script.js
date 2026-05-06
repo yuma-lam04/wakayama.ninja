@@ -20,6 +20,7 @@ const TOTAL_ITEMS = 12;
 const BELT_START_X = 5;
 const BELT_END_X = -5;
 const SORT_ZONE_X = 0;
+const BELT_Z = -2.2;
 
 const state = {
   active: false,
@@ -50,7 +51,7 @@ function createMikanEntity(item, index) {
   const entity = document.createElement("a-entity");
   entity.setAttribute("id", item.id);
   entity.setAttribute("data-index", String(index));
-  entity.setAttribute("position", `${BELT_START_X + index * 1.55} 0.54 -0.9`);
+  entity.setAttribute("position", `${BELT_START_X + index * 1.55} 0.54 ${BELT_Z}`);
   entity.setAttribute("rotation", "0 0 0");
 
   const body = document.createElement("a-sphere");
@@ -114,7 +115,7 @@ function registerConveyorComponent() {
 
         entity.setAttribute("visible", "true");
         const x = getItemPosition(index, now);
-        entity.setAttribute("position", `${x.toFixed(3)} 0.54 -0.9`);
+        entity.setAttribute("position", `${x.toFixed(3)} 0.54 ${BELT_Z}`);
         entity.setAttribute("rotation", `0 0 ${((time * 0.18) + index * 40) % 360}`);
       });
     },
@@ -258,9 +259,15 @@ async function checkVrSupport() {
 function initVrButton() {
   const scene = byId("sortingScene");
   const button = byId("enterVrButton");
+  const rig = byId("cameraRig");
   if (!scene || !button) return;
 
   button.addEventListener("click", () => {
+    if (rig) {
+      rig.setAttribute("position", "0 0 0");
+      rig.setAttribute("rotation", "0 0 0");
+    }
+
     if (typeof scene.enterVR === "function") {
       scene.enterVR();
     }
