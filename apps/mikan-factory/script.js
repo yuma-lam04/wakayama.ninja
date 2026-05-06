@@ -32,6 +32,16 @@ const INPUT_MODE_TEXT = {
     note: "箱を見続けると選択されます。誤選択を防ぐため、視線選択は少し長めです。",
   },
 };
+const WORK_MODE_TEXT = {
+  select: {
+    label: "箱を選ぶ",
+    instruction: "正面の箱を選んで仕分けます",
+  },
+  grab: {
+    label: "手選果",
+    instruction: "みかんを選んで持ち、後ろの箱へ入れます",
+  },
+};
 
 const state = {
   active: false,
@@ -44,6 +54,8 @@ const state = {
   startedAt: 0,
   lastAdvanceAt: 0,
   inputMode: "controller",
+  workMode: "select",
+  carriedItem: null,
   boardMessage: "VR入場で選果を開始",
   boardFeedback: "",
   boardTone: "#FF9900",
@@ -67,10 +79,13 @@ function createMikanEntity(item, index) {
   const entity = document.createElement("a-entity");
   entity.setAttribute("id", item.id);
   entity.setAttribute("data-index", String(index));
+  entity.setAttribute("data-grab", String(index));
   entity.setAttribute("position", `${BELT_START_X + index * 1.55} ${MIKAN_Y} ${BELT_Z}`);
   entity.setAttribute("rotation", "0 0 0");
 
   const body = document.createElement("a-sphere");
+  body.setAttribute("class", "mikan-grab-target");
+  body.setAttribute("data-grab", String(index));
   body.setAttribute("radius", item.size === "L" ? "0.34" : item.size === "S" ? "0.25" : "0.3");
   body.setAttribute("scale", "1 0.86 1");
   body.setAttribute("color", spec.color);
@@ -92,7 +107,46 @@ function createMikanEntity(item, index) {
   stem.setAttribute("color", "#4A7C59");
   entity.appendChild(stem);
 
+  const handleGrab = () => {
+    grabCurrentMikan(String(index));
+  };
+  entity.addEventListener("click", handleGrab);
+  body.addEventListener("click", handleGrab);
+
   return entity;
+}
+
+function updateModeVisibility() {
+  const selectMode = state.workMode === "select";
+  const crateGroup = byId("crateGroup");
+  const rearCrateGroup = byId("rearCrateGroup");
+
+  if (crateGroup) crateGroup.setAttribute("visible", selectMode ? "true" : "false");
+  if (rearCrateGroup) rearCrateGroup.setAttribute("visible", selectMode ? "false" : "true");
+
+  document.querySelectorAll("[data-choice]").forEach((target) => {
+    target.classList.toggle("selectable", selectMode);
+  });
+  document.querySelectorAll("[data-drop]").forEach((target) => {
+    target.classList.toggle("selectable", !selectMode);
+  });
+
+  document.querySelectorAll("[data-work-mode]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.workMode === state.workMode);
+  });
+}
+
+function updateCurrentMikanTarget() {
+  state.items.forEach((item, index) => {
+    const entity = byId(item.id);
+    if (!entity) return;
+
+    const isTarget = state.active && !state.finished && state.workMode === "grab" && index === state.currentIndex && !state.carriedItem;
+    entity.classList.toggle("selectable", isTarget);
+    entity.querySelectorAll(".mikan-grab-target").forEach((part) => {
+      part.classList.toggle("selectable", isTarget);
+    });
+  });
 }
 
 function renderMikanLine() {
@@ -123,6 +177,10 @@ function registerConveyorComponent() {
       state.items.forEach((item, index) => {
         const entity = byId(item.id);
         if (!entity) return;
+
+        if (state.carriedItem && state.carriedItem.id === item.id) {
+          return;
+        }
 
         if (index < state.currentIndex) {
           entity.setAttribute("visible", "false");
@@ -205,7 +263,9 @@ function createBoardCanvas() {
 
   ctx.fillStyle = "#333333";
   ctx.font = '700 30px "Noto Sans JP", sans-serif';
-  ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 270);
+  ctx.fillText(`${WORK_MODE_TEXT[state.workMode].label}: ${WORK_MODE_TEXT[state.workMode].instruction}`, canvas.width / 2, 258);
+  ctx.font = '700 24px "Noto Sans JP", sans-serif';
+  ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 294);
 
   return canvas;
 }
@@ -244,6 +304,27 @@ function updateSceneText(message) {
     state.boardFeedback = "再演算する場合はブラウザ画面でリセット";
   }
   renderBoardTexture();
+}
+
+function advanceAfterJudge(correct, actual, selected) {
+  if (correct) state.correct += 1;
+  state.score += correct ? 100 : 0;
+  state.processed += 1;
+  state.currentIndex += 1;
+  state.lastAdvanceAt = performance.now();
+
+  const message = correct ? `正解 +100: ${actual}` : `不正解 +0: ${selected}ではなく${actual}`;
+  state.boardFeedback = correct ? "正解 +100" : `不正解 +0 / 正解は${actual}`;
+  flashBoard(correct);
+
+  if (state.processed >= TOTAL_ITEMS) {
+    updateHud(message);
+    setTimeout(finishSorting, 350);
+    return;
+  }
+
+  updateHud(message);
+  updateCurrentMikanTarget();
 }
 
 function flashBoard(correct) {
@@ -292,26 +373,47 @@ function chooseRipeness(choice) {
     return;
   }
 
-  const correct = item.ripeness === choice;
-  if (correct) state.correct += 1;
-  state.score += correct ? 100 : 0;
-  state.processed += 1;
-  state.currentIndex += 1;
-  state.lastAdvanceAt = performance.now();
-
   const actual = RIPENESS[item.ripeness].label;
   const selected = RIPENESS[choice].label;
-  const message = correct ? `正解 +100: ${actual}` : `不正解 +0: ${selected}ではなく${actual}`;
-  state.boardFeedback = correct ? "正解 +100" : `不正解 +0 / 正解は${actual}`;
-  flashBoard(correct);
+  advanceAfterJudge(item.ripeness === choice, actual, selected);
+}
 
-  if (state.processed >= TOTAL_ITEMS) {
-    updateHud(message);
-    setTimeout(finishSorting, 350);
-    return;
+function grabCurrentMikan(indexValue) {
+  if (!state.active || state.finished || state.workMode !== "grab" || state.carriedItem) return;
+
+  const index = Number(indexValue);
+  if (index !== state.currentIndex) return;
+
+  const item = currentItem();
+  const entity = item ? byId(item.id) : null;
+  const slot = byId("carrySlot");
+  if (!item || !entity || !slot) return;
+
+  state.carriedItem = item;
+  entity.classList.remove("selectable");
+  entity.setAttribute("visible", "true");
+  entity.setAttribute("position", "0 0 0");
+  entity.setAttribute("scale", "0.72 0.72 0.72");
+  slot.appendChild(entity);
+  updateHud("みかんを持ちました。後ろの箱を選んでください。");
+}
+
+function dropCarriedMikan(choice) {
+  if (!state.active || state.finished || state.workMode !== "grab" || !state.carriedItem) return;
+
+  const item = state.carriedItem;
+  const entity = byId(item.id);
+  const actual = RIPENESS[item.ripeness].label;
+  const selected = RIPENESS[choice].label;
+
+  if (entity) {
+    entity.setAttribute("visible", "false");
+    entity.setAttribute("scale", "1 1 1");
+    byId("mikanLine")?.appendChild(entity);
   }
 
-  updateHud(message);
+  state.carriedItem = null;
+  advanceAfterJudge(item.ripeness === choice, actual, selected);
 }
 
 function resetState() {
@@ -319,6 +421,7 @@ function resetState() {
   state.finished = false;
   state.items = makeItems();
   state.currentIndex = 0;
+  state.carriedItem = null;
   state.correct = 0;
   state.processed = 0;
   state.score = 0;
@@ -327,7 +430,9 @@ function resetState() {
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
+  updateModeVisibility();
   updateHud("VRで入場すると、1個ずつ選果位置へ流れて止まります。");
+  updateCurrentMikanTarget();
 }
 
 function setInputMode(mode) {
@@ -350,6 +455,25 @@ function setInputMode(mode) {
   updateSceneText(state.active ? "箱を選んで、現在のみかんを仕分けてください。" : "VR入場で選果を開始");
 }
 
+function setWorkMode(mode) {
+  if (!WORK_MODE_TEXT[mode]) return;
+
+  if (state.carriedItem) {
+    const entity = byId(state.carriedItem.id);
+    if (entity) {
+      entity.setAttribute("scale", "1 1 1");
+      byId("mikanLine")?.appendChild(entity);
+    }
+  }
+
+  state.workMode = mode;
+  state.carriedItem = null;
+  updateModeVisibility();
+  updateCurrentMikanTarget();
+  state.boardFeedback = "";
+  updateSceneText(mode === "grab" ? "みかんを選んで、後ろの箱へ入れてください。" : "箱を選んで、現在のみかんを仕分けてください。");
+}
+
 function startSorting() {
   if (state.active && !state.finished) return;
   if (state.finished) resetState();
@@ -357,7 +481,8 @@ function startSorting() {
   state.finished = false;
   state.startedAt = performance.now();
   state.lastAdvanceAt = state.startedAt;
-  updateHud("箱を選んで、現在のみかんを仕分けてください。");
+  updateHud(state.workMode === "grab" ? "みかんを選んで、後ろの箱へ入れてください。" : "箱を選んで、現在のみかんを仕分けてください。");
+  updateCurrentMikanTarget();
 }
 
 async function checkVrSupport() {
@@ -406,6 +531,12 @@ function bindControls() {
     });
   });
 
+  document.querySelectorAll("[data-drop]").forEach((control) => {
+    control.addEventListener("click", () => {
+      dropCarriedMikan(control.dataset.drop);
+    });
+  });
+
   const start = byId("startButton");
   const reset = byId("resetButton");
   if (start) start.addEventListener("click", startSorting);
@@ -414,6 +545,12 @@ function bindControls() {
   document.querySelectorAll("[data-input-mode]").forEach((button) => {
     button.addEventListener("click", () => {
       setInputMode(button.dataset.inputMode);
+    });
+  });
+
+  document.querySelectorAll("[data-work-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      setWorkMode(button.dataset.workMode);
     });
   });
 }
@@ -428,6 +565,7 @@ function initPage() {
     }
 
     document.body.classList.add("xr-ready");
+    updateModeVisibility();
     setInputMode("controller");
     registerConveyorComponent();
     resetState();
