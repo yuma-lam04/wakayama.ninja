@@ -1,0 +1,301 @@
+const RIPENESS = {
+  green: {
+    label: "青い",
+    color: "#7FA867",
+    blush: "#4A7C59",
+  },
+  ripe: {
+    label: "ちょうどいい",
+    color: "#FF9900",
+    blush: "#FFB84D",
+  },
+  over: {
+    label: "熟しすぎ",
+    color: "#CC7A00",
+    blush: "#7A4A14",
+  },
+};
+
+const TOTAL_ITEMS = 12;
+const BELT_START_X = 5;
+const BELT_END_X = -5;
+const SORT_ZONE_X = 0;
+
+const state = {
+  active: false,
+  finished: false,
+  items: [],
+  currentIndex: 0,
+  correct: 0,
+  processed: 0,
+  startedAt: 0,
+  lastAdvanceAt: 0,
+};
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function makeItems() {
+  const pattern = ["ripe", "green", "over", "ripe", "green", "ripe", "over", "green", "ripe", "over", "ripe", "green"];
+  return pattern.map((ripeness, index) => ({
+    id: `mikan-${index}`,
+    ripeness,
+    size: ["S", "M", "L"][index % 3],
+  }));
+}
+
+function createMikanEntity(item, index) {
+  const spec = RIPENESS[item.ripeness];
+  const entity = document.createElement("a-entity");
+  entity.setAttribute("id", item.id);
+  entity.setAttribute("data-index", String(index));
+  entity.setAttribute("position", `${BELT_START_X + index * 1.55} 0.54 -0.9`);
+  entity.setAttribute("rotation", "0 0 0");
+
+  const body = document.createElement("a-sphere");
+  body.setAttribute("radius", item.size === "L" ? "0.34" : item.size === "S" ? "0.25" : "0.3");
+  body.setAttribute("scale", "1 0.86 1");
+  body.setAttribute("color", spec.color);
+  body.setAttribute("roughness", "0.8");
+  entity.appendChild(body);
+
+  const blush = document.createElement("a-sphere");
+  blush.setAttribute("position", "0.13 0.05 0.2");
+  blush.setAttribute("radius", "0.08");
+  blush.setAttribute("scale", "1 0.7 0.35");
+  blush.setAttribute("color", spec.blush);
+  blush.setAttribute("opacity", "0.7");
+  entity.appendChild(blush);
+
+  const stem = document.createElement("a-cylinder");
+  stem.setAttribute("position", "0 0.26 0");
+  stem.setAttribute("radius", "0.035");
+  stem.setAttribute("height", "0.13");
+  stem.setAttribute("color", "#4A7C59");
+  entity.appendChild(stem);
+
+  return entity;
+}
+
+function renderMikanLine() {
+  const line = byId("mikanLine");
+  if (!line) return;
+
+  line.replaceChildren();
+  state.items.forEach((item, index) => {
+    line.appendChild(createMikanEntity(item, index));
+  });
+}
+
+function getItemPosition(index, now) {
+  const relative = index - state.currentIndex;
+  const elapsed = state.active ? Math.min((now - state.lastAdvanceAt) / 900, 1) : 0;
+  const approach = state.active ? (1 - elapsed) * 1.55 : 0;
+  const base = SORT_ZONE_X + relative * 1.55;
+  const x = base + approach;
+  return Math.max(BELT_END_X, Math.min(BELT_START_X + 2, x));
+}
+
+function registerConveyorComponent() {
+  if (!window.AFRAME || AFRAME.components["mikan-conveyor"]) return;
+
+  AFRAME.registerComponent("mikan-conveyor", {
+    tick(time) {
+      const now = performance.now();
+      state.items.forEach((item, index) => {
+        const entity = byId(item.id);
+        if (!entity) return;
+
+        if (index < state.currentIndex) {
+          entity.setAttribute("visible", "false");
+          return;
+        }
+
+        entity.setAttribute("visible", "true");
+        const x = getItemPosition(index, now);
+        entity.setAttribute("position", `${x.toFixed(3)} 0.54 -0.9`);
+        entity.setAttribute("rotation", `0 0 ${((time * 0.18) + index * 40) % 360}`);
+      });
+    },
+  });
+}
+
+function mountConveyorComponent() {
+  const line = byId("mikanLine");
+  if (line) {
+    line.setAttribute("mikan-conveyor", "");
+  }
+}
+
+function updateButtons() {
+  const disabled = !state.active || state.finished;
+  document.querySelectorAll("[data-choice]").forEach((button) => {
+    if (button.tagName === "BUTTON") {
+      button.disabled = disabled;
+    }
+  });
+
+  const start = byId("startButton");
+  if (start) {
+    start.disabled = state.active && !state.finished;
+    start.textContent = state.finished ? "もう一度" : state.active ? "選果中" : "開始";
+  }
+}
+
+function getRank() {
+  if (!state.processed) return "待機中";
+  const rate = state.correct / state.processed;
+  if (state.processed < TOTAL_ITEMS) return "選果中";
+  if (rate >= 0.92) return "特選";
+  if (rate >= 0.75) return "優";
+  if (rate >= 0.5) return "良";
+  return "要再選果";
+}
+
+function updateSceneText(message) {
+  const status = byId("sceneStatusText");
+  const hint = byId("sceneHintText");
+  if (status) status.setAttribute("value", message);
+  if (hint) {
+    hint.setAttribute(
+      "value",
+      state.finished ? "リセットまたは開始で再演算" : "PC: ボタン / VR: 箱を視線またはコントローラーで選択"
+    );
+  }
+}
+
+function updateHud(message = "") {
+  const processed = byId("processedCount");
+  const accuracy = byId("accuracyText");
+  const rank = byId("rankText");
+  const status = byId("statusText");
+
+  if (processed) processed.textContent = `${state.processed} / ${TOTAL_ITEMS}`;
+  if (accuracy) {
+    accuracy.textContent = state.processed ? `${Math.round((state.correct / state.processed) * 100)}%` : "--%";
+  }
+  if (rank) rank.textContent = getRank();
+  if (status && message) status.textContent = message;
+  if (message) updateSceneText(message);
+  updateButtons();
+}
+
+function currentItem() {
+  return state.items[state.currentIndex] || null;
+}
+
+function finishSorting() {
+  state.active = false;
+  state.finished = true;
+  const message = `選果完了。出荷ランクは ${getRank()} です。`;
+  updateHud(message);
+}
+
+function chooseRipeness(choice) {
+  if (!state.active || state.finished) return;
+
+  const item = currentItem();
+  if (!item) {
+    finishSorting();
+    return;
+  }
+
+  const correct = item.ripeness === choice;
+  if (correct) state.correct += 1;
+  state.processed += 1;
+  state.currentIndex += 1;
+  state.lastAdvanceAt = performance.now();
+
+  const actual = RIPENESS[item.ripeness].label;
+  const selected = RIPENESS[choice].label;
+  const message = correct ? `${actual}を正しく仕分けました。` : `${selected}ではなく、${actual}でした。`;
+
+  if (state.processed >= TOTAL_ITEMS) {
+    updateHud(message);
+    setTimeout(finishSorting, 350);
+    return;
+  }
+
+  updateHud(message);
+}
+
+function resetState() {
+  state.active = false;
+  state.finished = false;
+  state.items = makeItems();
+  state.currentIndex = 0;
+  state.correct = 0;
+  state.processed = 0;
+  state.startedAt = 0;
+  state.lastAdvanceAt = performance.now();
+  renderMikanLine();
+  updateHud("開始を押すと、みかんが流れ始めます。");
+}
+
+function startSorting() {
+  if (state.active && !state.finished) return;
+  if (state.finished) resetState();
+  state.active = true;
+  state.finished = false;
+  state.startedAt = performance.now();
+  state.lastAdvanceAt = state.startedAt;
+  updateHud("箱を選んで、現在のみかんを仕分けてください。");
+}
+
+async function checkVrSupport() {
+  if (!navigator.xr || typeof navigator.xr.isSessionSupported !== "function") {
+    return false;
+  }
+
+  try {
+    return await navigator.xr.isSessionSupported("immersive-vr");
+  } catch (error) {
+    return false;
+  }
+}
+
+function initVrButton() {
+  const scene = byId("sortingScene");
+  const button = byId("enterVrButton");
+  if (!scene || !button) return;
+
+  button.addEventListener("click", () => {
+    if (typeof scene.enterVR === "function") {
+      scene.enterVR();
+    }
+  });
+}
+
+function bindControls() {
+  document.querySelectorAll("[data-choice]").forEach((control) => {
+    control.addEventListener("click", () => {
+      chooseRipeness(control.dataset.choice);
+    });
+  });
+
+  const start = byId("startButton");
+  const reset = byId("resetButton");
+  if (start) start.addEventListener("click", startSorting);
+  if (reset) reset.addEventListener("click", resetState);
+}
+
+function initPage() {
+  checkVrSupport().then((supported) => {
+    document.body.classList.remove("xr-pending");
+
+    if (!supported) {
+      document.body.classList.add("xr-unsupported");
+      return;
+    }
+
+    document.body.classList.add("xr-ready");
+    registerConveyorComponent();
+    resetState();
+    mountConveyorComponent();
+    bindControls();
+    initVrButton();
+  });
+}
+
+onReady(initPage);

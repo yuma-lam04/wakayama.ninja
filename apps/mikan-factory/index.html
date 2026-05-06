@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>みかん選果場 VR | wakayama.ninja</title>
+  <meta name="description" content="流れてくるみかんを熟度で仕分ける、簡易WebXR選果場です。">
+  <meta property="og:title" content="みかん選果場 VR">
+  <meta property="og:description" content="流れてくるみかんを熟度で仕分ける、簡易WebXR選果場です。">
+  <meta property="og:url" content="https://wakayama.ninja/mikan-factory">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/mikan-factory">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "みかん選果場 VR",
+    "description": "流れてくるみかんを熟度で仕分ける、簡易WebXR選果場です。",
+    "url": "https://wakayama.ninja/mikan-factory",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+</head>
+<body class="xr-pending">
+<!-- PARTIAL:nav active=mikan-factory -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
+        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
+        <li data-key="roulette"><a href="/roulette">みかんルーレット</a></li>
+        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:nav -->
+
+  <main>
+    <header class="site-header sorting-header">
+<!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
+<!-- /PARTIAL:brand -->
+      <h1>みかん選果場 VR</h1>
+      <p class="subtitle">流れてくるみかんを、熟度で静かに仕分けます</p>
+    </header>
+
+    <section class="unsupported-panel" id="unsupportedPanel" aria-live="polite">
+      <h2>VR対応ブラウザで開いてください</h2>
+      <p>
+        このページはWebXRのVRセッション内で操作する前提です。
+        VRに対応していないブラウザでは、選果場プレビューと操作UIは表示しません。
+      </p>
+      <p class="unsupported-note">Meta Quest Browser など、immersive-vr に対応した環境で確認してください。</p>
+    </section>
+
+    <section class="score-panel" aria-label="選果状況" data-xr-only>
+      <div>
+        <span class="score-label">選果</span>
+        <strong id="processedCount">0 / 12</strong>
+      </div>
+      <div>
+        <span class="score-label">正確率</span>
+        <strong id="accuracyText">--%</strong>
+      </div>
+      <div>
+        <span class="score-label">出荷ランク</span>
+        <strong id="rankText">待機中</strong>
+      </div>
+    </section>
+
+    <section class="scene-shell" aria-label="みかん選果場 3D" data-xr-only>
+      <a-scene
+        id="sortingScene"
+        embedded
+        renderer="antialias: true; colorManagement: true"
+        vr-mode-ui="enabled: true"
+        loading-screen="enabled: false"
+        background="color: #F7F5F0">
+        <a-assets>
+          <img id="crateTexture" src="/shared/favicon-192.png" alt="">
+        </a-assets>
+
+        <a-sky color="#F7F5F0"></a-sky>
+        <a-plane rotation="-90 0 0" width="16" height="14" color="#E8F0EA" roughness="1"></a-plane>
+        <a-plane position="0 0.02 -0.9" rotation="-90 0 0" width="11" height="1.25" color="#4A4A4A" roughness="0.9"></a-plane>
+        <a-plane position="0 0.04 -0.9" rotation="-90 0 0" width="10.6" height="0.82" color="#2F3437" roughness="0.95"></a-plane>
+        <a-box position="-5.4 0.32 -0.9" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="5.4 0.32 -0.9" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
+
+        <a-entity id="mikanLine"></a-entity>
+        <a-entity id="selectionGlow" position="0 0.08 -0.9">
+          <a-ring rotation="-90 0 0" radius-inner="0.48" radius-outer="0.62" color="#FFB84D" opacity="0.88"></a-ring>
+        </a-entity>
+
+        <a-entity id="crateGroup" position="0 0 -3.35">
+          <a-entity class="sorting-crate selectable" data-choice="green" position="-3.2 0.48 0">
+            <a-box width="1.7" height="0.84" depth="1.15" color="#4A7C59"></a-box>
+            <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
+            <a-text value="青い" position="0 0.48 0.6" align="center" color="#1A1A1A" width="4"></a-text>
+          </a-entity>
+          <a-entity class="sorting-crate selectable" data-choice="ripe" position="0 0.48 0">
+            <a-box width="1.7" height="0.84" depth="1.15" color="#FF9900"></a-box>
+            <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
+            <a-text value="ちょうどいい" position="0 0.48 0.6" align="center" color="#1A1A1A" width="3.2"></a-text>
+          </a-entity>
+          <a-entity class="sorting-crate selectable" data-choice="over" position="3.2 0.48 0">
+            <a-box width="1.7" height="0.84" depth="1.15" color="#CC7A00"></a-box>
+            <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
+            <a-text value="熟しすぎ" position="0 0.48 0.6" align="center" color="#1A1A1A" width="3.4"></a-text>
+          </a-entity>
+        </a-entity>
+
+        <a-entity id="resultBoard" position="0 2.55 -3.7">
+          <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
+          <a-text id="sceneStatusText" value="箱を選んで選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
+          <a-text id="sceneHintText" value="PC: ボタン / VR: 箱を視線またはコントローラーで選択" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+        </a-entity>
+
+        <a-light type="ambient" color="#ffffff" intensity="0.74"></a-light>
+        <a-light type="directional" position="3 6 4" color="#fff8e8" intensity="0.86"></a-light>
+
+        <a-entity id="leftHand" laser-controls="hand: left" raycaster="objects: .selectable; far: 8" line="color: #2B7A9E"></a-entity>
+        <a-entity id="rightHand" laser-controls="hand: right" raycaster="objects: .selectable; far: 8" line="color: #FF9900"></a-entity>
+        <a-entity id="cameraRig" position="0 0 4.8">
+          <a-camera look-controls wasd-controls position="0 1.6 0">
+            <a-cursor
+              raycaster="objects: .selectable"
+              fuse="true"
+              fuse-timeout="650"
+              material="color: #FF9900; shader: flat">
+            </a-cursor>
+          </a-camera>
+        </a-entity>
+      </a-scene>
+    </section>
+
+    <section class="control-panel" aria-label="仕分け操作" data-xr-only>
+      <div class="choice-grid">
+        <button class="choice-button choice-button--green" type="button" data-choice="green">青い</button>
+        <button class="choice-button choice-button--ripe" type="button" data-choice="ripe">ちょうどいい</button>
+        <button class="choice-button choice-button--over" type="button" data-choice="over">熟しすぎ</button>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" id="startButton" type="button">開始</button>
+        <button class="sub-button" id="resetButton" type="button">リセット</button>
+        <button class="sub-button" id="enterVrButton" type="button">VRで入場</button>
+      </div>
+      <p class="status-text" id="statusText" role="status" aria-live="polite">開始を押すと、みかんが流れ始めます。</p>
+      <p class="note-text">これは実際の選果基準ではありません。選果場の空気だけを抽出した簡易演算です。</p>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <ul class="footer-links">
+      <li><a href="/">トップ</a></li>
+      <li><a href="/panda">パンダチェッカー</a></li>
+      <li><a href="/fortune">今日の和歌山おみくじ</a></li>
+      <li><a href="/kenmindo">和歌山県民度診断</a></li>
+      <li><a href="/quiz">和歌山クイズ</a></li>
+      <li><a href="/flashcards">資格単語帳</a></li>
+      <li><a href="/mikan-calc">みかん電卓</a></li>
+      <li><a href="/sort">和歌山ソート</a></li>
+      <li><a href="/citrus-tree">柑橘交配ツリー</a></li>
+      <li><a href="/roulette">みかんルーレット</a></li>
+      <li><a href="/waterfall">那智の滝 VR</a></li>
+    </ul>
+    <p class="footer-brand">wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
