@@ -21,6 +21,7 @@ const BELT_START_X = 5;
 const BELT_END_X = -5;
 const SORT_ZONE_X = 0;
 const BELT_Z = -2.2;
+const MIKAN_Y = 1.2;
 const INPUT_MODE_TEXT = {
   controller: {
     hint: "入力: コントローラーのポインターで箱を選択",
@@ -62,7 +63,7 @@ function createMikanEntity(item, index) {
   const entity = document.createElement("a-entity");
   entity.setAttribute("id", item.id);
   entity.setAttribute("data-index", String(index));
-  entity.setAttribute("position", `${BELT_START_X + index * 1.55} 0.54 ${BELT_Z}`);
+  entity.setAttribute("position", `${BELT_START_X + index * 1.55} ${MIKAN_Y} ${BELT_Z}`);
   entity.setAttribute("rotation", "0 0 0");
 
   const body = document.createElement("a-sphere");
@@ -126,7 +127,7 @@ function registerConveyorComponent() {
 
         entity.setAttribute("visible", "true");
         const x = getItemPosition(index, now);
-        entity.setAttribute("position", `${x.toFixed(3)} 0.54 ${BELT_Z}`);
+        entity.setAttribute("position", `${x.toFixed(3)} ${MIKAN_Y} ${BELT_Z}`);
         entity.setAttribute("rotation", `0 0 ${((time * 0.18) + index * 40) % 360}`);
       });
     },
@@ -168,9 +169,13 @@ function getRank() {
 function updateSceneText(message) {
   const status = byId("sceneStatusText");
   const hint = byId("sceneHintText");
+  const mode = byId("sceneModeText");
   if (status) status.setAttribute("value", message);
   if (hint) {
-    hint.setAttribute("value", state.finished ? "ブラウザ画面でリセットできます" : INPUT_MODE_TEXT[state.inputMode].hint);
+    hint.setAttribute("value", state.finished ? "ブラウザ画面でリセットできます" : "みかんは掴まず、箱を選びます");
+  }
+  if (mode) {
+    mode.setAttribute("value", state.finished ? "再演算する場合はブラウザ画面でリセット" : INPUT_MODE_TEXT[state.inputMode].hint);
   }
 }
 
@@ -239,7 +244,7 @@ function resetState() {
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
-  updateHud("VRで入場すると、みかんが流れ始めます。");
+  updateHud("VRで入場すると、1個ずつ選果位置へ流れて止まります。");
 }
 
 function setInputMode(mode) {

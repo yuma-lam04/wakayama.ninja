@@ -119,13 +119,13 @@
 
         <a-sky color="#F7F5F0"></a-sky>
         <a-plane rotation="-90 0 0" width="16" height="14" color="#E8F0EA" roughness="1"></a-plane>
-        <a-plane position="0 0.02 -2.2" rotation="-90 0 0" width="11" height="1.25" color="#4A4A4A" roughness="0.9"></a-plane>
-        <a-plane position="0 0.04 -2.2" rotation="-90 0 0" width="10.6" height="0.82" color="#2F3437" roughness="0.95"></a-plane>
-        <a-box position="-5.4 0.32 -2.2" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
-        <a-box position="5.4 0.32 -2.2" width="0.18" height="0.6" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="0 0.72 -2.2" width="11" height="0.22" depth="1.25" color="#4A4A4A" roughness="0.9"></a-box>
+        <a-box position="0 0.89 -2.2" width="10.6" height="0.08" depth="0.82" color="#2F3437" roughness="0.95"></a-box>
+        <a-box position="-5.4 1.03 -2.2" width="0.18" height="0.52" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="5.4 1.03 -2.2" width="0.18" height="0.52" depth="1.45" color="#6B7280"></a-box>
 
         <a-entity id="mikanLine"></a-entity>
-        <a-entity id="selectionGlow" position="0 0.08 -2.2">
+        <a-entity id="selectionGlow" position="0 0.94 -2.2">
           <a-ring rotation="-90 0 0" radius-inner="0.48" radius-outer="0.62" color="#FFB84D" opacity="0.88"></a-ring>
         </a-entity>
 
@@ -149,8 +149,9 @@
 
         <a-entity id="resultBoard" position="0 2.35 -4.35">
           <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
-          <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
-          <a-text id="sceneHintText" value="入力: コントローラーのポインターで箱を選択" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+          <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.2 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
+          <a-text id="sceneHintText" value="みかんは掴まず、箱を選びます" position="0 -0.18 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+          <a-text id="sceneModeText" value="入力: コントローラーのポインターで箱を選択" position="0 -0.48 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
         </a-entity>
 
         <a-light type="ambient" color="#ffffff" intensity="0.74"></a-light>
@@ -190,9 +191,9 @@
         <button class="sub-button" id="resetButton" type="button">リセット</button>
         <button class="sub-button" id="enterVrButton" type="button">VRで入場</button>
       </div>
-      <p class="status-text" id="statusText" role="status" aria-live="polite">VRで入場すると、みかんが流れ始めます。</p>
+      <p class="status-text" id="statusText" role="status" aria-live="polite">VRで入場すると、1個ずつ選果位置へ流れて止まります。</p>
       <p class="input-mode-note" id="inputModeNote">コントローラーのポインターを箱に合わせて、選択ボタンを押します。</p>
-      <p class="note-text">これは実際の選果基準ではありません。選果場の空気だけを抽出した簡易演算です。</p>
+      <p class="note-text">みかん自体は掴まず、見た目に合う箱を選びます。これは実際の選果基準ではありません。</p>
     </section>
   </main>
 
