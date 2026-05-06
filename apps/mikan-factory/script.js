@@ -192,19 +192,19 @@ function createBoardCanvas() {
   ctx.fillStyle = "#111111";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = '700 54px "Noto Sans JP", sans-serif';
+  ctx.font = '700 42px "Noto Sans JP", sans-serif';
   ctx.fillText(state.boardMessage, canvas.width / 2, 44);
 
   ctx.fillStyle = state.boardFeedback ? "#111111" : "#333333";
-  ctx.font = '700 52px "Noto Sans JP", sans-serif';
+  ctx.font = '700 44px "Noto Sans JP", sans-serif';
   ctx.fillText(state.boardFeedback || "みかんは掴まず、箱を選びます", canvas.width / 2, 138);
 
   ctx.fillStyle = "#111111";
-  ctx.font = '700 46px "Noto Sans JP", sans-serif';
+  ctx.font = '700 40px "Noto Sans JP", sans-serif';
   ctx.fillText(`スコア ${state.score} / ${TOTAL_ITEMS * 100}   成功 ${state.correct} / ${state.processed}`, canvas.width / 2, 208);
 
   ctx.fillStyle = "#333333";
-  ctx.font = '700 34px "Noto Sans JP", sans-serif';
+  ctx.font = '700 30px "Noto Sans JP", sans-serif';
   ctx.fillText(INPUT_MODE_TEXT[state.inputMode].hint, canvas.width / 2, 270);
 
   return canvas;
