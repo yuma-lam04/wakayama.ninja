@@ -119,35 +119,38 @@
 
         <a-sky color="#F7F5F0"></a-sky>
         <a-plane rotation="-90 0 0" width="16" height="14" color="#E8F0EA" roughness="1"></a-plane>
-        <a-box position="0 0.72 -2.2" width="11" height="0.22" depth="1.25" color="#4A4A4A" roughness="0.9"></a-box>
-        <a-box position="0 0.89 -2.2" width="10.6" height="0.08" depth="0.82" color="#2F3437" roughness="0.95"></a-box>
-        <a-box position="-5.4 1.03 -2.2" width="0.18" height="0.52" depth="1.45" color="#6B7280"></a-box>
-        <a-box position="5.4 1.03 -2.2" width="0.18" height="0.52" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="0 0.38 -2.35" width="11" height="0.18" depth="1.25" color="#4A4A4A" roughness="0.9"></a-box>
+        <a-box position="0 0.5 -2.35" width="10.6" height="0.08" depth="0.82" color="#2F3437" roughness="0.95"></a-box>
+        <a-box position="-5.4 0.63 -2.35" width="0.18" height="0.46" depth="1.45" color="#6B7280"></a-box>
+        <a-box position="5.4 0.63 -2.35" width="0.18" height="0.46" depth="1.45" color="#6B7280"></a-box>
 
         <a-entity id="mikanLine"></a-entity>
-        <a-entity id="selectionGlow" position="0 0.94 -2.2">
+        <a-entity id="selectionGlow" position="0 0.55 -2.35">
           <a-ring rotation="-90 0 0" radius-inner="0.48" radius-outer="0.62" color="#FFB84D" opacity="0.88"></a-ring>
         </a-entity>
 
-        <a-entity id="crateGroup" position="0 0 -4">
-          <a-entity class="sorting-crate selectable" data-choice="green" position="-3.2 0.48 0">
+        <a-entity id="crateGroup" position="0 0 -3.35">
+          <a-entity class="sorting-crate" position="-3.2 0.42 0">
             <a-box width="1.7" height="0.84" depth="1.15" color="#4A7C59"></a-box>
             <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
             <a-text value="青い" position="0 0.48 0.6" align="center" color="#1A1A1A" width="4"></a-text>
+            <a-box class="sorting-hitbox selectable" data-choice="green" position="0 0.08 0.68" width="1.95" height="1.12" depth="0.18" color="#FFFFFF" opacity="0.01" material="transparent: true"></a-box>
           </a-entity>
-          <a-entity class="sorting-crate selectable" data-choice="ripe" position="0 0.48 0">
+          <a-entity class="sorting-crate" position="0 0.42 0">
             <a-box width="1.7" height="0.84" depth="1.15" color="#FF9900"></a-box>
             <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
             <a-text value="ちょうどいい" position="0 0.48 0.6" align="center" color="#1A1A1A" width="3.2"></a-text>
+            <a-box class="sorting-hitbox selectable" data-choice="ripe" position="0 0.08 0.68" width="1.95" height="1.12" depth="0.18" color="#FFFFFF" opacity="0.01" material="transparent: true"></a-box>
           </a-entity>
-          <a-entity class="sorting-crate selectable" data-choice="over" position="3.2 0.48 0">
+          <a-entity class="sorting-crate" position="3.2 0.42 0">
             <a-box width="1.7" height="0.84" depth="1.15" color="#CC7A00"></a-box>
             <a-plane position="0 0.47 0.59" width="1.45" height="0.38" color="#FFFFFF" opacity="0.92"></a-plane>
             <a-text value="熟しすぎ" position="0 0.48 0.6" align="center" color="#1A1A1A" width="3.4"></a-text>
+            <a-box class="sorting-hitbox selectable" data-choice="over" position="0 0.08 0.68" width="1.95" height="1.12" depth="0.18" color="#FFFFFF" opacity="0.01" material="transparent: true"></a-box>
           </a-entity>
         </a-entity>
 
-        <a-entity id="resultBoard" position="0 2.35 -4.35">
+        <a-entity id="resultBoard" position="0 1.85 -3.75">
           <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
           <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.2 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
           <a-text id="sceneHintText" value="みかんは掴まず、箱を選びます" position="0 -0.18 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>

@@ -20,8 +20,8 @@ const TOTAL_ITEMS = 12;
 const BELT_START_X = 5;
 const BELT_END_X = -5;
 const SORT_ZONE_X = 0;
-const BELT_Z = -2.2;
-const MIKAN_Y = 1.2;
+const BELT_Z = -2.35;
+const MIKAN_Y = 0.78;
 const INPUT_MODE_TEXT = {
   controller: {
     hint: "入力: コントローラーのポインターで箱を選択",
