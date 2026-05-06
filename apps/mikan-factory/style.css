@@ -100,29 +100,35 @@ body.input-gaze #rightHand {
 }
 
 .input-mode-panel {
-  display: grid;
-  gap: 0.55rem;
-  justify-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .input-mode-label {
   color: var(--wa-gray);
   font-size: 0.82rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .input-mode-buttons {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  width: min(100%, 26rem);
+  gap: 0.15rem;
+  width: min(100%, 18rem);
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background: var(--wa-bg);
+  padding: 0.2rem;
 }
 
 .mode-button {
-  min-height: 2.5rem;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
-  background: var(--wa-white);
+  min-height: 2.35rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
   color: var(--wa-ink-light);
   font: inherit;
   font-weight: 700;
@@ -130,9 +136,9 @@ body.input-gaze #rightHand {
 }
 
 .mode-button.is-active {
-  border-color: var(--wa-orange);
-  background: var(--wa-orange-pale);
+  background: var(--wa-white);
   color: var(--wa-ink);
+  outline: 1px solid var(--wa-orange);
 }
 
 .choice-grid {
@@ -228,6 +234,19 @@ body.input-gaze #rightHand {
 
   .choice-grid {
     grid-template-columns: 1fr;
+  }
+
+  .input-mode-panel {
+    display: grid;
+    justify-items: stretch;
+  }
+
+  .input-mode-label {
+    text-align: center;
+  }
+
+  .input-mode-buttons {
+    width: 100%;
   }
 
   .action-row {

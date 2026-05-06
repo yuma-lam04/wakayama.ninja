@@ -40,6 +40,7 @@ const state = {
   currentIndex: 0,
   correct: 0,
   processed: 0,
+  score: 0,
   startedAt: 0,
   lastAdvanceAt: 0,
   inputMode: "controller",
@@ -169,14 +170,36 @@ function getRank() {
 function updateSceneText(message) {
   const status = byId("sceneStatusText");
   const hint = byId("sceneHintText");
+  const score = byId("sceneScoreText");
   const mode = byId("sceneModeText");
   if (status) status.setAttribute("value", message);
   if (hint) {
     hint.setAttribute("value", state.finished ? "ブラウザ画面でリセットできます" : "みかんは掴まず、箱を選びます");
   }
+  if (score) {
+    score.setAttribute("value", `スコア ${state.score} / ${TOTAL_ITEMS * 100}　成功 ${state.correct} / ${state.processed}`);
+  }
   if (mode) {
     mode.setAttribute("value", state.finished ? "再演算する場合はブラウザ画面でリセット" : INPUT_MODE_TEXT[state.inputMode].hint);
   }
+}
+
+function flashBoard(correct) {
+  const board = byId("sceneBoardPlane");
+  if (!board) return;
+
+  board.setAttribute("color", correct ? "#2F6F46" : "#7A4A14");
+  board.setAttribute("animation__feedback", {
+    property: "opacity",
+    from: 0.95,
+    to: 0.78,
+    dur: 420,
+    easing: "easeOutQuad",
+  });
+
+  window.setTimeout(() => {
+    board.setAttribute("color", "#1A1A1A");
+  }, 440);
 }
 
 function updateHud(message = "") {
@@ -217,13 +240,15 @@ function chooseRipeness(choice) {
 
   const correct = item.ripeness === choice;
   if (correct) state.correct += 1;
+  state.score += correct ? 100 : 0;
   state.processed += 1;
   state.currentIndex += 1;
   state.lastAdvanceAt = performance.now();
 
   const actual = RIPENESS[item.ripeness].label;
   const selected = RIPENESS[choice].label;
-  const message = correct ? `${actual}を正しく仕分けました。` : `${selected}ではなく、${actual}でした。`;
+  const message = correct ? `正解 +100: ${actual}` : `不正解 +0: ${selected}ではなく${actual}`;
+  flashBoard(correct);
 
   if (state.processed >= TOTAL_ITEMS) {
     updateHud(message);
@@ -241,6 +266,7 @@ function resetState() {
   state.currentIndex = 0;
   state.correct = 0;
   state.processed = 0;
+  state.score = 0;
   state.startedAt = 0;
   state.lastAdvanceAt = performance.now();
   renderMikanLine();
