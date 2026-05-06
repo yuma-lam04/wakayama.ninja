@@ -21,6 +21,16 @@ const BELT_START_X = 5;
 const BELT_END_X = -5;
 const SORT_ZONE_X = 0;
 const BELT_Z = -2.2;
+const INPUT_MODE_TEXT = {
+  controller: {
+    hint: "入力: コントローラーのポインターで箱を選択",
+    note: "コントローラーのポインターを箱に合わせて、選択ボタンを押します。",
+  },
+  gaze: {
+    hint: "入力: 視線カーソルで箱を1.5秒見る",
+    note: "箱を見続けると選択されます。誤選択を防ぐため、視線選択は少し長めです。",
+  },
+};
 
 const state = {
   active: false,
@@ -31,6 +41,7 @@ const state = {
   processed: 0,
   startedAt: 0,
   lastAdvanceAt: 0,
+  inputMode: "controller",
 };
 
 function byId(id) {
@@ -159,10 +170,7 @@ function updateSceneText(message) {
   const hint = byId("sceneHintText");
   if (status) status.setAttribute("value", message);
   if (hint) {
-    hint.setAttribute(
-      "value",
-      state.finished ? "ブラウザ画面でリセットできます" : "Quest 3: コントローラーの線を箱に合わせてトリガー"
-    );
+    hint.setAttribute("value", state.finished ? "ブラウザ画面でリセットできます" : INPUT_MODE_TEXT[state.inputMode].hint);
   }
 }
 
@@ -234,6 +242,25 @@ function resetState() {
   updateHud("VRで入場すると、みかんが流れ始めます。");
 }
 
+function setInputMode(mode) {
+  if (!INPUT_MODE_TEXT[mode]) return;
+
+  state.inputMode = mode;
+  document.body.classList.toggle("input-controller", mode === "controller");
+  document.body.classList.toggle("input-gaze", mode === "gaze");
+
+  document.querySelectorAll("[data-input-mode]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.inputMode === mode);
+  });
+
+  const note = byId("inputModeNote");
+  if (note) {
+    note.textContent = INPUT_MODE_TEXT[mode].note;
+  }
+
+  updateSceneText(state.active ? "箱を選んで、現在のみかんを仕分けてください。" : "VR入場で選果を開始");
+}
+
 function startSorting() {
   if (state.active && !state.finished) return;
   if (state.finished) resetState();
@@ -294,6 +321,12 @@ function bindControls() {
   const reset = byId("resetButton");
   if (start) start.addEventListener("click", startSorting);
   if (reset) reset.addEventListener("click", resetState);
+
+  document.querySelectorAll("[data-input-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      setInputMode(button.dataset.inputMode);
+    });
+  });
 }
 
 function initPage() {
@@ -306,6 +339,7 @@ function initPage() {
     }
 
     document.body.classList.add("xr-ready");
+    setInputMode("controller");
     registerConveyorComponent();
     resetState();
     mountConveyorComponent();

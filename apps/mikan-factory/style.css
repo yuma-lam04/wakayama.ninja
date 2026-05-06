@@ -13,6 +13,15 @@ body.xr-ready .unsupported-panel {
   display: none;
 }
 
+body.input-controller #gazeCursor {
+  display: none;
+}
+
+body.input-gaze #leftHand,
+body.input-gaze #rightHand {
+  display: none;
+}
+
 .unsupported-panel {
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
@@ -90,6 +99,42 @@ body.xr-ready .unsupported-panel {
   padding: 1rem;
 }
 
+.input-mode-panel {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: center;
+}
+
+.input-mode-label {
+  color: var(--wa-gray);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.input-mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 26rem);
+}
+
+.mode-button {
+  min-height: 2.5rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+  color: var(--wa-ink-light);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-button.is-active {
+  border-color: var(--wa-orange);
+  background: var(--wa-orange-pale);
+  color: var(--wa-ink);
+}
+
 .choice-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -147,6 +192,7 @@ body.xr-ready .unsupported-panel {
 }
 
 .status-text,
+.input-mode-note,
 .note-text {
   margin: 0;
   text-align: center;
@@ -155,6 +201,11 @@ body.xr-ready .unsupported-panel {
 .status-text {
   color: var(--wa-ink);
   font-weight: 700;
+}
+
+.input-mode-note {
+  color: var(--wa-ink-light);
+  font-size: 0.9rem;
 }
 
 .note-text {

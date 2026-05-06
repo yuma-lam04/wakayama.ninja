@@ -150,7 +150,7 @@
         <a-entity id="resultBoard" position="0 2.35 -4.35">
           <a-plane width="5.8" height="1.25" color="#1A1A1A" opacity="0.78"></a-plane>
           <a-text id="sceneStatusText" value="VR入場で選果を開始" position="0 0.16 0.03" align="center" color="#FFFFFF" width="5.5"></a-text>
-          <a-text id="sceneHintText" value="Quest 3: コントローラーの線を箱に合わせてトリガー" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
+          <a-text id="sceneHintText" value="入力: コントローラーのポインターで箱を選択" position="0 -0.28 0.03" align="center" color="#FFE9BF" width="5.2"></a-text>
         </a-entity>
 
         <a-light type="ambient" color="#ffffff" intensity="0.74"></a-light>
@@ -161,9 +161,10 @@
         <a-entity id="cameraRig" position="0 0 0" rotation="0 0 0">
           <a-camera look-controls wasd-controls-enabled="false" position="0 1.6 0" rotation="0 0 0">
             <a-cursor
+              id="gazeCursor"
               raycaster="objects: .selectable"
               fuse="true"
-              fuse-timeout="650"
+              fuse-timeout="1500"
               material="color: #FF9900; shader: flat">
             </a-cursor>
           </a-camera>
@@ -172,6 +173,13 @@
     </section>
 
     <section class="control-panel" aria-label="仕分け操作" data-xr-only>
+      <div class="input-mode-panel" aria-label="VR入力モード">
+        <span class="input-mode-label">入力モード</span>
+        <div class="input-mode-buttons">
+          <button class="mode-button is-active" type="button" data-input-mode="controller">コントローラー</button>
+          <button class="mode-button" type="button" data-input-mode="gaze">視線</button>
+        </div>
+      </div>
       <div class="choice-grid">
         <button class="choice-button choice-button--green" type="button" data-choice="green">青い</button>
         <button class="choice-button choice-button--ripe" type="button" data-choice="ripe">ちょうどいい</button>
@@ -183,6 +191,7 @@
         <button class="sub-button" id="enterVrButton" type="button">VRで入場</button>
       </div>
       <p class="status-text" id="statusText" role="status" aria-live="polite">VRで入場すると、みかんが流れ始めます。</p>
+      <p class="input-mode-note" id="inputModeNote">コントローラーのポインターを箱に合わせて、選択ボタンを押します。</p>
       <p class="note-text">これは実際の選果基準ではありません。選果場の空気だけを抽出した簡易演算です。</p>
     </section>
   </main>
