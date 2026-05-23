@@ -3,6 +3,17 @@ const HEIGHT = 13;
 const START = { row: 1, col: 1 };
 const GOAL = { row: 11, col: 15 };
 
+const SUBJECTS = {
+  maze: {
+    title: "Queue",
+    note: "先に入ったセルから取り出します。",
+  },
+  sudoku: {
+    title: "Backtracking",
+    note: "数字を仮置きし、矛盾したら戻ります。",
+  },
+};
+
 const DIRECTIONS = {
   U: { row: -1, col: 0 },
   R: { row: 0, col: 1 },
@@ -64,6 +75,7 @@ const INFO_CONTENT = {
 };
 
 const state = {
+  subject: "maze",
   algorithm: "bfs",
   orders: {
     bfs: "URDL",
@@ -80,6 +92,7 @@ const state = {
   running: false,
   finished: false,
   speed: 45,
+  sudoku: null,
 };
 
 const els = {};
@@ -87,6 +100,10 @@ const els = {};
 const keyOf = (cell) => `${cell.row},${cell.col}`;
 
 function getDelay() {
+  if (state.subject === "sudoku") {
+    return Math.max(18, 180 - state.speed * 1.55);
+  }
+
   return Math.max(25, 360 - state.speed * 3.2);
 }
 
@@ -237,6 +254,149 @@ function buildMaze() {
   }
 }
 
+const SUDOKU_PUZZLES = [
+  [
+    [0, 0, 0, 2, 6, 0, 7, 0, 1],
+    [6, 8, 0, 0, 7, 0, 0, 9, 0],
+    [1, 9, 0, 0, 0, 4, 5, 0, 0],
+    [8, 2, 0, 1, 0, 0, 0, 4, 0],
+    [0, 0, 4, 6, 0, 2, 9, 0, 0],
+    [0, 5, 0, 0, 0, 3, 0, 2, 8],
+    [0, 0, 9, 3, 0, 0, 0, 7, 4],
+    [0, 4, 0, 0, 5, 0, 0, 3, 6],
+    [7, 0, 3, 0, 1, 8, 0, 0, 0],
+  ],
+  [
+    [0, 0, 3, 0, 2, 0, 6, 0, 0],
+    [9, 0, 0, 3, 0, 5, 0, 0, 1],
+    [0, 0, 1, 8, 0, 6, 4, 0, 0],
+    [0, 0, 8, 1, 0, 2, 9, 0, 0],
+    [7, 0, 0, 0, 0, 0, 0, 0, 8],
+    [0, 0, 6, 7, 0, 8, 2, 0, 0],
+    [0, 0, 2, 6, 0, 9, 5, 0, 0],
+    [8, 0, 0, 2, 0, 3, 0, 0, 9],
+    [0, 0, 5, 0, 1, 0, 3, 0, 0],
+  ],
+];
+
+function cloneBoard(board) {
+  return board.map((row) => [...row]);
+}
+
+function createSudokuState(puzzleIndex = 0) {
+  const puzzle = cloneBoard(SUDOKU_PUZZLES[puzzleIndex % SUDOKU_PUZZLES.length]);
+  const steps = buildSudokuSteps(puzzle);
+
+  return {
+    puzzleIndex: puzzleIndex % SUDOKU_PUZZLES.length,
+    puzzle,
+    board: cloneBoard(puzzle),
+    fixed: new Set(getFixedKeys(puzzle)),
+    steps,
+    stepIndex: 0,
+    currentStep: null,
+    attempts: 0,
+    backtracks: 0,
+    recent: [],
+  };
+}
+
+function getFixedKeys(board) {
+  const keys = [];
+  for (let row = 0; row < 9; row += 1) {
+    for (let col = 0; col < 9; col += 1) {
+      if (board[row][col]) {
+        keys.push(`${row},${col}`);
+      }
+    }
+  }
+  return keys;
+}
+
+function buildSudokuSteps(puzzle) {
+  const board = cloneBoard(puzzle);
+  const steps = [];
+
+  solveSudoku(board, steps);
+  steps.push({ type: "solved", message: "完成しました。" });
+  return steps;
+}
+
+function solveSudoku(board, steps) {
+  const cell = findNextEmptyCell(board);
+  if (!cell) {
+    return true;
+  }
+
+  const candidates = getSudokuCandidates(board, cell.row, cell.col);
+  steps.push({ type: "focus", row: cell.row, col: cell.col, candidates });
+
+  for (let value = 1; value <= 9; value += 1) {
+    if (!candidates.includes(value)) {
+      steps.push({ type: "conflict", row: cell.row, col: cell.col, value });
+      continue;
+    }
+
+    board[cell.row][cell.col] = value;
+    steps.push({ type: "try", row: cell.row, col: cell.col, value, candidates });
+
+    if (solveSudoku(board, steps)) {
+      return true;
+    }
+
+    board[cell.row][cell.col] = 0;
+    steps.push({ type: "backtrack", row: cell.row, col: cell.col, value });
+  }
+
+  return false;
+}
+
+function findNextEmptyCell(board) {
+  for (let row = 0; row < 9; row += 1) {
+    for (let col = 0; col < 9; col += 1) {
+      if (board[row][col] === 0) {
+        return { row, col };
+      }
+    }
+  }
+
+  return null;
+}
+
+function getSudokuCandidates(board, row, col) {
+  const used = new Set();
+  for (let index = 0; index < 9; index += 1) {
+    used.add(board[row][index]);
+    used.add(board[index][col]);
+  }
+
+  const boxRow = Math.floor(row / 3) * 3;
+  const boxCol = Math.floor(col / 3) * 3;
+  for (let r = boxRow; r < boxRow + 3; r += 1) {
+    for (let c = boxCol; c < boxCol + 3; c += 1) {
+      used.add(board[r][c]);
+    }
+  }
+
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((value) => !used.has(value));
+}
+
+function buildSudokuBoard() {
+  els.sudokuBoard.innerHTML = "";
+
+  for (let row = 0; row < 9; row += 1) {
+    for (let col = 0; col < 9; col += 1) {
+      const cell = document.createElement("div");
+      cell.className = "sudoku-cell";
+      cell.dataset.row = row;
+      cell.dataset.col = col;
+      cell.setAttribute("role", "gridcell");
+      cell.setAttribute("aria-label", `数独 ${row + 1}行 ${col + 1}列`);
+      els.sudokuBoard.appendChild(cell);
+    }
+  }
+}
+
 function toggleWall(row, col) {
   if (state.running || state.finished) {
     return;
@@ -257,6 +417,15 @@ function toggleWall(row, col) {
 
 function resetSearch(createNewMaze = false) {
   pause();
+  if (state.subject === "sudoku") {
+    const nextIndex = createNewMaze && state.sudoku ? state.sudoku.puzzleIndex + 1 : state.sudoku?.puzzleIndex || 0;
+    state.sudoku = createSudokuState(nextIndex);
+    state.finished = false;
+    setStatus("待機中");
+    render();
+    return;
+  }
+
   if (createNewMaze || !state.grid.length) {
     state.grid = createMaze();
   }
@@ -271,6 +440,11 @@ function resetSearch(createNewMaze = false) {
 }
 
 function stepSearch() {
+  if (state.subject === "sudoku") {
+    stepSudoku();
+    return;
+  }
+
   if (state.finished) {
     return;
   }
@@ -314,6 +488,64 @@ function stepSearch() {
 
   setStatus(`${cellLabel(current)} を探索中`);
   render();
+}
+
+function stepSudoku() {
+  if (state.finished || !state.sudoku) {
+    return;
+  }
+
+  const step = state.sudoku.steps[state.sudoku.stepIndex];
+  if (!step) {
+    state.finished = true;
+    state.running = false;
+    setStatus("完成しました。");
+    render();
+    return;
+  }
+
+  state.sudoku.currentStep = step;
+  state.sudoku.stepIndex += 1;
+  applySudokuStep(step);
+  render();
+}
+
+function applySudokuStep(step) {
+  if (step.type === "focus") {
+    setStatus(`候補: ${step.candidates.join(", ") || "なし"}`);
+  }
+
+  if (step.type === "conflict") {
+    state.sudoku.attempts += 1;
+    setStatus(`${sudokuCellLabel(step)} に ${step.value} は置けません。`);
+  }
+
+  if (step.type === "try") {
+    state.sudoku.attempts += 1;
+    state.sudoku.board[step.row][step.col] = step.value;
+    setStatus(`${sudokuCellLabel(step)} に ${step.value} を仮置き。`);
+  }
+
+  if (step.type === "backtrack") {
+    state.sudoku.backtracks += 1;
+    state.sudoku.board[step.row][step.col] = 0;
+    setStatus(`${sudokuCellLabel(step)} の ${step.value} を取り消し。`);
+  }
+
+  if (step.type === "solved") {
+    state.finished = true;
+    state.running = false;
+    setStatus(step.message);
+  }
+
+  if (step.type !== "focus" && step.type !== "solved") {
+    state.sudoku.recent.unshift(step);
+    state.sudoku.recent = state.sudoku.recent.slice(0, 18);
+  }
+}
+
+function sudokuCellLabel(step) {
+  return `(${step.row + 1}, ${step.col + 1})`;
 }
 
 function reconstructPath(goal) {
@@ -365,11 +597,28 @@ function setAlgorithm(value) {
   resetSearch(false);
 }
 
+function setSubject(value) {
+  pause();
+  state.subject = value;
+  if (state.subject === "sudoku" && !state.sudoku) {
+    state.sudoku = createSudokuState(0);
+  }
+  resetSearch(false);
+}
+
 function setStatus(message) {
   els.statusText.textContent = message;
 }
 
 function render() {
+  renderSubject();
+
+  if (state.subject === "sudoku") {
+    renderSudoku();
+    renderStructure();
+    return;
+  }
+
   const frontierKeys = new Set(state.frontier.map(keyOf));
   const pathKeys = new Set(state.solvedPath.map(keyOf));
 
@@ -423,8 +672,72 @@ function render() {
   renderStructure();
 }
 
+function renderSubject() {
+  const isMaze = state.subject === "maze";
+  els.mazePanel.classList.toggle("hidden", !isMaze);
+  els.sudokuPanel.classList.toggle("hidden", isMaze);
+  els.algorithmTabs.classList.toggle("hidden", !isMaze);
+  els.orderControls.classList.toggle("hidden", !isMaze);
+  els.newMazeButton.textContent = isMaze ? "迷路生成" : "盤面変更";
+}
+
+function renderSudoku() {
+  const sudoku = state.sudoku;
+  const step = sudoku.currentStep;
+
+  els.currentLabel.textContent = "注目マス";
+  els.visitedLabel.textContent = "試行回数";
+  els.frontierLabel.textContent = "候補";
+  els.pathLabel.textContent = "戻った回数";
+  els.currentCell.textContent = step && step.row !== undefined ? sudokuCellLabel(step) : "-";
+  els.visitedCount.textContent = sudoku.attempts;
+  els.frontierCount.textContent = step?.candidates ? step.candidates.join(", ") || "なし" : "-";
+  els.pathLength.textContent = sudoku.backtracks;
+  els.structureTitle.textContent = SUBJECTS.sudoku.title;
+  els.structureNote.textContent = SUBJECTS.sudoku.note;
+  els.playButton.disabled = state.running;
+  els.pauseButton.disabled = !state.running;
+
+  els.sudokuBoard.querySelectorAll(".sudoku-cell").forEach((cell) => {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    const key = `${row},${col}`;
+    const value = sudoku.board[row][col];
+    const classNames = ["sudoku-cell"];
+
+    if (sudoku.fixed.has(key)) {
+      classNames.push("is-given");
+    }
+
+    if (step && step.row === row && step.col === col && step.type === "focus") {
+      classNames.push("is-current");
+    } else if (step && step.row === row && step.col === col) {
+      classNames.push(`is-${step.type}`);
+    }
+
+    cell.className = classNames.join(" ");
+    cell.textContent = step && step.type === "conflict" && step.row === row && step.col === col
+      ? step.value
+      : value || "";
+  });
+}
+
 function renderStructure() {
   els.structureList.innerHTML = "";
+  if (state.subject === "sudoku") {
+    state.sudoku.recent.forEach((step) => {
+      const item = document.createElement("li");
+      const labels = {
+        try: "仮置き",
+        conflict: "矛盾",
+        backtrack: "戻る",
+      };
+      item.textContent = `${labels[step.type] || step.type} ${sudokuCellLabel(step)}=${step.value}`;
+      els.structureList.appendChild(item);
+    });
+    return;
+  }
+
   const list = state.algorithm === "bfs" ? state.frontier : [...state.frontier].reverse();
   list.slice(0, 28).forEach((cell) => {
     const item = document.createElement("li");
@@ -442,6 +755,12 @@ function renderStructure() {
 function cacheElements() {
   [
     "mazeGrid",
+    "mazePanel",
+    "sudokuPanel",
+    "sudokuBoard",
+    "subjectSelect",
+    "algorithmTabs",
+    "orderControls",
     "playButton",
     "pauseButton",
     "stepButton",
@@ -471,6 +790,7 @@ function cacheElements() {
 }
 
 function bindEvents() {
+  els.subjectSelect.addEventListener("change", (event) => setSubject(event.target.value));
   document.querySelectorAll('input[name="algorithm"]').forEach((input) => {
     input.addEventListener("change", (event) => setAlgorithm(event.target.value));
   });
@@ -528,6 +848,7 @@ function initPage() {
   cacheElements();
   bindEvents();
   buildMaze();
+  buildSudokuBoard();
   resetSearch(true);
 }
 

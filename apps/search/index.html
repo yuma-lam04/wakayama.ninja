@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>和歌山探索 | wakayama.ninja</title>
-  <meta name="description" content="迷路をたどって、幅優先探索と深さ優先探索の動きを見るページです。">
+  <meta name="description" content="迷路や数独を題材に、探索アルゴリズムの動きを見るページです。">
   <meta property="og:title" content="和歌山探索">
-  <meta property="og:description" content="迷路をたどって、幅優先探索と深さ優先探索の動きを見るページです。">
+  <meta property="og:description" content="迷路や数独を題材に、探索アルゴリズムの動きを見るページです。">
   <meta property="og:url" content="https://wakayama.ninja/search">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
@@ -25,7 +25,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "和歌山探索",
-    "description": "迷路をたどって、幅優先探索と深さ優先探索の動きを見るページです。",
+    "description": "迷路や数独を題材に、探索アルゴリズムの動きを見るページです。",
     "url": "https://wakayama.ninja/search",
     "isPartOf": {
       "@type": "WebSite",
@@ -49,11 +49,11 @@
 <!-- PARTIAL:brand -->
 <!-- /PARTIAL:brand -->
       <h1>和歌山探索</h1>
-      <p class="subtitle">迷路をたどって、幅優先探索と深さ優先探索の動きを見るページです。</p>
+      <p class="subtitle">迷路や数独を題材に、探索アルゴリズムの動きを見るページです。</p>
     </header>
 
     <section class="search-shell" aria-label="探索ビジュアライザ">
-      <section class="maze-panel" aria-label="迷路">
+      <section class="maze-panel" id="mazePanel" aria-label="迷路">
         <div class="panel-heading">
           <div>
             <h2>迷路</h2>
@@ -70,10 +70,35 @@
         <div class="maze-grid" id="mazeGrid" role="grid" aria-label="探索用の迷路盤面"></div>
       </section>
 
+      <section class="sudoku-panel hidden" id="sudokuPanel" aria-label="数独">
+        <div class="panel-heading">
+          <div>
+            <h2>数独</h2>
+            <p>DFSで仮置きし、矛盾したら戻るバックトラッキングを見ます。</p>
+          </div>
+          <div class="maze-legend" aria-label="数独の凡例">
+            <span><i class="legend-given"></i>固定</span>
+            <span><i class="legend-current"></i>注目</span>
+            <span><i class="legend-try"></i>仮置き</span>
+            <span><i class="legend-conflict"></i>矛盾</span>
+            <span><i class="legend-backtrack"></i>戻る</span>
+          </div>
+        </div>
+        <div class="sudoku-board" id="sudokuBoard" role="grid" aria-label="DFSで解く数独盤面"></div>
+      </section>
+
       <aside class="side-panel" aria-label="探索状態">
         <section class="control-panel">
           <h2>操作</h2>
-          <div class="algorithm-tabs" role="radiogroup" aria-label="探索アルゴリズム">
+          <label class="select-field subject-field">
+            <span>題材</span>
+            <select id="subjectSelect">
+              <option value="maze">迷路探索</option>
+              <option value="sudoku">数独</option>
+            </select>
+          </label>
+
+          <div class="algorithm-tabs" id="algorithmTabs" role="radiogroup" aria-label="探索アルゴリズム">
             <label>
               <input type="radio" name="algorithm" value="bfs" checked>
               <span>BFS</span>
@@ -84,7 +109,7 @@
             </label>
           </div>
 
-          <div class="order-grid">
+          <div class="order-grid" id="orderControls">
             <label class="select-field">
               <span class="field-heading">
                 BFS 隣接順
@@ -131,19 +156,19 @@
           <h2>状態</h2>
           <dl class="stat-grid">
             <div>
-              <dt>現在</dt>
+              <dt id="currentLabel">現在</dt>
               <dd id="currentCell">-</dd>
             </div>
             <div>
-              <dt>探索済み</dt>
+              <dt id="visitedLabel">探索済み</dt>
               <dd id="visitedCount">0</dd>
             </div>
             <div>
-              <dt>候補</dt>
+              <dt id="frontierLabel">候補</dt>
               <dd id="frontierCount">0</dd>
             </div>
             <div>
-              <dt>経路長</dt>
+              <dt id="pathLabel">経路長</dt>
               <dd id="pathLength">未確定</dd>
             </div>
           </dl>
