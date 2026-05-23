@@ -51,6 +51,7 @@ const ORDER_LABELS = {
 
 const INFO_CONTENT = {
   bfs: {
+    kicker: "探索順のカスタム",
     title: "BFS 隣接順で変わること",
     body: `
       <section>
@@ -72,6 +73,7 @@ const INFO_CONTENT = {
     `,
   },
   dfs: {
+    kicker: "探索順のカスタム",
     title: "DFS 優先順で変わること",
     body: `
       <section>
@@ -89,6 +91,32 @@ const INFO_CONTENT = {
       <section>
         <h3>メリット・デメリット</h3>
         <p>メリットは、探索順の影響が見た目に出やすいことです。デメリットは、優先順がゴール方向と噛み合うとDFSが賢く見えすぎることです。</p>
+      </section>
+    `,
+  },
+  knight: {
+    kicker: "題材の説明",
+    title: "ナイト探索について",
+    body: `
+      <section>
+        <h3>ナイト探索とは</h3>
+        <p>チェスの駒「ナイト」が、開始マスから目標マスへ届くまでの道を探す題材です。壁はなく、盤面上の各マスを「状態」、ナイトが1回で跳べる先を「次の候補」として扱います。</p>
+      </section>
+      <section>
+        <h3>ナイトの移動</h3>
+        <p>ナイトは上下左右へまっすぐ進む駒ではありません。縦に2マス・横に1マス、または縦に1マス・横に2マスのL字型に跳びます。この動きだけで、盤面の端を避けながら候補が広がります。</p>
+      </section>
+      <section>
+        <h3>BFSとDFSの向き不向き</h3>
+        <ul>
+          <li>BFSは手数が近い順に調べるため、最初に目標へ届いた経路が最少手数になります。</li>
+          <li>DFSは一つの候補を深く追うため、早く見つかる場合もありますが、遠回りの経路になりやすいです。</li>
+          <li>「ナイトで最短何手か」を知りたい場合はBFSのほうが向いています。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>見るポイント</h3>
+        <p>候補が一気に増える様子、端のマスでは跳べる先が少ないこと、BFSの経路長とDFSの経路長がずれることを見ると、探索アルゴリズムの違いがつかみやすくなります。</p>
       </section>
     `,
   },
@@ -1110,6 +1138,7 @@ function cacheElements() {
     "infoModal",
     "infoModalBackdrop",
     "infoModalClose",
+    "infoModalKicker",
     "infoModalTitle",
     "infoModalBody",
     "infoModalAction",
@@ -1168,6 +1197,7 @@ function showInfoModal(type) {
     return;
   }
 
+  els.infoModalKicker.textContent = content.kicker || "説明";
   els.infoModalTitle.textContent = content.title;
   els.infoModalBody.innerHTML = content.body;
   els.infoModal.classList.remove("hidden");

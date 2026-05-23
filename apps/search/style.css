@@ -61,6 +61,16 @@ main {
   font-size: 1rem;
 }
 
+.panel-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.panel-title-row h2 {
+  margin-bottom: 0.2rem;
+}
+
 .panel-heading p {
   margin: 0;
   color: var(--wa-ink-light);
