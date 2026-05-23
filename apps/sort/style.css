@@ -481,13 +481,45 @@ main {
 }
 
 .heap-tree {
+  position: relative;
   display: grid;
   gap: 0.75rem;
   overflow-x: auto;
   padding: 0.2rem 0 0.45rem;
 }
 
+.heap-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.heap-link {
+  stroke: rgba(107, 114, 128, 0.32);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.heap-link.is-compare {
+  stroke: rgba(43, 122, 158, 0.7);
+  stroke-width: 3;
+}
+
+.heap-link.is-swap {
+  stroke: rgba(224, 80, 80, 0.78);
+  stroke-width: 3;
+}
+
+.heap-link.is-outside-heap {
+  stroke: rgba(74, 124, 89, 0.28);
+}
+
 .heap-level {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 0.45rem;
   min-width: max(42rem, 100%);

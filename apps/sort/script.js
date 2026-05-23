@@ -253,6 +253,12 @@ function bindEvents() {
     ui.speedValue.textContent = String(state.speed);
   });
 
+  window.addEventListener("resize", () => {
+    if (state.algorithm === "heap") {
+      renderHeapLinks();
+    }
+  });
+
   ui.startButton.addEventListener("click", handleStart);
   ui.pauseButton.addEventListener("click", pauseSort);
   ui.shuffleButton.addEventListener("click", handleShuffle);
@@ -664,6 +670,7 @@ function renderHeapTree() {
       const item = state.items[index];
       const node = document.createElement("div");
       node.className = "heap-node";
+      node.dataset.heapIndex = String(index);
       if (index >= heapSize) node.classList.add("is-outside-heap");
       if (state.activeIndices.has(index)) node.classList.add("is-compare");
       if (state.swapIndices.has(index)) node.classList.add("is-swap");
@@ -685,6 +692,59 @@ function renderHeapTree() {
     }
     ui.heapTree.appendChild(row);
   }
+
+  renderHeapLinks();
+}
+
+function renderHeapLinks() {
+  if (!ui.heapTree || state.algorithm !== "heap") {
+    return;
+  }
+
+  const previous = ui.heapTree.querySelector(".heap-links");
+  if (previous) {
+    previous.remove();
+  }
+
+  const treeRect = ui.heapTree.getBoundingClientRect();
+  const width = ui.heapTree.scrollWidth;
+  const height = ui.heapTree.scrollHeight;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.classList.add("heap-links");
+  svg.setAttribute("width", String(width));
+  svg.setAttribute("height", String(height));
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("aria-hidden", "true");
+
+  const heapSize = state.status === "done" ? 0 : (state.heapSize || state.items.length);
+  for (let parentIndex = 0; parentIndex < state.items.length; parentIndex += 1) {
+    [parentIndex * 2 + 1, parentIndex * 2 + 2].forEach((childIndex) => {
+      if (childIndex >= state.items.length) {
+        return;
+      }
+
+      const parent = ui.heapTree.querySelector(`[data-heap-index="${parentIndex}"]`);
+      const child = ui.heapTree.querySelector(`[data-heap-index="${childIndex}"]`);
+      if (!parent || !child) {
+        return;
+      }
+
+      const parentRect = parent.getBoundingClientRect();
+      const childRect = child.getBoundingClientRect();
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", String(parentRect.left - treeRect.left + ui.heapTree.scrollLeft + (parentRect.width / 2)));
+      line.setAttribute("y1", String(parentRect.bottom - treeRect.top + ui.heapTree.scrollTop - 2));
+      line.setAttribute("x2", String(childRect.left - treeRect.left + ui.heapTree.scrollLeft + (childRect.width / 2)));
+      line.setAttribute("y2", String(childRect.top - treeRect.top + ui.heapTree.scrollTop + 2));
+      line.classList.add("heap-link");
+      if (childIndex >= heapSize) line.classList.add("is-outside-heap");
+      if (state.activeIndices.has(parentIndex) && state.activeIndices.has(childIndex)) line.classList.add("is-compare");
+      if (state.swapIndices.has(parentIndex) && state.swapIndices.has(childIndex)) line.classList.add("is-swap");
+      svg.appendChild(line);
+    });
+  }
+
+  ui.heapTree.prepend(svg);
 }
 
 function shouldSwapAdjacent(left, right) {
