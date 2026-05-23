@@ -16,6 +16,7 @@ main {
 
 .maze-panel,
 .sudoku-panel,
+.knight-panel,
 .control-panel,
 .status-panel,
 .structure-panel {
@@ -25,7 +26,8 @@ main {
 }
 
 .maze-panel,
-.sudoku-panel {
+.sudoku-panel,
+.knight-panel {
   padding: 1.1rem;
 }
 
@@ -146,6 +148,17 @@ main {
   background: var(--wa-ink);
 }
 
+.knight-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  aspect-ratio: 1;
+  padding: 0.55rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: #efe9dc;
+}
+
 .sudoku-cell {
   display: grid;
   place-items: center;
@@ -198,7 +211,8 @@ main {
   color: var(--wa-sea);
 }
 
-.maze-cell {
+.maze-cell,
+.knight-cell {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -214,43 +228,64 @@ main {
   transition: background-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.maze-cell:hover {
+.maze-cell:hover,
+.knight-cell:hover {
   box-shadow: inset 0 0 0 2px rgba(255, 153, 0, 0.34);
+}
+
+.knight-cell:nth-child(16n + 2),
+.knight-cell:nth-child(16n + 4),
+.knight-cell:nth-child(16n + 6),
+.knight-cell:nth-child(16n + 8),
+.knight-cell:nth-child(16n + 9),
+.knight-cell:nth-child(16n + 11),
+.knight-cell:nth-child(16n + 13),
+.knight-cell:nth-child(16n + 15) {
+  background: #f7f1e5;
 }
 
 .maze-cell.is-wall {
   background: #3f3f3f;
 }
 
-.maze-cell.is-frontier {
+.maze-cell.is-frontier,
+.knight-cell.is-frontier {
   background: var(--wa-orange-light);
 }
 
-.maze-cell.is-visited {
+.maze-cell.is-visited,
+.knight-cell.is-visited {
   background: var(--wa-sea-light);
 }
 
-.maze-cell.is-current {
+.maze-cell.is-current,
+.knight-cell.is-current {
   background: var(--wa-orange);
   transform: scale(1.04);
   box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.28);
 }
 
-.maze-cell.is-path {
+.maze-cell.is-path,
+.knight-cell.is-path {
   background: #ffe08a;
 }
 
-.maze-cell.is-start {
+.maze-cell.is-start,
+.knight-cell.is-start {
   background: var(--wa-green);
 }
 
-.maze-cell.is-goal {
+.maze-cell.is-goal,
+.knight-cell.is-goal {
   background: #b85c7a;
 }
 
 .maze-cell.is-start,
 .maze-cell.is-goal,
-.maze-cell.is-current {
+.maze-cell.is-current,
+.knight-cell.is-start,
+.knight-cell.is-goal,
+.knight-cell.is-current {
   color: var(--wa-white);
   font-size: 0.8rem;
   font-weight: 700;
@@ -566,9 +601,17 @@ main {
     padding: 0.35rem;
   }
 
+  .knight-board {
+    gap: 2px;
+    padding: 0.35rem;
+  }
+
   .maze-cell.is-start,
   .maze-cell.is-goal,
-  .maze-cell.is-current {
+  .maze-cell.is-current,
+  .knight-cell.is-start,
+  .knight-cell.is-goal,
+  .knight-cell.is-current {
     font-size: 0.64rem;
   }
 }

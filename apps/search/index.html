@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>和歌山探索 | wakayama.ninja</title>
-  <meta name="description" content="迷路や数独を題材に、探索アルゴリズムの動きを見るページです。">
+  <meta name="description" content="迷路、数独、ナイト移動を題材に、探索アルゴリズムの動きを見るページです。">
   <meta property="og:title" content="和歌山探索">
-  <meta property="og:description" content="迷路や数独を題材に、探索アルゴリズムの動きを見るページです。">
+  <meta property="og:description" content="迷路、数独、ナイト移動を題材に、探索アルゴリズムの動きを見るページです。">
   <meta property="og:url" content="https://wakayama.ninja/search">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
@@ -25,7 +25,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "和歌山探索",
-    "description": "迷路や数独を題材に、探索アルゴリズムの動きを見るページです。",
+    "description": "迷路、数独、ナイト移動を題材に、探索アルゴリズムの動きを見るページです。",
     "url": "https://wakayama.ninja/search",
     "isPartOf": {
       "@type": "WebSite",
@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260524-sudoku-size">
+  <link rel="stylesheet" href="style.css?v=20260524-knight">
 </head>
 <body>
 <!-- PARTIAL:nav active=search -->
@@ -49,7 +49,7 @@
 <!-- PARTIAL:brand -->
 <!-- /PARTIAL:brand -->
       <h1>和歌山探索</h1>
-      <p class="subtitle">迷路や数独を題材に、探索アルゴリズムの動きを見るページです。</p>
+      <p class="subtitle">迷路、数独、ナイト移動を題材に、探索アルゴリズムの動きを見るページです。</p>
     </header>
 
     <section class="search-shell" aria-label="探索ビジュアライザ">
@@ -87,6 +87,23 @@
         <div class="sudoku-board" id="sudokuBoard" role="grid" aria-label="DFSで解く数独盤面"></div>
       </section>
 
+      <section class="knight-panel hidden" id="knightPanel" aria-label="ナイト探索">
+        <div class="panel-heading">
+          <div>
+            <h2>ナイト探索</h2>
+            <p>チェスのナイトが動けるマスをたどり、目標までの探索を見ます。</p>
+          </div>
+          <div class="maze-legend" aria-label="ナイト探索の凡例">
+            <span><i class="legend-start"></i>開始</span>
+            <span><i class="legend-goal"></i>目標</span>
+            <span><i class="legend-frontier"></i>候補</span>
+            <span><i class="legend-visited"></i>探索済み</span>
+            <span><i class="legend-path"></i>経路</span>
+          </div>
+        </div>
+        <div class="knight-board" id="knightBoard" role="grid" aria-label="ナイト移動の探索盤面"></div>
+      </section>
+
       <aside class="side-panel" aria-label="探索状態">
         <section class="control-panel">
           <h2>操作</h2>
@@ -95,6 +112,7 @@
             <select id="subjectSelect">
               <option value="maze">迷路探索</option>
               <option value="sudoku">数独</option>
+              <option value="knight">ナイト探索</option>
             </select>
           </label>
           <label class="select-field subject-field hidden" id="sudokuSizeField">
@@ -210,6 +228,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260524-sudoku-size" defer></script>
+  <script src="script.js?v=20260524-knight" defer></script>
 </body>
 </html>

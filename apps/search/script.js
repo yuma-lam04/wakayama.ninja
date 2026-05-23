@@ -2,6 +2,22 @@ const WIDTH = 17;
 const HEIGHT = 13;
 const START = { row: 1, col: 1 };
 const GOAL = { row: 11, col: 15 };
+const KNIGHT_SIZE = 8;
+const KNIGHT_MOVES = [
+  { row: -2, col: -1 },
+  { row: -2, col: 1 },
+  { row: -1, col: 2 },
+  { row: 1, col: 2 },
+  { row: 2, col: 1 },
+  { row: 2, col: -1 },
+  { row: 1, col: -2 },
+  { row: -1, col: -2 },
+];
+const KNIGHT_SCENARIOS = [
+  { start: { row: 0, col: 0 }, goal: { row: 7, col: 3 } },
+  { start: { row: 2, col: 0 }, goal: { row: 0, col: 0 } },
+  { start: { row: 7, col: 7 }, goal: { row: 1, col: 3 } },
+];
 
 const SUBJECTS = {
   maze: {
@@ -11,6 +27,10 @@ const SUBJECTS = {
   sudoku: {
     title: "Backtracking",
     note: "数字を仮置きし、矛盾したら戻ります。",
+  },
+  knight: {
+    title: "Queue",
+    note: "ナイトが次に行けるマスを候補として持ちます。",
   },
 };
 
@@ -94,6 +114,7 @@ const state = {
   speed: 45,
   sudokuSize: 9,
   sudoku: null,
+  knight: null,
 };
 
 const els = {};
@@ -103,6 +124,10 @@ const keyOf = (cell) => `${cell.row},${cell.col}`;
 function getDelay() {
   if (state.subject === "sudoku") {
     return Math.max(18, 180 - state.speed * 1.55);
+  }
+
+  if (state.subject === "knight") {
+    return Math.max(25, 270 - state.speed * 2.45);
   }
 
   return Math.max(25, 360 - state.speed * 3.2);
@@ -251,6 +276,53 @@ function buildMaze() {
       button.addEventListener("click", () => toggleWall(row, col));
       els.mazeGrid.appendChild(button);
       state.cells.push(button);
+    }
+  }
+}
+
+function createKnightState(scenarioIndex = 0) {
+  const scenario = KNIGHT_SCENARIOS[scenarioIndex % KNIGHT_SCENARIOS.length];
+  return {
+    scenarioIndex: scenarioIndex % KNIGHT_SCENARIOS.length,
+    start: { ...scenario.start },
+    goal: { ...scenario.goal },
+    cells: [],
+    frontier: [{ ...scenario.start }],
+    visited: new Set(),
+    parents: new Map(),
+    current: null,
+    solvedPath: [],
+  };
+}
+
+function getKnightCell(row, col) {
+  if (row < 0 || row >= KNIGHT_SIZE || col < 0 || col >= KNIGHT_SIZE) {
+    return null;
+  }
+  return { row, col };
+}
+
+function getKnightNeighbors(cell) {
+  return KNIGHT_MOVES
+    .map((move) => getKnightCell(cell.row + move.row, cell.col + move.col))
+    .filter(Boolean);
+}
+
+function buildKnightBoard() {
+  els.knightBoard.innerHTML = "";
+  state.knight.cells = [];
+
+  for (let row = 0; row < KNIGHT_SIZE; row += 1) {
+    for (let col = 0; col < KNIGHT_SIZE; col += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "knight-cell";
+      button.dataset.row = row;
+      button.dataset.col = col;
+      button.setAttribute("role", "gridcell");
+      button.setAttribute("aria-label", `ナイト ${row + 1}行 ${col + 1}列`);
+      els.knightBoard.appendChild(button);
+      state.knight.cells.push(button);
     }
   }
 }
@@ -499,6 +571,16 @@ function resetSearch(createNewMaze = false) {
     return;
   }
 
+  if (state.subject === "knight") {
+    const nextIndex = createNewMaze && state.knight ? state.knight.scenarioIndex + 1 : state.knight?.scenarioIndex || 0;
+    state.knight = createKnightState(nextIndex);
+    buildKnightBoard();
+    state.finished = false;
+    setStatus("待機中");
+    render();
+    return;
+  }
+
   if (createNewMaze || !state.grid.length) {
     state.grid = createMaze();
   }
@@ -515,6 +597,11 @@ function resetSearch(createNewMaze = false) {
 function stepSearch() {
   if (state.subject === "sudoku") {
     stepSudoku();
+    return;
+  }
+
+  if (state.subject === "knight") {
+    stepKnight();
     return;
   }
 
@@ -560,6 +647,58 @@ function stepSearch() {
   });
 
   setStatus(`${cellLabel(current)} を探索中`);
+  render();
+}
+
+function stepKnight() {
+  if (state.finished || !state.knight) {
+    return;
+  }
+
+  const knight = state.knight;
+  if (!knight.frontier.length) {
+    state.finished = true;
+    state.running = false;
+    setStatus("到達できませんでした。");
+    render();
+    return;
+  }
+
+  const current = state.algorithm === "bfs" ? knight.frontier.shift() : knight.frontier.pop();
+  const currentKey = keyOf(current);
+
+  if (knight.visited.has(currentKey)) {
+    stepKnight();
+    return;
+  }
+
+  knight.current = current;
+  knight.visited.add(currentKey);
+
+  if (current.row === knight.goal.row && current.col === knight.goal.col) {
+    knight.solvedPath = reconstructKnightPath(current);
+    state.finished = true;
+    state.running = false;
+    setStatus("到達しました。");
+    render();
+    return;
+  }
+
+  const neighbors = getKnightNeighbors(current);
+  if (state.algorithm === "dfs") {
+    neighbors.reverse();
+  }
+
+  neighbors.forEach((next) => {
+    const nextKey = keyOf(next);
+    const alreadyQueued = knight.frontier.some((item) => keyOf(item) === nextKey);
+    if (!knight.visited.has(nextKey) && !alreadyQueued) {
+      knight.parents.set(nextKey, currentKey);
+      knight.frontier.push(next);
+    }
+  });
+
+  setStatus(`${cellLabel(current)} から跳べるマスを確認中`);
   render();
 }
 
@@ -640,6 +779,19 @@ function reconstructPath(goal) {
   return path.reverse();
 }
 
+function reconstructKnightPath(goal) {
+  const path = [goal];
+  let cursor = keyOf(goal);
+
+  while (state.knight.parents.has(cursor)) {
+    cursor = state.knight.parents.get(cursor);
+    const [row, col] = cursor.split(",").map(Number);
+    path.push({ row, col });
+  }
+
+  return path.reverse();
+}
+
 function play() {
   if (state.finished) {
     resetSearch(false);
@@ -682,6 +834,9 @@ function setSubject(value) {
   if (state.subject === "sudoku" && !state.sudoku) {
     state.sudoku = createSudokuState(0);
   }
+  if (state.subject === "knight" && !state.knight) {
+    state.knight = createKnightState(0);
+  }
   resetSearch(false);
 }
 
@@ -694,6 +849,12 @@ function render() {
 
   if (state.subject === "sudoku") {
     renderSudoku();
+    renderStructure();
+    return;
+  }
+
+  if (state.subject === "knight") {
+    renderKnight();
     renderStructure();
     return;
   }
@@ -757,10 +918,13 @@ function render() {
 
 function renderSubject() {
   const isMaze = state.subject === "maze";
+  const isSudoku = state.subject === "sudoku";
+  const isKnight = state.subject === "knight";
   els.mazePanel.classList.toggle("hidden", !isMaze);
-  els.sudokuPanel.classList.toggle("hidden", isMaze);
-  els.sudokuSizeField.classList.toggle("hidden", isMaze);
-  els.algorithmTabs.classList.toggle("hidden", !isMaze);
+  els.sudokuPanel.classList.toggle("hidden", !isSudoku);
+  els.knightPanel.classList.toggle("hidden", !isKnight);
+  els.sudokuSizeField.classList.toggle("hidden", !isSudoku);
+  els.algorithmTabs.classList.toggle("hidden", isSudoku);
   els.orderControls.classList.toggle("hidden", !isMaze);
   els.newMazeButton.textContent = isMaze ? "迷路生成" : "盤面変更";
 }
@@ -807,6 +971,62 @@ function renderSudoku() {
   });
 }
 
+function renderKnight() {
+  const knight = state.knight;
+  const frontierKeys = new Set(knight.frontier.map(keyOf));
+  const pathKeys = new Set(knight.solvedPath.map(keyOf));
+  const isBfs = state.algorithm === "bfs";
+
+  els.currentLabel.textContent = "現在";
+  els.visitedLabel.textContent = "探索済み";
+  els.frontierLabel.textContent = "候補";
+  els.pathLabel.textContent = "手数";
+  els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
+  els.structureNote.textContent = isBfs
+    ? "先に見つけた候補から調べるので、最少手数が保証されます。"
+    : "最後に見つけた候補から深く進むので、最少手数は保証されません。";
+  els.currentCell.textContent = knight.current ? cellLabel(knight.current) : "-";
+  els.visitedCount.textContent = knight.visited.size;
+  els.frontierCount.textContent = knight.frontier.length;
+  els.pathLength.textContent = knight.solvedPath.length ? String(knight.solvedPath.length - 1) : "未確定";
+  els.playButton.disabled = state.running;
+  els.pauseButton.disabled = !state.running;
+
+  knight.cells.forEach((cell) => {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    const point = { row, col };
+    const key = keyOf(point);
+    const classNames = ["knight-cell"];
+    let text = "";
+
+    if (knight.visited.has(key)) {
+      classNames.push("is-visited");
+    }
+    if (frontierKeys.has(key)) {
+      classNames.push("is-frontier");
+    }
+    if (pathKeys.has(key)) {
+      classNames.push("is-path");
+    }
+    if (knight.current && keyOf(knight.current) === key && !state.finished) {
+      classNames.push("is-current");
+      text = "N";
+    }
+    if (row === knight.start.row && col === knight.start.col) {
+      classNames.push("is-start");
+      text = "S";
+    }
+    if (row === knight.goal.row && col === knight.goal.col) {
+      classNames.push("is-goal");
+      text = "G";
+    }
+
+    cell.className = classNames.join(" ");
+    cell.textContent = text;
+  });
+}
+
 function renderStructure() {
   els.structureList.innerHTML = "";
   if (state.subject === "sudoku") {
@@ -820,6 +1040,22 @@ function renderStructure() {
       item.textContent = `${labels[step.type] || step.type} ${sudokuCellLabel(step)}=${step.value}`;
       els.structureList.appendChild(item);
     });
+    return;
+  }
+
+  if (state.subject === "knight") {
+    const list = state.algorithm === "bfs" ? state.knight.frontier : [...state.knight.frontier].reverse();
+    list.slice(0, 28).forEach((cell) => {
+      const item = document.createElement("li");
+      item.textContent = cellLabel(cell);
+      els.structureList.appendChild(item);
+    });
+
+    if (list.length > 28) {
+      const item = document.createElement("li");
+      item.textContent = `+${list.length - 28}`;
+      els.structureList.appendChild(item);
+    }
     return;
   }
 
@@ -842,7 +1078,9 @@ function cacheElements() {
     "mazeGrid",
     "mazePanel",
     "sudokuPanel",
+    "knightPanel",
     "sudokuBoard",
+    "knightBoard",
     "subjectSelect",
     "sudokuSizeSelect",
     "sudokuSizeField",
@@ -945,6 +1183,8 @@ function initPage() {
   bindEvents();
   buildMaze();
   buildSudokuBoard();
+  state.knight = createKnightState(0);
+  buildKnightBoard();
   resetSearch(true);
 }
 
