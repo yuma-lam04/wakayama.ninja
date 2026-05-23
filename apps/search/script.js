@@ -659,6 +659,10 @@ function render() {
   });
 
   const isBfs = state.algorithm === "bfs";
+  els.currentLabel.textContent = "現在";
+  els.visitedLabel.textContent = "探索済み";
+  els.frontierLabel.textContent = "候補";
+  els.pathLabel.textContent = "経路長";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
     ? `${ORDER_LABELS[state.orders.bfs]} で同じ距離の候補を入れます。`
@@ -770,6 +774,10 @@ function cacheElements() {
     "dfsOrderSelect",
     "speedSlider",
     "speedValue",
+    "currentLabel",
+    "visitedLabel",
+    "frontierLabel",
+    "pathLabel",
     "currentCell",
     "visitedCount",
     "frontierCount",
