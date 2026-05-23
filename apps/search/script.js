@@ -137,6 +137,20 @@ function getNeighbors(cell, grid = state.grid) {
   ].filter((next) => next && grid[next.row][next.col] !== "wall");
 }
 
+function getTraversalNeighbors(cell) {
+  const neighbors = getNeighbors(cell);
+  if (state.algorithm === "bfs") {
+    return neighbors;
+  }
+
+  return [
+    getCell(cell.row + 1, cell.col),
+    getCell(cell.row, cell.col + 1),
+    getCell(cell.row - 1, cell.col),
+    getCell(cell.row, cell.col - 1),
+  ].filter((next) => next && state.grid[next.row][next.col] !== "wall");
+}
+
 function buildMaze() {
   els.mazeGrid.innerHTML = "";
   state.cells = [];
@@ -223,7 +237,7 @@ function stepSearch() {
     return;
   }
 
-  getNeighbors(current).forEach((next) => {
+  getTraversalNeighbors(current).forEach((next) => {
     const nextKey = keyOf(next);
     const alreadyQueued = state.frontier.some((item) => keyOf(item) === nextKey);
     if (!state.visited.has(nextKey) && !alreadyQueued) {
