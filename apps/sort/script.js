@@ -321,6 +321,7 @@ function updateBogoWarning() {
 }
 
 function updateHeapPanelVisibility() {
+  if (!ui.heapPanel) return;
   ui.heapPanel.classList.toggle("hidden", state.algorithm !== "heap");
 }
 
@@ -635,6 +636,10 @@ function renderChart({ animate }) {
 }
 
 function renderHeapTree() {
+  if (!ui.heapTree || !ui.heapPanel || !ui.heapNote) {
+    return;
+  }
+
   if (state.algorithm !== "heap") {
     ui.heapTree.innerHTML = "";
     return;
