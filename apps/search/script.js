@@ -46,12 +46,12 @@ function createMaze() {
   );
 
   const walls = [
-    [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [7, 5], [8, 5], [9, 5], [10, 5],
-    [3, 2], [3, 3], [3, 4], [3, 7], [3, 8], [3, 9], [3, 10], [3, 11],
-    [1, 12], [2, 12], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12],
-    [6, 2], [6, 3], [6, 4], [6, 6], [6, 7], [6, 8], [6, 9],
-    [9, 8], [10, 8], [11, 8], [8, 9], [8, 10], [8, 11],
-    [10, 12], [10, 13], [10, 14],
+    [2, 2], [2, 3], [2, 4], [2, 5], [2, 8], [2, 9], [2, 10], [2, 11],
+    [3, 5], [4, 5], [5, 5], [6, 5], [8, 5], [9, 5], [10, 5],
+    [4, 2], [4, 3], [4, 8], [4, 9], [4, 10], [4, 13], [4, 14],
+    [6, 7], [6, 8], [6, 9], [6, 10], [6, 11], [6, 13],
+    [7, 2], [7, 3], [7, 4], [8, 9], [9, 9], [10, 9],
+    [9, 11], [9, 12], [9, 13], [10, 13],
   ];
 
   walls.forEach(([row, col]) => {
@@ -61,7 +61,21 @@ function createMaze() {
   addRandomWalls(grid, 18);
   grid[START.row][START.col] = "open";
   grid[GOAL.row][GOAL.col] = "open";
+  ensurePath(grid);
   return grid;
+}
+
+function ensurePath(grid) {
+  const path = [
+    [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7],
+    [2, 7], [3, 7], [4, 7], [5, 7], [5, 8], [5, 9], [5, 10],
+    [5, 11], [5, 12], [6, 12], [7, 12], [8, 12], [8, 13],
+    [8, 14], [8, 15], [9, 15], [10, 15], [11, 15],
+  ];
+
+  path.forEach(([row, col]) => {
+    grid[row][col] = "open";
+  });
 }
 
 function addRandomWalls(grid, count) {
@@ -294,7 +308,6 @@ function render() {
     }
     if (state.current && keyOf(state.current) === key && !state.finished) {
       classNames.push("is-current");
-      text = "今";
     }
     if (row === START.row && col === START.col) {
       classNames.push("is-start");
