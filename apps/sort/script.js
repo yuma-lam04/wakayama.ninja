@@ -557,18 +557,15 @@ function renderChart({ animate }) {
     }
 
     if (state.mode === "mountain") {
-      const showLabel = state.showAllLabels || state.activeIndices.has(index) || state.swapIndices.has(index);
-      if (showLabel) {
-        const label = document.createElement("span");
-        label.className = "bar-label";
-        label.textContent = item.label;
+      const label = document.createElement("span");
+      label.className = "bar-label";
+      label.textContent = item.label;
 
-        const subValue = document.createElement("span");
-        subValue.className = "bar-subvalue";
-        subValue.textContent = `${item.value}m`;
-        label.appendChild(subValue);
-        caption.appendChild(label);
-      }
+      const subValue = document.createElement("span");
+      subValue.className = "bar-subvalue";
+      subValue.textContent = `${item.value}m`;
+      label.appendChild(subValue);
+      caption.appendChild(label);
     } else if (showMikanTag) {
       const tag = document.createElement("span");
       tag.className = "mikan-tag";
