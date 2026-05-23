@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260524-sudoku-render">
+  <link rel="stylesheet" href="style.css?v=20260524-sudoku-size">
 </head>
 <body>
 <!-- PARTIAL:nav active=search -->
@@ -95,6 +95,14 @@
             <select id="subjectSelect">
               <option value="maze">迷路探索</option>
               <option value="sudoku">数独</option>
+            </select>
+          </label>
+          <label class="select-field subject-field hidden" id="sudokuSizeField">
+            <span>数独サイズ</span>
+            <select id="sudokuSizeSelect">
+              <option value="4">4 × 4</option>
+              <option value="6">6 × 6</option>
+              <option value="9" selected>9 × 9</option>
             </select>
           </label>
 
@@ -202,6 +210,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260524-sudoku-render" defer></script>
+  <script src="script.js?v=20260524-sudoku-size" defer></script>
 </body>
 </html>

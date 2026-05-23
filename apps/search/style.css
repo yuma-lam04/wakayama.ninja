@@ -140,7 +140,7 @@ main {
 
 .sudoku-board {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sudoku-size, 9), minmax(0, 1fr));
   aspect-ratio: 1;
   border: 2px solid var(--wa-ink);
   background: var(--wa-ink);
@@ -160,16 +160,15 @@ main {
   transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.sudoku-cell:nth-child(3n) {
+.sudoku-cell.is-box-right {
   border-right-width: 2px;
 }
 
-.sudoku-cell:nth-child(9n) {
+.sudoku-cell.is-row-end {
   border-right-width: 0;
 }
 
-.sudoku-cell:nth-child(n + 19):nth-child(-n + 27),
-.sudoku-cell:nth-child(n + 46):nth-child(-n + 54) {
+.sudoku-cell.is-box-bottom {
   border-bottom-width: 2px;
 }
 

@@ -92,6 +92,7 @@ const state = {
   running: false,
   finished: false,
   speed: 45,
+  sudokuSize: 9,
   sudoku: null,
 };
 
@@ -254,8 +255,55 @@ function buildMaze() {
   }
 }
 
-const SUDOKU_PUZZLES = [
-  [
+const SUDOKU_CONFIGS = {
+  4: {
+    size: 4,
+    boxRows: 2,
+    boxCols: 2,
+    puzzles: [
+      [
+        [1, 0, 0, 4],
+        [0, 4, 1, 0],
+        [0, 1, 4, 0],
+        [4, 0, 0, 1],
+      ],
+      [
+        [0, 0, 3, 4],
+        [3, 4, 0, 0],
+        [0, 0, 4, 3],
+        [4, 3, 0, 0],
+      ],
+    ],
+  },
+  6: {
+    size: 6,
+    boxRows: 2,
+    boxCols: 3,
+    puzzles: [
+      [
+        [1, 0, 0, 4, 0, 6],
+        [0, 5, 6, 0, 2, 0],
+        [2, 0, 0, 5, 0, 1],
+        [0, 6, 1, 0, 3, 0],
+        [3, 0, 5, 0, 0, 2],
+        [0, 1, 0, 3, 4, 0],
+      ],
+      [
+        [0, 2, 0, 4, 5, 0],
+        [4, 0, 6, 0, 0, 3],
+        [0, 3, 4, 0, 6, 0],
+        [5, 0, 0, 2, 0, 4],
+        [0, 4, 5, 0, 1, 0],
+        [6, 0, 0, 3, 0, 5],
+      ],
+    ],
+  },
+  9: {
+    size: 9,
+    boxRows: 3,
+    boxCols: 3,
+    puzzles: [
+      [
     [0, 0, 0, 2, 6, 0, 7, 0, 1],
     [6, 8, 0, 0, 7, 0, 0, 9, 0],
     [1, 9, 0, 0, 0, 4, 5, 0, 0],
@@ -265,8 +313,8 @@ const SUDOKU_PUZZLES = [
     [0, 0, 9, 3, 0, 0, 0, 7, 4],
     [0, 4, 0, 0, 5, 0, 0, 3, 6],
     [7, 0, 3, 0, 1, 8, 0, 0, 0],
-  ],
-  [
+      ],
+      [
     [0, 0, 3, 0, 2, 0, 6, 0, 0],
     [9, 0, 0, 3, 0, 5, 0, 0, 1],
     [0, 0, 1, 8, 0, 6, 4, 0, 0],
@@ -276,19 +324,25 @@ const SUDOKU_PUZZLES = [
     [0, 0, 2, 6, 0, 9, 5, 0, 0],
     [8, 0, 0, 2, 0, 3, 0, 0, 9],
     [0, 0, 5, 0, 1, 0, 3, 0, 0],
-  ],
-];
+      ],
+    ],
+  },
+};
 
 function cloneBoard(board) {
   return board.map((row) => [...row]);
 }
 
 function createSudokuState(puzzleIndex = 0) {
-  const puzzle = cloneBoard(SUDOKU_PUZZLES[puzzleIndex % SUDOKU_PUZZLES.length]);
-  const steps = buildSudokuSteps(puzzle);
+  const config = SUDOKU_CONFIGS[state.sudokuSize];
+  const puzzle = cloneBoard(config.puzzles[puzzleIndex % config.puzzles.length]);
+  const steps = buildSudokuSteps(puzzle, config);
 
   return {
-    puzzleIndex: puzzleIndex % SUDOKU_PUZZLES.length,
+    size: config.size,
+    boxRows: config.boxRows,
+    boxCols: config.boxCols,
+    puzzleIndex: puzzleIndex % config.puzzles.length,
     puzzle,
     board: cloneBoard(puzzle),
     fixed: new Set(getFixedKeys(puzzle)),
@@ -303,8 +357,8 @@ function createSudokuState(puzzleIndex = 0) {
 
 function getFixedKeys(board) {
   const keys = [];
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+  for (let row = 0; row < board.length; row += 1) {
+    for (let col = 0; col < board.length; col += 1) {
       if (board[row][col]) {
         keys.push(`${row},${col}`);
       }
@@ -313,25 +367,27 @@ function getFixedKeys(board) {
   return keys;
 }
 
-function buildSudokuSteps(puzzle) {
+function buildSudokuSteps(puzzle, config) {
   const board = cloneBoard(puzzle);
   const steps = [];
 
-  solveSudoku(board, steps);
-  steps.push({ type: "solved", message: "完成しました。" });
+  const solved = solveSudoku(board, steps, config);
+  steps.push(solved
+    ? { type: "solved", message: "完成しました。" }
+    : { type: "failed", message: "解が見つかりませんでした。" });
   return steps;
 }
 
-function solveSudoku(board, steps) {
-  const cell = findNextEmptyCell(board);
+function solveSudoku(board, steps, config) {
+  const cell = findNextEmptyCell(board, config);
   if (!cell) {
     return true;
   }
 
-  const candidates = getSudokuCandidates(board, cell.row, cell.col);
+  const candidates = getSudokuCandidates(board, cell.row, cell.col, config);
   steps.push({ type: "focus", row: cell.row, col: cell.col, candidates });
 
-  for (let value = 1; value <= 9; value += 1) {
+  for (let value = 1; value <= config.size; value += 1) {
     if (!candidates.includes(value)) {
       steps.push({ type: "conflict", row: cell.row, col: cell.col, value });
       continue;
@@ -340,7 +396,7 @@ function solveSudoku(board, steps) {
     board[cell.row][cell.col] = value;
     steps.push({ type: "try", row: cell.row, col: cell.col, value, candidates });
 
-    if (solveSudoku(board, steps)) {
+    if (solveSudoku(board, steps, config)) {
       return true;
     }
 
@@ -351,9 +407,9 @@ function solveSudoku(board, steps) {
   return false;
 }
 
-function findNextEmptyCell(board) {
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+function findNextEmptyCell(board, config) {
+  for (let row = 0; row < config.size; row += 1) {
+    for (let col = 0; col < config.size; col += 1) {
       if (board[row][col] === 0) {
         return { row, col };
       }
@@ -363,31 +419,33 @@ function findNextEmptyCell(board) {
   return null;
 }
 
-function getSudokuCandidates(board, row, col) {
+function getSudokuCandidates(board, row, col, config) {
   const used = new Set();
-  for (let index = 0; index < 9; index += 1) {
+  for (let index = 0; index < config.size; index += 1) {
     used.add(board[row][index]);
     used.add(board[index][col]);
   }
 
-  const boxRow = Math.floor(row / 3) * 3;
-  const boxCol = Math.floor(col / 3) * 3;
-  for (let r = boxRow; r < boxRow + 3; r += 1) {
-    for (let c = boxCol; c < boxCol + 3; c += 1) {
+  const boxRow = Math.floor(row / config.boxRows) * config.boxRows;
+  const boxCol = Math.floor(col / config.boxCols) * config.boxCols;
+  for (let r = boxRow; r < boxRow + config.boxRows; r += 1) {
+    for (let c = boxCol; c < boxCol + config.boxCols; c += 1) {
       used.add(board[r][c]);
     }
   }
 
-  return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((value) => !used.has(value));
+  return Array.from({ length: config.size }, (_, index) => index + 1).filter((value) => !used.has(value));
 }
 
 function buildSudokuBoard() {
   els.sudokuBoard.innerHTML = "";
+  els.sudokuBoard.style.setProperty("--sudoku-size", state.sudokuSize);
+  const config = SUDOKU_CONFIGS[state.sudokuSize];
 
-  for (let row = 0; row < 9; row += 1) {
-    for (let col = 0; col < 9; col += 1) {
+  for (let row = 0; row < config.size; row += 1) {
+    for (let col = 0; col < config.size; col += 1) {
       const cell = document.createElement("div");
-      cell.className = "sudoku-cell";
+      cell.className = getSudokuCellBaseClasses(row, col, config).join(" ");
       cell.dataset.row = row;
       cell.dataset.col = col;
       cell.setAttribute("role", "gridcell");
@@ -395,6 +453,20 @@ function buildSudokuBoard() {
       els.sudokuBoard.appendChild(cell);
     }
   }
+}
+
+function getSudokuCellBaseClasses(row, col, config) {
+  const classNames = ["sudoku-cell"];
+  if ((col + 1) % config.boxCols === 0) {
+    classNames.push("is-box-right");
+  }
+  if (col + 1 === config.size) {
+    classNames.push("is-row-end");
+  }
+  if ((row + 1) % config.boxRows === 0 && row + 1 !== config.size) {
+    classNames.push("is-box-bottom");
+  }
+  return classNames;
 }
 
 function toggleWall(row, col) {
@@ -420,6 +492,7 @@ function resetSearch(createNewMaze = false) {
   if (state.subject === "sudoku") {
     const nextIndex = createNewMaze && state.sudoku ? state.sudoku.puzzleIndex + 1 : state.sudoku?.puzzleIndex || 0;
     state.sudoku = createSudokuState(nextIndex);
+    buildSudokuBoard();
     state.finished = false;
     setStatus("待機中");
     render();
@@ -538,7 +611,13 @@ function applySudokuStep(step) {
     setStatus(step.message);
   }
 
-  if (step.type !== "focus" && step.type !== "solved") {
+  if (step.type === "failed") {
+    state.finished = true;
+    state.running = false;
+    setStatus(step.message);
+  }
+
+  if (step.type !== "focus" && step.type !== "solved" && step.type !== "failed") {
     state.sudoku.recent.unshift(step);
     state.sudoku.recent = state.sudoku.recent.slice(0, 18);
   }
@@ -680,6 +759,7 @@ function renderSubject() {
   const isMaze = state.subject === "maze";
   els.mazePanel.classList.toggle("hidden", !isMaze);
   els.sudokuPanel.classList.toggle("hidden", isMaze);
+  els.sudokuSizeField.classList.toggle("hidden", isMaze);
   els.algorithmTabs.classList.toggle("hidden", !isMaze);
   els.orderControls.classList.toggle("hidden", !isMaze);
   els.newMazeButton.textContent = isMaze ? "迷路生成" : "盤面変更";
@@ -687,6 +767,7 @@ function renderSubject() {
 
 function renderSudoku() {
   const sudoku = state.sudoku;
+  const config = SUDOKU_CONFIGS[sudoku.size];
   const step = sudoku.currentStep;
 
   els.currentLabel.textContent = "注目マス";
@@ -707,7 +788,7 @@ function renderSudoku() {
     const col = Number(cell.dataset.col);
     const key = `${row},${col}`;
     const value = sudoku.board[row][col];
-    const classNames = ["sudoku-cell"];
+    const classNames = getSudokuCellBaseClasses(row, col, config);
 
     if (sudoku.fixed.has(key)) {
       classNames.push("is-given");
@@ -763,6 +844,8 @@ function cacheElements() {
     "sudokuPanel",
     "sudokuBoard",
     "subjectSelect",
+    "sudokuSizeSelect",
+    "sudokuSizeField",
     "algorithmTabs",
     "orderControls",
     "playButton",
@@ -799,6 +882,11 @@ function cacheElements() {
 
 function bindEvents() {
   els.subjectSelect.addEventListener("change", (event) => setSubject(event.target.value));
+  els.sudokuSizeSelect.addEventListener("change", (event) => {
+    state.sudokuSize = Number(event.target.value);
+    state.sudoku = null;
+    resetSearch(false);
+  });
   document.querySelectorAll('input[name="algorithm"]').forEach((input) => {
     input.addEventListener("change", (event) => setAlgorithm(event.target.value));
   });
