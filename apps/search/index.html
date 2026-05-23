@@ -86,7 +86,10 @@
 
           <div class="order-grid">
             <label class="select-field">
-              <span>BFS 隣接順</span>
+              <span class="field-heading">
+                BFS 隣接順
+                <button class="info-button" type="button" data-info="bfs" aria-label="BFS 隣接順の説明を開く">?</button>
+              </span>
               <select id="bfsOrderSelect">
                 <option value="URDL">上 → 右 → 下 → 左</option>
                 <option value="RDLU">右 → 下 → 左 → 上</option>
@@ -96,7 +99,10 @@
               </select>
             </label>
             <label class="select-field">
-              <span>DFS 優先順</span>
+              <span class="field-heading">
+                DFS 優先順
+                <button class="info-button" type="button" data-info="dfs" aria-label="DFS 優先順の説明を開く">?</button>
+              </span>
               <select id="dfsOrderSelect">
                 <option value="URDL">上 → 右 → 下 → 左</option>
                 <option value="RDLU">右 → 下 → 左 → 上</option>
@@ -156,6 +162,17 @@
       </aside>
     </section>
   </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+      <p class="info-modal-kicker">探索順のカスタム</p>
+      <h2 id="infoModalTitle">隣接順について</h2>
+      <div class="info-modal-body" id="infoModalBody"></div>
+      <button class="btn-primary info-modal-action" id="infoModalAction" type="button">閉じる</button>
+    </section>
+  </div>
 
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->

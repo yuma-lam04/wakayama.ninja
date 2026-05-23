@@ -18,6 +18,51 @@ const ORDER_LABELS = {
   random: "ランダム",
 };
 
+const INFO_CONTENT = {
+  bfs: {
+    title: "BFS 隣接順で変わること",
+    body: `
+      <section>
+        <h3>何が変わるか</h3>
+        <p>BFSは近い距離から順番に広がる探索です。隣接順を変えると、同じ距離にある候補をどの順でQueueへ入れるかが変わります。</p>
+      </section>
+      <section>
+        <h3>特徴</h3>
+        <ul>
+          <li>距離の層ごとに広がる性質は変わりません。</li>
+          <li>最初に見つかる経路は、辺の重みが同じなら最短のままです。</li>
+          <li>同じ距離内の塗られ方や、最後に選ばれる最短経路の見た目が変わります。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>メリット・デメリット</h3>
+        <p>メリットは、BFSの本質を保ったまま見え方の違いを比べられることです。デメリットは、変化がDFSより控えめで、劇的な差には見えにくいことです。</p>
+      </section>
+    `,
+  },
+  dfs: {
+    title: "DFS 優先順で変わること",
+    body: `
+      <section>
+        <h3>何が変わるか</h3>
+        <p>DFSは進める道を深くたどる探索です。優先順を変えると、分岐点でどの方向へ先に潜るかが変わります。</p>
+      </section>
+      <section>
+        <h3>特徴</h3>
+        <ul>
+          <li>外れ道を選ぶと、深く進んでから戻る動きが強く出ます。</li>
+          <li>当たり方向を選ぶと、少ない探索でゴールへ届くことがあります。</li>
+          <li>最短経路は保証しません。見つけた経路は、優先順にかなり左右されます。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>メリット・デメリット</h3>
+        <p>メリットは、探索順の影響が見た目に出やすいことです。デメリットは、優先順がゴール方向と噛み合うとDFSが賢く見えすぎることです。</p>
+      </section>
+    `,
+  },
+};
+
 const state = {
   algorithm: "bfs",
   orders: {
@@ -414,6 +459,12 @@ function cacheElements() {
     "structureTitle",
     "structureNote",
     "structureList",
+    "infoModal",
+    "infoModalBackdrop",
+    "infoModalClose",
+    "infoModalTitle",
+    "infoModalBody",
+    "infoModalAction",
   ].forEach((id) => {
     els[id] = document.getElementById(id);
   });
@@ -432,6 +483,17 @@ function bindEvents() {
     state.orders.dfs = event.target.value;
     resetSearch(false);
   });
+  document.querySelectorAll("[data-info]").forEach((button) => {
+    button.addEventListener("click", () => showInfoModal(button.dataset.info));
+  });
+  els.infoModalBackdrop.addEventListener("click", hideInfoModal);
+  els.infoModalClose.addEventListener("click", hideInfoModal);
+  els.infoModalAction.addEventListener("click", hideInfoModal);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
+      hideInfoModal();
+    }
+  });
   els.playButton.addEventListener("click", play);
   els.pauseButton.addEventListener("click", pause);
   els.stepButton.addEventListener("click", () => {
@@ -444,6 +506,22 @@ function bindEvents() {
     state.speed = Number(event.target.value);
     els.speedValue.textContent = state.speed;
   });
+}
+
+function showInfoModal(type) {
+  const content = INFO_CONTENT[type];
+  if (!content) {
+    return;
+  }
+
+  els.infoModalTitle.textContent = content.title;
+  els.infoModalBody.innerHTML = content.body;
+  els.infoModal.classList.remove("hidden");
+  els.infoModalClose.focus();
+}
+
+function hideInfoModal() {
+  els.infoModal.classList.add("hidden");
 }
 
 function initPage() {
