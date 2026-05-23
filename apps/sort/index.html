@@ -108,6 +108,7 @@
             <option value="shell">シェルソート</option>
             <option value="merge">マージソート</option>
             <option value="quick">クイックソート</option>
+            <option value="heap">ヒープソート</option>
             <option value="bogo">ボゴソート</option>
           </select>
         </label>
@@ -208,6 +209,16 @@
         </div>
         <div class="chart-bars" id="chartBars" aria-live="polite"></div>
       </div>
+
+      <section class="heap-panel hidden" id="heapPanel" aria-label="ヒープ木">
+        <div class="heap-heading">
+          <div>
+            <h3>ヒープ木</h3>
+            <p id="heapNote">配列の親子関係を木で表示します。</p>
+          </div>
+        </div>
+        <div class="heap-tree" id="heapTree" aria-live="polite"></div>
+      </section>
     </section>
   </main>
 

@@ -80,6 +80,12 @@ const ALGORITHM_INFO = {
     average: "O(n log n)",
     worst: "O(n<sup>2</sup>)"
   },
+  heap: {
+    title: "ヒープソート",
+    summary: "配列を親子関係のあるヒープ木として整え、根を端へ取り出しながら並べ替えるソートです。",
+    average: "O(n log n)",
+    worst: "O(n log n)"
+  },
   bogo: {
     title: "ボゴソート",
     summary: "並びが整うまで運任せでシャッフルし続ける、説明するとだいたい止められるソートです。",
@@ -108,6 +114,7 @@ const state = {
   swapIndices: new Set(),
   sortedIndices: new Set(),
   pivotIndex: null,
+  heapSize: 0,
   showAllLabels: false
 };
 
@@ -157,6 +164,7 @@ function resetStepState() {
   state.swapIndices = new Set();
   state.sortedIndices = new Set();
   state.pivotIndex = null;
+  state.heapSize = 0;
   state.showAllLabels = false;
   clearScheduledWork();
 }
@@ -200,6 +208,9 @@ function cacheDom() {
   ui.statusText = document.getElementById("statusText");
   ui.chartBars = document.getElementById("chartBars");
   ui.chartNote = document.getElementById("chartNote");
+  ui.heapPanel = document.getElementById("heapPanel");
+  ui.heapTree = document.getElementById("heapTree");
+  ui.heapNote = document.getElementById("heapNote");
 }
 
 function bindEvents() {
@@ -259,6 +270,7 @@ function syncControls() {
   ui.speedValue.textContent = String(state.speed);
   ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
   ui.chartNote.textContent = getChartNote();
+  updateHeapPanelVisibility();
   updateAlgorithmInfo();
   updateBogoWarning();
   updateButtons();
@@ -274,6 +286,12 @@ function updateAlgorithmInfo() {
 }
 
 function getChartNote() {
+  if (state.algorithm === "heap") {
+    return state.order === "desc"
+      ? "棒グラフは配列順、下の木は最小ヒープとしての親子関係を表示します。"
+      : "棒グラフは配列順、下の木は最大ヒープとしての親子関係を表示します。";
+  }
+
   if (state.mode === "mountain") {
     return state.order === "desc"
       ? "標高が高い山ほど左へ移動します。"
@@ -302,6 +320,10 @@ function updateBogoWarning() {
   ui.bogoWarning.classList.toggle("hidden", !show);
 }
 
+function updateHeapPanelVisibility() {
+  ui.heapPanel.classList.toggle("hidden", state.algorithm !== "heap");
+}
+
 function handleStart() {
   if (state.running) {
     return;
@@ -327,6 +349,7 @@ function handleStart() {
   state.swapIndices = new Set();
   state.sortedIndices = new Set();
   state.pivotIndex = null;
+  state.heapSize = state.algorithm === "heap" ? state.items.length : 0;
   state.showAllLabels = false;
   updateButtons();
   updateCounters();
@@ -357,6 +380,7 @@ function stopAndKeepCurrent() {
   state.swapIndices = new Set();
   state.sortedIndices = new Set();
   state.pivotIndex = null;
+  state.heapSize = 0;
   state.showAllLabels = false;
   updateButtons();
   updateCounters();
@@ -386,6 +410,7 @@ function finishSort() {
   state.swapIndices = new Set();
   state.sortedIndices = new Set(state.items.map((_, index) => index));
   state.pivotIndex = null;
+  state.heapSize = 0;
   state.showAllLabels = state.mode === "mountain";
   updateButtons();
   updateCounters();
@@ -503,6 +528,10 @@ function applyStep(step) {
     state.pivotIndex = null;
   }
 
+  if (typeof step.heapSize === "number") {
+    state.heapSize = step.heapSize;
+  }
+
   updateCounters();
 }
 
@@ -511,7 +540,9 @@ function renderAll(options) {
   updateButtons();
   updateCounters();
   updateBogoWarning();
+  ui.chartNote.textContent = getChartNote();
   renderChart(options);
+  renderHeapTree();
 }
 
 function renderChart({ animate }) {
@@ -603,6 +634,54 @@ function renderChart({ animate }) {
   });
 }
 
+function renderHeapTree() {
+  if (state.algorithm !== "heap") {
+    ui.heapTree.innerHTML = "";
+    return;
+  }
+
+  updateHeapPanelVisibility();
+  const heapSize = state.status === "done" ? 0 : (state.heapSize || state.items.length);
+  ui.heapNote.textContent = heapSize > 0
+    ? `ヒープとして扱う範囲は先頭から${heapSize}個です。`
+    : "すべての要素が確定済みです。";
+  ui.heapTree.innerHTML = "";
+
+  const levels = Math.ceil(Math.log2(state.items.length + 1));
+  for (let level = 0; level < levels; level += 1) {
+    const row = document.createElement("div");
+    row.className = "heap-level";
+    row.style.gridTemplateColumns = `repeat(${2 ** level}, minmax(0, 1fr))`;
+
+    const start = (2 ** level) - 1;
+    const end = Math.min((2 ** (level + 1)) - 2, state.items.length - 1);
+    for (let index = start; index <= end; index += 1) {
+      const item = state.items[index];
+      const node = document.createElement("div");
+      node.className = "heap-node";
+      if (index >= heapSize) node.classList.add("is-outside-heap");
+      if (state.activeIndices.has(index)) node.classList.add("is-compare");
+      if (state.swapIndices.has(index)) node.classList.add("is-swap");
+      if (state.sortedIndices.has(index)) node.classList.add("is-sorted");
+
+      const value = document.createElement("span");
+      value.className = "heap-value";
+      value.textContent = state.mode === "mountain" ? `${item.value}m` : String(item.value);
+      node.appendChild(value);
+
+      if (state.mode === "mountain") {
+        const label = document.createElement("span");
+        label.className = "heap-label";
+        label.textContent = item.label;
+        node.appendChild(label);
+      }
+
+      row.appendChild(node);
+    }
+    ui.heapTree.appendChild(row);
+  }
+}
+
 function shouldSwapAdjacent(left, right) {
   return state.order === "desc"
     ? left.value < right.value
@@ -627,6 +706,12 @@ function shouldPlaceBeforePivot(itemValue, pivotValue) {
     : itemValue < pivotValue;
 }
 
+function shouldPromoteInHeap(current, candidate) {
+  return state.order === "desc"
+    ? candidate.value < current.value
+    : candidate.value > current.value;
+}
+
 function isSortedOrder(left, right) {
   return state.order === "desc"
     ? left.value >= right.value
@@ -649,6 +734,8 @@ function createGenerator(name, items) {
       return mergeSort(items);
     case "quick":
       return quickSort(items);
+    case "heap":
+      return heapSort(items);
     case "bogo":
       return bogoSort(items);
     case "bubble":
@@ -920,6 +1007,58 @@ function* quickSortRange(items, low, high) {
   yield { type: "sorted", indices: [pivotIndex] };
   yield* quickSortRange(items, low, pivotIndex - 1);
   yield* quickSortRange(items, pivotIndex + 1, high);
+}
+
+function* heapSort(items) {
+  let heapSize = items.length;
+
+  for (let start = Math.floor(heapSize / 2) - 1; start >= 0; start -= 1) {
+    yield* siftDown(items, start, heapSize);
+  }
+
+  for (let end = items.length - 1; end > 0; end -= 1) {
+    [items[0], items[end]] = [items[end], items[0]];
+    heapSize -= 1;
+    yield { type: "swap", indices: [0, end], heapSize };
+    yield { type: "sorted", indices: [end], heapSize };
+    yield* siftDown(items, 0, heapSize);
+  }
+
+  if (items.length > 0) {
+    yield { type: "sorted", indices: [0], heapSize: 0 };
+  }
+}
+
+function* siftDown(items, start, heapSize) {
+  let root = start;
+
+  while (true) {
+    const left = (root * 2) + 1;
+    const right = left + 1;
+    let selected = root;
+
+    if (left < heapSize) {
+      yield { type: "compare", indices: [selected, left], heapSize };
+      if (shouldPromoteInHeap(items[selected], items[left])) {
+        selected = left;
+      }
+    }
+
+    if (right < heapSize) {
+      yield { type: "compare", indices: [selected, right], heapSize };
+      if (shouldPromoteInHeap(items[selected], items[right])) {
+        selected = right;
+      }
+    }
+
+    if (selected === root) {
+      return;
+    }
+
+    [items[root], items[selected]] = [items[selected], items[root]];
+    yield { type: "swap", indices: [root, selected], heapSize };
+    root = selected;
+  }
 }
 
 function* partition(items, low, high) {

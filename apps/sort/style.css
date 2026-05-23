@@ -456,6 +456,87 @@ main {
   letter-spacing: 0.08em;
 }
 
+.heap-panel {
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--wa-gray-light);
+}
+
+.heap-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.85rem;
+}
+
+.heap-heading h3 {
+  margin-bottom: 0.15rem;
+  font-size: 1rem;
+}
+
+.heap-heading p {
+  color: var(--wa-ink-light);
+  font-size: 0.84rem;
+}
+
+.heap-tree {
+  display: grid;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.2rem 0 0.45rem;
+}
+
+.heap-level {
+  display: grid;
+  gap: 0.45rem;
+  min-width: max(42rem, 100%);
+}
+
+.heap-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 3.2rem;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid rgba(26, 26, 26, 0.08);
+  border-radius: 6px;
+  background: var(--wa-orange-pale);
+  color: var(--wa-ink);
+  text-align: center;
+}
+
+.heap-node.is-compare {
+  background: var(--wa-sea-light);
+  border-color: rgba(43, 122, 158, 0.28);
+}
+
+.heap-node.is-swap {
+  background: #fff0f0;
+  border-color: rgba(224, 80, 80, 0.4);
+}
+
+.heap-node.is-sorted,
+.heap-node.is-outside-heap {
+  background: var(--wa-green-light);
+  border-color: rgba(74, 124, 89, 0.24);
+}
+
+.heap-value {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.heap-label {
+  max-width: 100%;
+  color: var(--wa-ink-light);
+  font-size: 0.66rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 900px) {
   .control-grid,
   .algorithm-meta,
@@ -505,6 +586,23 @@ main {
 
   .bar-label {
     max-width: 5rem;
+    font-size: 0.58rem;
+  }
+
+  .heap-level {
+    min-width: 36rem;
+  }
+
+  .heap-node {
+    min-height: 2.8rem;
+    padding: 0.3rem 0.32rem;
+  }
+
+  .heap-value {
+    font-size: 0.72rem;
+  }
+
+  .heap-label {
     font-size: 0.58rem;
   }
 }
