@@ -84,6 +84,29 @@
             </label>
           </div>
 
+          <div class="order-grid">
+            <label class="select-field">
+              <span>BFS 隣接順</span>
+              <select id="bfsOrderSelect">
+                <option value="URDL">上 → 右 → 下 → 左</option>
+                <option value="RDLU">右 → 下 → 左 → 上</option>
+                <option value="DRUL">下 → 右 → 上 → 左</option>
+                <option value="LURD">左 → 上 → 右 → 下</option>
+                <option value="random">ランダム</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>DFS 優先順</span>
+              <select id="dfsOrderSelect">
+                <option value="URDL">上 → 右 → 下 → 左</option>
+                <option value="RDLU">右 → 下 → 左 → 上</option>
+                <option value="DRUL">下 → 右 → 上 → 左</option>
+                <option value="LURD">左 → 上 → 右 → 下</option>
+                <option value="random">ランダム</option>
+              </select>
+            </label>
+          </div>
+
           <div class="button-grid">
             <button class="btn-primary" id="playButton" type="button">再生</button>
             <button class="action-button" id="pauseButton" type="button">一時停止</button>

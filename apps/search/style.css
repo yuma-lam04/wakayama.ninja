@@ -210,6 +210,31 @@ main {
   color: var(--wa-white);
 }
 
+.order-grid {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.select-field {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--wa-ink-light);
+  font-size: 0.82rem;
+}
+
+.select-field select {
+  width: 100%;
+  appearance: none;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 4px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  min-height: 2.55rem;
+  padding: 0.55rem 0.7rem;
+}
+
 .button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

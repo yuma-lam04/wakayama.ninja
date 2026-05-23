@@ -3,8 +3,27 @@ const HEIGHT = 13;
 const START = { row: 1, col: 1 };
 const GOAL = { row: 11, col: 15 };
 
+const DIRECTIONS = {
+  U: { row: -1, col: 0 },
+  R: { row: 0, col: 1 },
+  D: { row: 1, col: 0 },
+  L: { row: 0, col: -1 },
+};
+
+const ORDER_LABELS = {
+  URDL: "上 → 右 → 下 → 左",
+  RDLU: "右 → 下 → 左 → 上",
+  DRUL: "下 → 右 → 上 → 左",
+  LURD: "左 → 上 → 右 → 下",
+  random: "ランダム",
+};
+
 const state = {
   algorithm: "bfs",
+  orders: {
+    bfs: "URDL",
+    dfs: "URDL",
+  },
   grid: [],
   cells: [],
   frontier: [],
@@ -129,26 +148,28 @@ function hasPath(grid) {
 }
 
 function getNeighbors(cell, grid = state.grid) {
-  return [
-    getCell(cell.row - 1, cell.col),
-    getCell(cell.row, cell.col + 1),
-    getCell(cell.row + 1, cell.col),
-    getCell(cell.row, cell.col - 1),
-  ].filter((next) => next && grid[next.row][next.col] !== "wall");
+  return getOrderedNeighbors(cell, "URDL", grid);
 }
 
 function getTraversalNeighbors(cell) {
-  const neighbors = getNeighbors(cell);
-  if (state.algorithm === "bfs") {
-    return neighbors;
+  const orderKey = state.orders[state.algorithm];
+  const neighbors = getOrderedNeighbors(cell, orderKey);
+
+  if (state.algorithm === "dfs") {
+    return neighbors.reverse();
   }
 
-  return [
-    getCell(cell.row + 1, cell.col),
-    getCell(cell.row, cell.col + 1),
-    getCell(cell.row - 1, cell.col),
-    getCell(cell.row, cell.col - 1),
-  ].filter((next) => next && state.grid[next.row][next.col] !== "wall");
+  return neighbors;
+}
+
+function getOrderedNeighbors(cell, orderKey, grid = state.grid) {
+  const order = orderKey === "random" ? shuffle(Object.keys(DIRECTIONS)) : orderKey.split("");
+  return order
+    .map((direction) => {
+      const offset = DIRECTIONS[direction];
+      return getCell(cell.row + offset.row, cell.col + offset.col);
+    })
+    .filter((next) => next && grid[next.row][next.col] !== "wall");
 }
 
 function buildMaze() {
@@ -345,7 +366,9 @@ function render() {
 
   const isBfs = state.algorithm === "bfs";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
-  els.structureNote.textContent = isBfs ? "先に入ったセルから取り出します。" : "最後に入ったセルから取り出します。";
+  els.structureNote.textContent = isBfs
+    ? `${ORDER_LABELS[state.orders.bfs]} で同じ距離の候補を入れます。`
+    : `${ORDER_LABELS[state.orders.dfs]} を優先して深く進みます。`;
   els.currentCell.textContent = state.current ? cellLabel(state.current) : "-";
   els.visitedCount.textContent = state.visited.size;
   els.frontierCount.textContent = state.frontier.length;
@@ -379,6 +402,8 @@ function cacheElements() {
     "stepButton",
     "resetButton",
     "newMazeButton",
+    "bfsOrderSelect",
+    "dfsOrderSelect",
     "speedSlider",
     "speedValue",
     "currentCell",
@@ -399,6 +424,14 @@ function bindEvents() {
     input.addEventListener("change", (event) => setAlgorithm(event.target.value));
   });
 
+  els.bfsOrderSelect.addEventListener("change", (event) => {
+    state.orders.bfs = event.target.value;
+    resetSearch(false);
+  });
+  els.dfsOrderSelect.addEventListener("change", (event) => {
+    state.orders.dfs = event.target.value;
+    resetSearch(false);
+  });
   els.playButton.addEventListener("click", play);
   els.pauseButton.addEventListener("click", pause);
   els.stepButton.addEventListener("click", () => {
