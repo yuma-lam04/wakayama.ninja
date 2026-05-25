@@ -22,34 +22,34 @@ const ISLAND_WIDTH = 12;
 const ISLAND_HEIGHT = 8;
 const ISLAND_SCENARIOS = [
   [
-    "001110000100",
-    "001010000100",
-    "000000111000",
-    "110000101000",
-    "010000000011",
-    "000111000010",
-    "000101000000",
-    "100000011100",
+    "111110000100",
+    "100010000100",
+    "111011111000",
+    "001000101000",
+    "111110101011",
+    "100000101010",
+    "101111101000",
+    "111000001110",
   ],
   [
-    "110000010000",
-    "010011010110",
+    "000111111000",
+    "010100001000",
+    "010111101110",
+    "010000100010",
+    "011111111010",
     "000001000010",
-    "001100000000",
-    "001000111000",
-    "000000101000",
-    "111000000011",
-    "001000010010",
+    "111001011110",
+    "001000010000",
   ],
   [
-    "000111000000",
-    "010001001110",
-    "010000001010",
-    "000110000000",
-    "100010111000",
-    "100000001000",
-    "001110000011",
-    "000000010001",
+    "111000001110",
+    "101011101010",
+    "111010101010",
+    "001110101000",
+    "001000111110",
+    "111111000010",
+    "100001011110",
+    "111101010000",
   ],
 ];
 
@@ -406,7 +406,10 @@ function createIslandState(scenarioIndex = 0) {
     cells: [],
     frontier: [],
     visited: new Set(),
+    scannedWater: new Set(),
+    islandLabels: new Map(),
     current: null,
+    scanCurrent: null,
     islandCount: 0,
     activeIsland: 0,
     scanIndex: 0,
@@ -846,20 +849,37 @@ function stepIsland() {
 
   const island = state.island;
   if (!island.frontier.length) {
-    const start = findNextIslandStart();
-    if (!start) {
+    const scan = getNextIslandScanCell();
+    island.scanCurrent = scan;
+    island.current = null;
+
+    if (!scan) {
       state.finished = true;
       state.running = false;
-      island.current = null;
+      island.scanCurrent = null;
       setStatus(`島は ${island.islandCount} 個でした。`);
+      render();
+      return;
+    }
+
+    const scanKey = keyOf(scan);
+    if (island.grid[scan.row][scan.col] !== "land") {
+      island.scannedWater.add(scanKey);
+      setStatus(`${cellLabel(scan)} は水。次を確認します。`);
+      render();
+      return;
+    }
+
+    if (island.visited.has(scanKey)) {
+      setStatus(`${cellLabel(scan)} は調査済みの島です。`);
       render();
       return;
     }
 
     island.islandCount += 1;
     island.activeIsland = island.islandCount;
-    island.frontier.push(start);
-    island.recent.unshift({ type: "発見", label: `島 ${island.islandCount}`, cell: start });
+    island.frontier.push(scan);
+    island.recent.unshift({ type: "発見", label: `島 ${island.islandCount}`, cell: scan });
     island.recent = island.recent.slice(0, 18);
     setStatus(`新しい島 ${island.islandCount} を発見。`);
     render();
@@ -875,7 +895,9 @@ function stepIsland() {
   }
 
   island.current = current;
+  island.scanCurrent = null;
   island.visited.add(currentKey);
+  island.islandLabels.set(currentKey, island.activeIsland);
 
   const neighbors = getIslandNeighbors(current);
   if (state.algorithm === "dfs") {
@@ -896,20 +918,17 @@ function stepIsland() {
   render();
 }
 
-function findNextIslandStart() {
+function getNextIslandScanCell() {
   const island = state.island;
 
-  for (let index = island.scanIndex; index < ISLAND_WIDTH * ISLAND_HEIGHT; index += 1) {
-    const row = Math.floor(index / ISLAND_WIDTH);
-    const col = index % ISLAND_WIDTH;
-    const cell = { row, col };
-    island.scanIndex = index + 1;
-    if (island.grid[row][col] === "land" && !island.visited.has(keyOf(cell))) {
-      return cell;
-    }
+  if (island.scanIndex >= ISLAND_WIDTH * ISLAND_HEIGHT) {
+    return null;
   }
 
-  return null;
+  const row = Math.floor(island.scanIndex / ISLAND_WIDTH);
+  const col = island.scanIndex % ISLAND_WIDTH;
+  island.scanIndex += 1;
+  return { row, col };
 }
 
 function stepSudoku() {
@@ -1261,7 +1280,7 @@ function renderIsland() {
   els.structureNote.textContent = isBfs
     ? "見つけた順に同じ島の陸地を調べます。"
     : "最後に見つけた陸地から深く同じ島をたどります。";
-  els.currentCell.textContent = island.current ? cellLabel(island.current) : "-";
+  els.currentCell.textContent = island.current ? cellLabel(island.current) : island.scanCurrent ? cellLabel(island.scanCurrent) : "-";
   els.visitedCount.textContent = island.visited.size;
   els.frontierCount.textContent = island.frontier.length;
   els.pathLength.textContent = island.islandCount;
@@ -1279,11 +1298,19 @@ function renderIsland() {
     if (island.grid[row][col] === "land") {
       classNames.push("is-land");
     }
+    if (island.scannedWater.has(key)) {
+      classNames.push("is-scanned");
+    }
     if (island.visited.has(key)) {
       classNames.push("is-visited");
+      text = String(island.islandLabels.get(key) || "");
     }
     if (frontierKeys.has(key)) {
       classNames.push("is-frontier");
+      text = "?";
+    }
+    if (island.scanCurrent && keyOf(island.scanCurrent) === key && !state.finished) {
+      classNames.push("is-scan-current");
     }
     if (island.current && keyOf(island.current) === key && !state.finished) {
       classNames.push("is-current");
@@ -1336,6 +1363,12 @@ function renderStructure() {
         els.structureList.appendChild(item);
       });
       return;
+    }
+
+    if (state.island.scanCurrent) {
+      const item = document.createElement("li");
+      item.textContent = `走査 ${cellLabel(state.island.scanCurrent)}`;
+      els.structureList.appendChild(item);
     }
 
     state.island.recent.forEach((entry) => {
