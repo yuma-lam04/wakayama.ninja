@@ -18,6 +18,62 @@ const KNIGHT_SCENARIOS = [
   { start: { row: 2, col: 0 }, goal: { row: 0, col: 0 } },
   { start: { row: 7, col: 7 }, goal: { row: 1, col: 3 } },
 ];
+const TREE_SIZES = {
+  small: { levels: [1, 3, 6], label: "小" },
+  medium: { levels: [1, 3, 7, 10], label: "中" },
+  large: { levels: [1, 4, 9, 14, 18], label: "大" },
+};
+const TREE_LABELS = [
+  "柑橘",
+  "温州みかん",
+  "紀州みかん",
+  "橙",
+  "清見",
+  "不知火",
+  "はるみ",
+  "ポンカン",
+  "伊予柑",
+  "甘夏",
+  "八朔",
+  "日向夏",
+  "三宝柑",
+  "じゃばら",
+  "せとか",
+  "はるか",
+  "レモン",
+  "すだち",
+  "ゆず",
+  "かぼす",
+  "ネーブル",
+  "ブラッドオレンジ",
+  "グレープフルーツ",
+  "文旦",
+  "河内晩柑",
+  "カラマンダリン",
+  "南津海",
+  "麗紅",
+  "津之輝",
+  "西之香",
+  "たまみ",
+  "春峰",
+  "黄金柑",
+  "アンコール",
+  "マーコット",
+  "カラタチ",
+  "ベルガモット",
+  "ライム",
+  "シークワーサー",
+  "オロブランコ",
+  "晩白柚",
+  "スイートスプリング",
+  "紅まどんな",
+  "甘平",
+  "媛小春",
+  "きよみず",
+  "まりひめ",
+  "あすみ",
+  "津之望",
+];
 const ISLAND_WIDTH = 12;
 const ISLAND_HEIGHT = 8;
 const ISLAND_SCENARIOS = [
@@ -65,6 +121,10 @@ const SUBJECTS = {
   knight: {
     title: "Queue",
     note: "ナイトが次に行けるマスを候補として持ちます。",
+  },
+  tree: {
+    title: "Queue",
+    note: "木の子ノードを候補として持ちます。",
   },
   island: {
     title: "Queue",
@@ -158,6 +218,24 @@ const INFO_CONTENT = {
       </section>
     `,
   },
+  tree: {
+    kicker: "題材の説明",
+    title: "木構造探索について",
+    body: `
+      <section>
+        <h3>木構造とは</h3>
+        <p>ひとつの根から枝分かれしていくデータ構造です。このページでは、柑橘の系統樹のような親子関係を持つデータから、指定した名前を探します。</p>
+      </section>
+      <section>
+        <h3>BFSとDFSの違い</h3>
+        <ul>
+          <li>BFSは浅い階層から順に確認します。根に近いデータを探すときや、最短の親子ステップを知りたいときに向いています。</li>
+          <li>DFSはひとつの枝を奥まで確認します。深い場所にあるデータへ早く届くこともありますが、別の枝にあると遠回りになります。</li>
+          <li>木が大きくなるほど、QueueとStackの候補のたまり方の違いが見えやすくなります。</li>
+        </ul>
+      </section>
+    `,
+  },
 };
 
 const state = {
@@ -179,8 +257,10 @@ const state = {
   finished: false,
   speed: 45,
   sudokuSize: 9,
+  treeSize: "medium",
   sudoku: null,
   knight: null,
+  tree: null,
   island: null,
 };
 
@@ -195,6 +275,10 @@ function getDelay() {
 
   if (state.subject === "knight") {
     return Math.max(25, 270 - state.speed * 2.45);
+  }
+
+  if (state.subject === "tree") {
+    return Math.max(25, 300 - state.speed * 2.7);
   }
 
   if (state.subject === "island") {
@@ -396,6 +480,127 @@ function buildKnightBoard() {
       state.knight.cells.push(button);
     }
   }
+}
+
+function createTreeState(sizeKey = state.treeSize, targetId = null) {
+  const config = TREE_SIZES[sizeKey] || TREE_SIZES.medium;
+  const nodes = [];
+  const levels = [];
+  let labelIndex = 0;
+
+  config.levels.forEach((count, depth) => {
+    const level = [];
+    for (let index = 0; index < count; index += 1) {
+      const id = `tree-${depth}-${index}`;
+      const node = {
+        id,
+        label: TREE_LABELS[labelIndex % TREE_LABELS.length],
+        depth,
+        index,
+        parentId: null,
+        children: [],
+      };
+      labelIndex += 1;
+      nodes.push(node);
+      level.push(node);
+    }
+    levels.push(level);
+  });
+
+  for (let depth = 1; depth < levels.length; depth += 1) {
+    const parents = levels[depth - 1];
+    levels[depth].forEach((node, index) => {
+      const parent = parents[Math.min(parents.length - 1, Math.floor(index * parents.length / levels[depth].length))];
+      node.parentId = parent.id;
+      parent.children.push(node.id);
+    });
+  }
+
+  const maxDepth = levels.length - 1;
+  nodes.forEach((node) => {
+    const level = levels[node.depth];
+    node.x = ((node.index + 1) / (level.length + 1)) * 100;
+    node.y = maxDepth === 0 ? 50 : 8 + (node.depth / maxDepth) * 84;
+  });
+
+  const fallbackTarget = nodes[Math.max(1, Math.floor(nodes.length * 0.72))]?.id || nodes[0].id;
+  const selectedTarget = nodes.some((node) => node.id === targetId) ? targetId : fallbackTarget;
+
+  return {
+    sizeKey,
+    nodes,
+    nodeMap: new Map(nodes.map((node) => [node.id, node])),
+    rootId: nodes[0].id,
+    targetId: selectedTarget,
+    frontier: [nodes[0].id],
+    visited: new Set(),
+    parents: new Map(),
+    currentId: null,
+    foundPath: [],
+    recent: [],
+  };
+}
+
+function populateTreeTargets() {
+  if (!state.tree || !els.treeTargetSelect) {
+    return;
+  }
+
+  els.treeTargetSelect.innerHTML = "";
+  state.tree.nodes
+    .filter((node) => node.id !== state.tree.rootId)
+    .forEach((node) => {
+      const option = document.createElement("option");
+      option.value = node.id;
+      option.textContent = `${node.label} (${node.depth + 1}層)`;
+      els.treeTargetSelect.appendChild(option);
+    });
+  els.treeTargetSelect.value = state.tree.targetId;
+}
+
+function buildTreeBoard() {
+  els.treeBoard.innerHTML = "";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.classList.add("tree-edges");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  state.tree.nodes.forEach((node) => {
+    if (!node.parentId) {
+      return;
+    }
+    const parent = state.tree.nodeMap.get(node.parentId);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.classList.add("tree-edge");
+    line.dataset.from = parent.id;
+    line.dataset.to = node.id;
+    line.setAttribute("x1", parent.x);
+    line.setAttribute("y1", parent.y);
+    line.setAttribute("x2", node.x);
+    line.setAttribute("y2", node.y);
+    svg.appendChild(line);
+  });
+
+  els.treeBoard.appendChild(svg);
+  state.tree.nodes.forEach((node) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tree-node";
+    button.dataset.id = node.id;
+    button.style.left = `${node.x}%`;
+    button.style.top = `${node.y}%`;
+    button.textContent = node.label;
+    button.setAttribute("aria-label", `${node.label} ${node.depth + 1}層`);
+    button.addEventListener("click", () => {
+      if (state.running) {
+        return;
+      }
+      state.tree.targetId = node.id;
+      els.treeTargetSelect.value = node.id;
+      resetSearch(false);
+    });
+    els.treeBoard.appendChild(button);
+  });
 }
 
 function createIslandState(scenarioIndex = 0) {
@@ -710,6 +915,36 @@ function resetSearch(createNewMaze = false) {
     return;
   }
 
+  if (state.subject === "tree") {
+    const targetId = createNewMaze ? null : state.tree?.targetId || els.treeTargetSelect.value;
+    state.tree = createTreeState(state.treeSize, targetId);
+    populateTreeTargets();
+    buildTreeBoard();
+    state.finished = false;
+    setStatus("待機中");
+    render();
+    return;
+  }
+
+  if (state.subject === "tree") {
+    const list = state.algorithm === "bfs" ? state.tree.frontier : [...state.tree.frontier].reverse();
+    list.slice(0, 28).forEach((id) => {
+      const node = state.tree.nodeMap.get(id);
+      const item = document.createElement("li");
+      item.textContent = node ? node.label : id;
+      els.structureList.appendChild(item);
+    });
+
+    if (!list.length) {
+      state.tree.recent.forEach((node) => {
+        const item = document.createElement("li");
+        item.textContent = node.label;
+        els.structureList.appendChild(item);
+      });
+    }
+    return;
+  }
+
   if (state.subject === "island") {
     const nextIndex = createNewMaze && state.island ? state.island.scenarioIndex + 1 : state.island?.scenarioIndex || 0;
     state.island = createIslandState(nextIndex);
@@ -741,6 +976,11 @@ function stepSearch() {
 
   if (state.subject === "knight") {
     stepKnight();
+    return;
+  }
+
+  if (state.subject === "tree") {
+    stepTree();
     return;
   }
 
@@ -844,6 +1084,69 @@ function stepKnight() {
 
   setStatus(`${cellLabel(current)} から跳べるマスを確認中`);
   render();
+}
+
+function stepTree() {
+  if (state.finished || !state.tree) {
+    return;
+  }
+
+  const tree = state.tree;
+  if (!tree.frontier.length) {
+    state.finished = true;
+    state.running = false;
+    setStatus("見つかりませんでした。");
+    render();
+    return;
+  }
+
+  const currentId = state.algorithm === "bfs" ? tree.frontier.shift() : tree.frontier.pop();
+  if (tree.visited.has(currentId)) {
+    stepTree();
+    return;
+  }
+
+  const current = tree.nodeMap.get(currentId);
+  tree.currentId = currentId;
+  tree.visited.add(currentId);
+  tree.recent.unshift(current);
+  tree.recent = tree.recent.slice(0, 18);
+
+  if (currentId === tree.targetId) {
+    tree.foundPath = reconstructTreePath(currentId);
+    state.finished = true;
+    state.running = false;
+    setStatus(`${current.label} を見つけました。`);
+    render();
+    return;
+  }
+
+  const children = current.children.map((id) => tree.nodeMap.get(id)).filter(Boolean);
+  if (state.algorithm === "dfs") {
+    children.reverse();
+  }
+
+  children.forEach((child) => {
+    if (!tree.visited.has(child.id) && !tree.frontier.includes(child.id)) {
+      tree.parents.set(child.id, currentId);
+      tree.frontier.push(child.id);
+    }
+  });
+
+  setStatus(`${current.label} を確認中`);
+  render();
+}
+
+function reconstructTreePath(targetId) {
+  const path = [targetId];
+  let cursor = targetId;
+
+  while (state.tree.parents.has(cursor)) {
+    cursor = state.tree.parents.get(cursor);
+    path.push(cursor);
+  }
+
+  return path.reverse();
 }
 
 function stepIsland() {
@@ -1070,6 +1373,10 @@ function setSubject(value) {
   if (state.subject === "knight" && !state.knight) {
     state.knight = createKnightState(0);
   }
+  if (state.subject === "tree" && !state.tree) {
+    state.tree = createTreeState(state.treeSize);
+    populateTreeTargets();
+  }
   if (state.subject === "island" && !state.island) {
     state.island = createIslandState(0);
   }
@@ -1091,6 +1398,12 @@ function render() {
 
   if (state.subject === "knight") {
     renderKnight();
+    renderStructure();
+    return;
+  }
+
+  if (state.subject === "tree") {
+    renderTree();
     renderStructure();
     return;
   }
@@ -1162,17 +1475,21 @@ function renderSubject() {
   const isMaze = state.subject === "maze";
   const isSudoku = state.subject === "sudoku";
   const isKnight = state.subject === "knight";
+  const isTree = state.subject === "tree";
   const isIsland = state.subject === "island";
   els.mazePanel.classList.toggle("hidden", !isMaze);
   els.sudokuPanel.classList.toggle("hidden", !isSudoku);
   els.knightPanel.classList.toggle("hidden", !isKnight);
+  els.treePanel.classList.toggle("hidden", !isTree);
   if (els.islandPanel) {
     els.islandPanel.classList.toggle("hidden", !isIsland);
   }
   els.sudokuSizeField.classList.toggle("hidden", !isSudoku);
+  els.treeSizeField.classList.toggle("hidden", !isTree);
+  els.treeTargetField.classList.toggle("hidden", !isTree);
   els.algorithmTabs.classList.toggle("hidden", isSudoku);
   els.orderControls.classList.toggle("hidden", !isMaze);
-  els.newMazeButton.textContent = isMaze ? "迷路生成" : "盤面変更";
+  els.newMazeButton.textContent = isMaze ? "迷路生成" : isTree ? "木を生成" : "盤面変更";
 }
 
 function renderSudoku() {
@@ -1270,6 +1587,62 @@ function renderKnight() {
 
     cell.className = classNames.join(" ");
     cell.textContent = text;
+  });
+}
+
+function renderTree() {
+  const tree = state.tree;
+  const frontierSet = new Set(tree.frontier);
+  const pathSet = new Set(tree.foundPath);
+  const isBfs = state.algorithm === "bfs";
+  const current = tree.currentId ? tree.nodeMap.get(tree.currentId) : null;
+  const target = tree.nodeMap.get(tree.targetId);
+
+  els.currentLabel.textContent = "現在";
+  els.visitedLabel.textContent = "確認済み";
+  els.frontierLabel.textContent = "候補";
+  els.pathLabel.textContent = "階層";
+  els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
+  els.structureNote.textContent = isBfs
+    ? "浅い階層から横に広がって確認します。"
+    : "ひとつの枝を奥へ潜って確認します。";
+  els.currentCell.textContent = current ? current.label : "-";
+  els.visitedCount.textContent = tree.visited.size;
+  els.frontierCount.textContent = tree.frontier.length;
+  els.pathLength.textContent = target ? `${target.depth + 1}層` : "-";
+  els.playButton.disabled = state.running;
+  els.pauseButton.disabled = !state.running;
+
+  els.treeBoard.querySelectorAll(".tree-node").forEach((nodeEl) => {
+    const id = nodeEl.dataset.id;
+    const classNames = ["tree-node"];
+    if (id === tree.rootId) {
+      classNames.push("is-root");
+    }
+    if (id === tree.targetId) {
+      classNames.push("is-target");
+    }
+    if (tree.visited.has(id)) {
+      classNames.push("is-visited");
+    }
+    if (frontierSet.has(id)) {
+      classNames.push("is-frontier");
+    }
+    if (pathSet.has(id)) {
+      classNames.push("is-path");
+    }
+    if (id === tree.currentId && !state.finished) {
+      classNames.push("is-current");
+    }
+    nodeEl.className = classNames.join(" ");
+  });
+
+  els.treeBoard.querySelectorAll(".tree-edge").forEach((edge) => {
+    const classNames = ["tree-edge"];
+    if (pathSet.has(edge.dataset.from) && pathSet.has(edge.dataset.to)) {
+      classNames.push("is-path");
+    }
+    edge.setAttribute("class", classNames.join(" "));
   });
 }
 
@@ -1405,13 +1778,19 @@ function cacheElements() {
     "mazePanel",
     "sudokuPanel",
     "knightPanel",
+    "treePanel",
     "islandPanel",
     "sudokuBoard",
     "knightBoard",
+    "treeBoard",
     "islandBoard",
     "subjectSelect",
     "sudokuSizeSelect",
     "sudokuSizeField",
+    "treeSizeSelect",
+    "treeSizeField",
+    "treeTargetSelect",
+    "treeTargetField",
     "algorithmTabs",
     "orderControls",
     "playButton",
@@ -1452,6 +1831,16 @@ function bindEvents() {
   els.sudokuSizeSelect.addEventListener("change", (event) => {
     state.sudokuSize = Number(event.target.value);
     state.sudoku = null;
+    resetSearch(false);
+  });
+  els.treeSizeSelect.addEventListener("change", (event) => {
+    state.treeSize = event.target.value;
+    state.tree = createTreeState(state.treeSize);
+    populateTreeTargets();
+    resetSearch(false);
+  });
+  els.treeTargetSelect.addEventListener("change", (event) => {
+    state.tree = createTreeState(state.treeSize, event.target.value);
     resetSearch(false);
   });
   document.querySelectorAll('input[name="algorithm"]').forEach((input) => {
@@ -1515,6 +1904,9 @@ function initPage() {
   buildSudokuBoard();
   state.knight = createKnightState(0);
   buildKnightBoard();
+  state.tree = createTreeState(state.treeSize);
+  populateTreeTargets();
+  buildTreeBoard();
   if (els.islandBoard) {
     state.island = createIslandState(0);
     buildIslandBoard();
