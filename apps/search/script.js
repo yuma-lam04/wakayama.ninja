@@ -18,6 +18,40 @@ const KNIGHT_SCENARIOS = [
   { start: { row: 2, col: 0 }, goal: { row: 0, col: 0 } },
   { start: { row: 7, col: 7 }, goal: { row: 1, col: 3 } },
 ];
+const ISLAND_WIDTH = 12;
+const ISLAND_HEIGHT = 8;
+const ISLAND_SCENARIOS = [
+  [
+    "001110000100",
+    "001010000100",
+    "000000111000",
+    "110000101000",
+    "010000000011",
+    "000111000010",
+    "000101000000",
+    "100000011100",
+  ],
+  [
+    "110000010000",
+    "010011010110",
+    "000001000010",
+    "001100000000",
+    "001000111000",
+    "000000101000",
+    "111000000011",
+    "001000010010",
+  ],
+  [
+    "000111000000",
+    "010001001110",
+    "010000001010",
+    "000110000000",
+    "100010111000",
+    "100000001000",
+    "001110000011",
+    "000000010001",
+  ],
+];
 
 const SUBJECTS = {
   maze: {
@@ -31,6 +65,10 @@ const SUBJECTS = {
   knight: {
     title: "Queue",
     note: "ナイトが次に行けるマスを候補として持ちます。",
+  },
+  island: {
+    title: "Queue",
+    note: "同じ島に属する陸地を候補として持ちます。",
   },
 };
 
@@ -143,6 +181,7 @@ const state = {
   sudokuSize: 9,
   sudoku: null,
   knight: null,
+  island: null,
 };
 
 const els = {};
@@ -156,6 +195,10 @@ function getDelay() {
 
   if (state.subject === "knight") {
     return Math.max(25, 270 - state.speed * 2.45);
+  }
+
+  if (state.subject === "island") {
+    return Math.max(25, 250 - state.speed * 2.3);
   }
 
   return Math.max(25, 360 - state.speed * 3.2);
@@ -351,6 +394,57 @@ function buildKnightBoard() {
       button.setAttribute("aria-label", `ナイト ${row + 1}行 ${col + 1}列`);
       els.knightBoard.appendChild(button);
       state.knight.cells.push(button);
+    }
+  }
+}
+
+function createIslandState(scenarioIndex = 0) {
+  const rows = ISLAND_SCENARIOS[scenarioIndex % ISLAND_SCENARIOS.length];
+  return {
+    scenarioIndex: scenarioIndex % ISLAND_SCENARIOS.length,
+    grid: rows.map((row) => row.split("").map((cell) => cell === "1" ? "land" : "water")),
+    cells: [],
+    frontier: [],
+    visited: new Set(),
+    current: null,
+    islandCount: 0,
+    activeIsland: 0,
+    scanIndex: 0,
+    recent: [],
+  };
+}
+
+function getIslandCell(row, col) {
+  if (row < 0 || row >= ISLAND_HEIGHT || col < 0 || col >= ISLAND_WIDTH) {
+    return null;
+  }
+  return { row, col };
+}
+
+function getIslandNeighbors(cell) {
+  return ["U", "R", "D", "L"]
+    .map((direction) => {
+      const offset = DIRECTIONS[direction];
+      return getIslandCell(cell.row + offset.row, cell.col + offset.col);
+    })
+    .filter(Boolean);
+}
+
+function buildIslandBoard() {
+  els.islandBoard.innerHTML = "";
+  state.island.cells = [];
+
+  for (let row = 0; row < ISLAND_HEIGHT; row += 1) {
+    for (let col = 0; col < ISLAND_WIDTH; col += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "island-cell";
+      button.dataset.row = row;
+      button.dataset.col = col;
+      button.setAttribute("role", "gridcell");
+      button.setAttribute("aria-label", `島 ${row + 1}行 ${col + 1}列`);
+      els.islandBoard.appendChild(button);
+      state.island.cells.push(button);
     }
   }
 }
@@ -609,6 +703,16 @@ function resetSearch(createNewMaze = false) {
     return;
   }
 
+  if (state.subject === "island") {
+    const nextIndex = createNewMaze && state.island ? state.island.scenarioIndex + 1 : state.island?.scenarioIndex || 0;
+    state.island = createIslandState(nextIndex);
+    buildIslandBoard();
+    state.finished = false;
+    setStatus("待機中");
+    render();
+    return;
+  }
+
   if (createNewMaze || !state.grid.length) {
     state.grid = createMaze();
   }
@@ -630,6 +734,11 @@ function stepSearch() {
 
   if (state.subject === "knight") {
     stepKnight();
+    return;
+  }
+
+  if (state.subject === "island") {
+    stepIsland();
     return;
   }
 
@@ -728,6 +837,79 @@ function stepKnight() {
 
   setStatus(`${cellLabel(current)} から跳べるマスを確認中`);
   render();
+}
+
+function stepIsland() {
+  if (state.finished || !state.island) {
+    return;
+  }
+
+  const island = state.island;
+  if (!island.frontier.length) {
+    const start = findNextIslandStart();
+    if (!start) {
+      state.finished = true;
+      state.running = false;
+      island.current = null;
+      setStatus(`島は ${island.islandCount} 個でした。`);
+      render();
+      return;
+    }
+
+    island.islandCount += 1;
+    island.activeIsland = island.islandCount;
+    island.frontier.push(start);
+    island.recent.unshift({ type: "発見", label: `島 ${island.islandCount}`, cell: start });
+    island.recent = island.recent.slice(0, 18);
+    setStatus(`新しい島 ${island.islandCount} を発見。`);
+    render();
+    return;
+  }
+
+  const current = state.algorithm === "bfs" ? island.frontier.shift() : island.frontier.pop();
+  const currentKey = keyOf(current);
+
+  if (island.visited.has(currentKey) || island.grid[current.row][current.col] !== "land") {
+    stepIsland();
+    return;
+  }
+
+  island.current = current;
+  island.visited.add(currentKey);
+
+  const neighbors = getIslandNeighbors(current);
+  if (state.algorithm === "dfs") {
+    neighbors.reverse();
+  }
+
+  neighbors.forEach((next) => {
+    const nextKey = keyOf(next);
+    const alreadyQueued = island.frontier.some((item) => keyOf(item) === nextKey);
+    if (island.grid[next.row][next.col] === "land" && !island.visited.has(nextKey) && !alreadyQueued) {
+      island.frontier.push(next);
+    }
+  });
+
+  island.recent.unshift({ type: "調査", label: `島 ${island.activeIsland}`, cell: current });
+  island.recent = island.recent.slice(0, 18);
+  setStatus(`${cellLabel(current)} の陸地を調査中`);
+  render();
+}
+
+function findNextIslandStart() {
+  const island = state.island;
+
+  for (let index = island.scanIndex; index < ISLAND_WIDTH * ISLAND_HEIGHT; index += 1) {
+    const row = Math.floor(index / ISLAND_WIDTH);
+    const col = index % ISLAND_WIDTH;
+    const cell = { row, col };
+    island.scanIndex = index + 1;
+    if (island.grid[row][col] === "land" && !island.visited.has(keyOf(cell))) {
+      return cell;
+    }
+  }
+
+  return null;
 }
 
 function stepSudoku() {
@@ -865,6 +1047,9 @@ function setSubject(value) {
   if (state.subject === "knight" && !state.knight) {
     state.knight = createKnightState(0);
   }
+  if (state.subject === "island" && !state.island) {
+    state.island = createIslandState(0);
+  }
   resetSearch(false);
 }
 
@@ -883,6 +1068,12 @@ function render() {
 
   if (state.subject === "knight") {
     renderKnight();
+    renderStructure();
+    return;
+  }
+
+  if (state.subject === "island") {
+    renderIsland();
     renderStructure();
     return;
   }
@@ -948,9 +1139,11 @@ function renderSubject() {
   const isMaze = state.subject === "maze";
   const isSudoku = state.subject === "sudoku";
   const isKnight = state.subject === "knight";
+  const isIsland = state.subject === "island";
   els.mazePanel.classList.toggle("hidden", !isMaze);
   els.sudokuPanel.classList.toggle("hidden", !isSudoku);
   els.knightPanel.classList.toggle("hidden", !isKnight);
+  els.islandPanel.classList.toggle("hidden", !isIsland);
   els.sudokuSizeField.classList.toggle("hidden", !isSudoku);
   els.algorithmTabs.classList.toggle("hidden", isSudoku);
   els.orderControls.classList.toggle("hidden", !isMaze);
@@ -1055,6 +1248,53 @@ function renderKnight() {
   });
 }
 
+function renderIsland() {
+  const island = state.island;
+  const frontierKeys = new Set(island.frontier.map(keyOf));
+  const isBfs = state.algorithm === "bfs";
+
+  els.currentLabel.textContent = "現在";
+  els.visitedLabel.textContent = "調査済み";
+  els.frontierLabel.textContent = "候補";
+  els.pathLabel.textContent = "島の数";
+  els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
+  els.structureNote.textContent = isBfs
+    ? "見つけた順に同じ島の陸地を調べます。"
+    : "最後に見つけた陸地から深く同じ島をたどります。";
+  els.currentCell.textContent = island.current ? cellLabel(island.current) : "-";
+  els.visitedCount.textContent = island.visited.size;
+  els.frontierCount.textContent = island.frontier.length;
+  els.pathLength.textContent = island.islandCount;
+  els.playButton.disabled = state.running;
+  els.pauseButton.disabled = !state.running;
+
+  island.cells.forEach((cell) => {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    const point = { row, col };
+    const key = keyOf(point);
+    const classNames = ["island-cell"];
+    let text = "";
+
+    if (island.grid[row][col] === "land") {
+      classNames.push("is-land");
+    }
+    if (island.visited.has(key)) {
+      classNames.push("is-visited");
+    }
+    if (frontierKeys.has(key)) {
+      classNames.push("is-frontier");
+    }
+    if (island.current && keyOf(island.current) === key && !state.finished) {
+      classNames.push("is-current");
+      text = String(island.activeIsland);
+    }
+
+    cell.className = classNames.join(" ");
+    cell.textContent = text;
+  });
+}
+
 function renderStructure() {
   els.structureList.innerHTML = "";
   if (state.subject === "sudoku") {
@@ -1087,6 +1327,25 @@ function renderStructure() {
     return;
   }
 
+  if (state.subject === "island") {
+    if (state.island.frontier.length) {
+      const list = state.algorithm === "bfs" ? state.island.frontier : [...state.island.frontier].reverse();
+      list.slice(0, 28).forEach((cell) => {
+        const item = document.createElement("li");
+        item.textContent = cellLabel(cell);
+        els.structureList.appendChild(item);
+      });
+      return;
+    }
+
+    state.island.recent.forEach((entry) => {
+      const item = document.createElement("li");
+      item.textContent = `${entry.type} ${entry.label} ${cellLabel(entry.cell)}`;
+      els.structureList.appendChild(item);
+    });
+    return;
+  }
+
   const list = state.algorithm === "bfs" ? state.frontier : [...state.frontier].reverse();
   list.slice(0, 28).forEach((cell) => {
     const item = document.createElement("li");
@@ -1107,8 +1366,10 @@ function cacheElements() {
     "mazePanel",
     "sudokuPanel",
     "knightPanel",
+    "islandPanel",
     "sudokuBoard",
     "knightBoard",
+    "islandBoard",
     "subjectSelect",
     "sudokuSizeSelect",
     "sudokuSizeField",
@@ -1215,6 +1476,8 @@ function initPage() {
   buildSudokuBoard();
   state.knight = createKnightState(0);
   buildKnightBoard();
+  state.island = createIslandState(0);
+  buildIslandBoard();
   resetSearch(true);
 }
 
