@@ -80,10 +80,10 @@
     "key": "search",
     "title": "和歌山探索",
     "icon": "🔎",
-    "description": "迷路、数独、ナイト移動、島の数でBFSとDFSの違いを見比べる探索ビジュアライザ。",
+    "description": "迷路、数独、ナイト移動でBFSとDFSの違いを見比べる探索ビジュアライザ。",
     "url": "/search",
     "category": "tool",
-    "tags": ["探索", "BFS", "DFS", "可視化", "島"],
+    "tags": ["探索", "BFS", "DFS", "可視化"],
     "added": "2026-05-25",
     "wip": false
   },

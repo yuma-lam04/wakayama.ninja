@@ -434,6 +434,10 @@ function getIslandNeighbors(cell) {
 }
 
 function buildIslandBoard() {
+  if (!els.islandBoard) {
+    return;
+  }
+
   els.islandBoard.innerHTML = "";
   state.island.cells = [];
 
@@ -1162,7 +1166,9 @@ function renderSubject() {
   els.mazePanel.classList.toggle("hidden", !isMaze);
   els.sudokuPanel.classList.toggle("hidden", !isSudoku);
   els.knightPanel.classList.toggle("hidden", !isKnight);
-  els.islandPanel.classList.toggle("hidden", !isIsland);
+  if (els.islandPanel) {
+    els.islandPanel.classList.toggle("hidden", !isIsland);
+  }
   els.sudokuSizeField.classList.toggle("hidden", !isSudoku);
   els.algorithmTabs.classList.toggle("hidden", isSudoku);
   els.orderControls.classList.toggle("hidden", !isMaze);
@@ -1509,8 +1515,10 @@ function initPage() {
   buildSudokuBoard();
   state.knight = createKnightState(0);
   buildKnightBoard();
-  state.island = createIslandState(0);
-  buildIslandBoard();
+  if (els.islandBoard) {
+    state.island = createIslandState(0);
+    buildIslandBoard();
+  }
   resetSearch(true);
 }
 
