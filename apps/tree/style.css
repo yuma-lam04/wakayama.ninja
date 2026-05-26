@@ -287,6 +287,27 @@
   background: var(--wa-white);
 }
 
+.tree-board.is-trie {
+  min-height: 34rem;
+  overflow: auto;
+}
+
+.tree-canvas {
+  position: relative;
+  min-width: 61rem;
+  min-height: 34rem;
+}
+
+.tree-board.is-trie .tree-node {
+  width: 3.45rem;
+  height: 3.45rem;
+  font-size: 0.7rem;
+}
+
+.tree-board.is-trie .tree-edge-label {
+  font-size: 3.4px;
+}
+
 .tree-edges {
   position: absolute;
   inset: 0;

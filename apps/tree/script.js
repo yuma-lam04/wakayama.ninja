@@ -399,7 +399,56 @@ function avlTreeToGraph(root) {
   }
 
   walk(root);
-  return applyLayout(nodes);
+  return applyTrieLayout(nodes);
+}
+
+function applyTrieLayout(nodes) {
+  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+  const root = nodes.find((node) => node.parentId === null) || nodes[0];
+  let leafIndex = 0;
+
+  function assignDepth(id, depth) {
+    const node = nodeMap.get(id);
+    if (!node) return;
+    node.depth = depth;
+    node.children.forEach((childId) => assignDepth(childId, depth + 1));
+  }
+
+  function assignY(id) {
+    const node = nodeMap.get(id);
+    if (!node) return 0;
+
+    if (!node.children.length) {
+      leafIndex += 1;
+      node._slot = leafIndex;
+      return node._slot;
+    }
+
+    const slots = node.children.map((childId) => assignY(childId));
+    node._slot = slots.reduce((sum, slot) => sum + slot, 0) / slots.length;
+    return node._slot;
+  }
+
+  if (root) {
+    assignDepth(root.id, 0);
+    assignY(root.id);
+  }
+
+  const maxDepth = Math.max(1, ...nodes.map((node) => node.depth));
+  const slotCount = Math.max(1, leafIndex);
+
+  nodes.forEach((node) => {
+    const slot = node._slot || 1;
+    node.x = 8 + (node.depth / maxDepth) * 84;
+    node.y = 8 + ((slot - 0.5) / slotCount) * 84;
+    delete node._slot;
+  });
+
+  return {
+    nodes,
+    nodeMap,
+    rootId: root ? root.id : null,
+  };
 }
 
 function replaceAvlChild(parent, oldChild, newChild) {
@@ -1161,6 +1210,7 @@ function renderBoard() {
     els.treeBoard.innerHTML = "";
     return;
   }
+  els.treeBoard.classList.toggle("is-trie", state.topic === "trie");
 
   const nextSet = new Set(state.nextIds);
   const visitedSet = new Set(state.visited);
@@ -1182,12 +1232,14 @@ function renderBoard() {
   })).join("");
 
   const boardRect = els.treeBoard.getBoundingClientRect();
+  const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 980) : boardRect.width;
+  const boardHeight = state.topic === "trie" ? Math.max(boardRect.height, 540) : boardRect.height;
   const nextRenderPositions = new Map();
   const nodeMarkup = graph.nodes.map((node) => {
     nextRenderPositions.set(node.id, { x: node.x, y: node.y });
     const previous = state.lastRenderPositions.get(node.id);
-    const moveX = previous ? ((previous.x - node.x) / 100) * boardRect.width : 0;
-    const moveY = previous ? ((previous.y - node.y) / 100) * boardRect.height : 0;
+    const moveX = previous ? ((previous.x - node.x) / 100) * boardWidth : 0;
+    const moveY = previous ? ((previous.y - node.y) / 100) * boardHeight : 0;
     const classes = ["tree-node"];
     if (previous && (Math.abs(moveX) > 2 || Math.abs(moveY) > 2)) classes.push("is-moving");
     if (node.id === graph.rootId) classes.push("is-root");
@@ -1206,7 +1258,10 @@ function renderBoard() {
     return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${wordMark || badge}</div>`;
   }).join("");
 
-  els.treeBoard.innerHTML = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
+  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
+  els.treeBoard.innerHTML = state.topic === "trie"
+    ? `<div class="tree-canvas">${boardContent}</div>`
+    : boardContent;
   window.requestAnimationFrame(() => {
     els.treeBoard.querySelectorAll(".tree-node.is-moving").forEach((node) => {
       node.style.setProperty("--move-x", "0px");
