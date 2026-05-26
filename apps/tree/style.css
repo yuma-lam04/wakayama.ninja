@@ -288,20 +288,20 @@
 }
 
 .tree-board.is-trie {
-  min-height: 34rem;
+  min-height: 26rem;
   overflow: auto;
 }
 
 .tree-canvas {
   position: relative;
-  min-width: 61rem;
-  min-height: 34rem;
+  min-width: 80rem;
+  min-height: 24rem;
 }
 
 .tree-board.is-trie .tree-node {
-  width: 3.45rem;
-  height: 3.45rem;
-  font-size: 0.7rem;
+  width: 3rem;
+  height: 3rem;
+  font-size: 0.68rem;
 }
 
 .tree-board.is-trie .tree-edge-label {

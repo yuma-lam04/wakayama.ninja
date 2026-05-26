@@ -399,7 +399,7 @@ function avlTreeToGraph(root) {
   }
 
   walk(root);
-  return applyTrieLayout(nodes);
+  return applyLayout(nodes);
 }
 
 function applyTrieLayout(nodes) {
@@ -439,8 +439,8 @@ function applyTrieLayout(nodes) {
 
   nodes.forEach((node) => {
     const slot = node._slot || 1;
-    node.x = 8 + (node.depth / maxDepth) * 84;
-    node.y = 8 + ((slot - 0.5) / slotCount) * 84;
+    node.x = 5 + (node.depth / maxDepth) * 90;
+    node.y = 15 + ((slot - 0.5) / slotCount) * 70;
     delete node._slot;
   });
 
@@ -644,7 +644,7 @@ function trieToGraph(root) {
   }
 
   walk(root);
-  return applyLayout(nodes);
+  return applyTrieLayout(nodes);
 }
 
 function addWordToTrie(root, word, idRef) {
@@ -1232,8 +1232,8 @@ function renderBoard() {
   })).join("");
 
   const boardRect = els.treeBoard.getBoundingClientRect();
-  const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 980) : boardRect.width;
-  const boardHeight = state.topic === "trie" ? Math.max(boardRect.height, 540) : boardRect.height;
+  const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 1280) : boardRect.width;
+  const boardHeight = state.topic === "trie" ? Math.max(boardRect.height, 384) : boardRect.height;
   const nextRenderPositions = new Map();
   const nodeMarkup = graph.nodes.map((node) => {
     nextRenderPositions.set(node.id, { x: node.x, y: node.y });
