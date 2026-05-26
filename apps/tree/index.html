@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>柑橘ツリーラボ | wakayama.ninja</title>
+  <title>和歌山ツリー | wakayama.ninja</title>
   <meta name="description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
-  <meta property="og:title" content="柑橘ツリーラボ">
+  <meta property="og:title" content="和歌山ツリー">
   <meta property="og:description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
   <meta property="og:url" content="https://wakayama.ninja/tree">
   <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "柑橘ツリーラボ",
+    "name": "和歌山ツリー",
     "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
     "url": "https://wakayama.ninja/tree",
     "isPartOf": {
@@ -48,7 +48,7 @@
     <header class="site-header tree-header">
 <!-- PARTIAL:brand -->
 <!-- /PARTIAL:brand -->
-      <h1>柑橘ツリーラボ</h1>
+      <h1>和歌山ツリー</h1>
       <p class="subtitle">木構造を「探す」「読む」「式にする」「優先度で整える」ための小さな教材です。</p>
     </header>
 
@@ -109,6 +109,17 @@
           <span class="field-label">入力する式</span>
           <input id="expressionInput" type="text" value="(3 + 5) * 2" inputmode="text">
         </label>
+
+        <div class="expression-tools field-wide" data-control="expressionTools" aria-label="式入力補助">
+          <button class="tool-button" type="button" data-insert="+">+</button>
+          <button class="tool-button" type="button" data-insert="-">-</button>
+          <button class="tool-button" type="button" data-insert="*">*</button>
+          <button class="tool-button" type="button" data-insert="/">/</button>
+          <button class="tool-button" type="button" data-insert="(">(</button>
+          <button class="tool-button" type="button" data-insert=")">)</button>
+          <button class="tool-button" type="button" data-action="backspace">消す</button>
+          <button class="tool-button" type="button" data-action="clear">全消し</button>
+        </div>
 
         <label class="field" data-control="heapType">
           <span class="field-label">ヒープ</span>

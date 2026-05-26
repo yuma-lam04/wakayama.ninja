@@ -1,11 +1,11 @@
 .tree-main {
-  width: min(100% - 2rem, 88rem);
+  width: min(100% - 2rem, 96rem);
   margin: 0 auto;
   padding: 5rem 0 4rem;
 }
 
 .tree-header {
-  width: min(100%, 58rem);
+  width: min(100%, 64rem);
   margin-inline: auto;
 }
 
@@ -20,7 +20,7 @@
 
 .lesson-card {
   display: grid;
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 32rem) minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 1.25rem;
@@ -94,6 +94,30 @@
   grid-column: span 2;
 }
 
+.expression-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-content: end;
+}
+
+.tool-button {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tool-button:hover {
+  border-color: var(--wa-orange);
+  background: var(--wa-orange-pale);
+}
+
 .action-row {
   display: flex;
   flex-wrap: wrap;
@@ -118,7 +142,7 @@
 
 .lab-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-columns: minmax(0, 1fr) 21rem;
   gap: 1rem;
   align-items: start;
 }
@@ -371,7 +395,7 @@
 
 @media (max-width: 600px) {
   .tree-main {
-    width: min(100% - 1rem, 88rem);
+    width: min(100% - 1rem, 96rem);
     padding-top: 4.5rem;
   }
 

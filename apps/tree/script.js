@@ -675,6 +675,7 @@ function renderControls() {
     order: state.topic === "traversal" || state.topic === "expression",
     expression: state.topic === "expression",
     expressionInput: state.topic === "expression" && state.expression === "custom",
+    expressionTools: state.topic === "expression" && state.expression === "custom",
     heapType: state.topic === "heap",
     heapInput: state.topic === "heap",
     speed: true,
@@ -794,6 +795,16 @@ function bindEvents() {
     }
   });
 
+  document.querySelectorAll("[data-insert], [data-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.expression !== "custom") {
+        state.expression = "custom";
+        els.expressionSelect.value = "custom";
+      }
+      updateExpressionInput(button.dataset.insert || "", button.dataset.action || "");
+    });
+  });
+
   els.heapTypeSelect.addEventListener("change", () => {
     state.heapType = els.heapTypeSelect.value;
     reset(false);
@@ -817,6 +828,35 @@ function bindEvents() {
   els.stepButton.addEventListener("click", stepForward);
   els.resetButton.addEventListener("click", () => reset(false));
   els.generateButton.addEventListener("click", () => reset(state.topic === "search" || state.topic === "traversal"));
+}
+
+function updateExpressionInput(insertText, action) {
+  const input = els.expressionInput;
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+
+  if (action === "clear") {
+    input.value = "";
+    input.focus();
+  } else if (action === "backspace") {
+    if (start !== end) {
+      input.value = input.value.slice(0, start) + input.value.slice(end);
+      input.setSelectionRange(start, start);
+    } else if (start > 0) {
+      input.value = input.value.slice(0, start - 1) + input.value.slice(end);
+      input.setSelectionRange(start - 1, start - 1);
+    }
+    input.focus();
+  } else if (insertText) {
+    const padded = OPERATORS.has(insertText) ? ` ${insertText} ` : insertText;
+    input.value = input.value.slice(0, start) + padded + input.value.slice(end);
+    const cursor = start + padded.length;
+    input.setSelectionRange(cursor, cursor);
+    input.focus();
+  }
+
+  state.expressionInput = input.value;
+  reset(false);
 }
 
 function collectElements() {
