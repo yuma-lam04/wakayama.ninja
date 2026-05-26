@@ -311,6 +311,18 @@
   z-index: 1;
 }
 
+.tree-node > span:first-child {
+  display: block;
+}
+
+.node-meta {
+  display: block;
+  margin-top: 0.08rem;
+  font-size: 0.5rem;
+  line-height: 1.1;
+  opacity: 0.78;
+}
+
 .tree-node.is-root {
   background: var(--wa-green);
   color: var(--wa-white);
@@ -579,5 +591,9 @@
     width: 3.35rem;
     height: 3.35rem;
     font-size: 0.58rem;
+  }
+
+  .node-meta {
+    font-size: 0.42rem;
   }
 }

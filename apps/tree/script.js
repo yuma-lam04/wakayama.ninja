@@ -33,6 +33,13 @@ const LESSONS = {
     boardTitle: "ヒープ木",
     boardNote: "入力した値を順に追加し、親子を交換してヒープ条件を保ちます。",
   },
+  avl: {
+    kicker: "AVL木",
+    title: "高さの差を見て回転する",
+    summary: "挿入のたびに左右の高さ差を確認し、差が2以上になった場所を回転して整えます。探索の速さを保つ二分探索木です。",
+    boardTitle: "AVL木",
+    boardNote: "値を順に挿入し、高さ更新と LL / RR / LR / RL 回転を表示します。",
+  },
 };
 
 const EXPRESSION_PRESETS = {
@@ -42,6 +49,7 @@ const EXPRESSION_PRESETS = {
 };
 
 const DEFAULT_HEAP_INPUT = "42, 17, 68, 9, 31, 55, 24, 73, 12, 61";
+const DEFAULT_AVL_INPUT = "30, 20, 40, 10, 25, 22, 50, 5, 35";
 const OPERATORS = new Set(["+", "-", "*", "/"]);
 
 const state = {
@@ -55,6 +63,8 @@ const state = {
   heapType: "max",
   heapInput: DEFAULT_HEAP_INPUT,
   heapError: "",
+  avlInput: DEFAULT_AVL_INPUT,
+  avlError: "",
   speed: 45,
   running: false,
   timerId: null,
@@ -99,6 +109,7 @@ function createNode(id, label, value = null, parentId = null, depth = 0) {
     children: [],
     x: 50,
     y: 10,
+    meta: null,
   };
 }
 
@@ -304,6 +315,219 @@ function heapToNodes(heap) {
   });
 
   return applyLayout(nodes);
+}
+
+function avlHeight(node) {
+  return node ? node.height : 0;
+}
+
+function avlBalance(node) {
+  return node ? avlHeight(node.left) - avlHeight(node.right) : 0;
+}
+
+function updateAvlNode(node) {
+  if (!node) return;
+  node.height = Math.max(avlHeight(node.left), avlHeight(node.right)) + 1;
+}
+
+function refreshAvlHeights(node) {
+  if (!node) return 0;
+  node.height = Math.max(refreshAvlHeights(node.left), refreshAvlHeights(node.right)) + 1;
+  return node.height;
+}
+
+function createAvlNode(value, index) {
+  return {
+    id: `a${index}`,
+    label: String(value),
+    value,
+    height: 1,
+    left: null,
+    right: null,
+    parent: null,
+  };
+}
+
+function avlTreeToGraph(root) {
+  const nodes = [];
+
+  function walk(item, parentId = null, depth = 0) {
+    if (!item) return null;
+    const node = createNode(item.id, item.label, item.value, parentId, depth);
+    node.meta = {
+      height: item.height,
+      balance: avlBalance(item),
+    };
+    nodes.push(node);
+
+    const leftId = walk(item.left, item.id, depth + 1);
+    const rightId = walk(item.right, item.id, depth + 1);
+    if (leftId) node.children.push(leftId);
+    if (rightId) node.children.push(rightId);
+    return item.id;
+  }
+
+  walk(root);
+  return applyLayout(nodes);
+}
+
+function replaceAvlChild(parent, oldChild, newChild) {
+  if (!parent) return;
+  if (parent.left === oldChild) parent.left = newChild;
+  if (parent.right === oldChild) parent.right = newChild;
+  if (newChild) newChild.parent = parent;
+}
+
+function rotateAvlLeft(root, node) {
+  const pivot = node.right;
+  const moved = pivot.left;
+  const parent = node.parent;
+
+  pivot.left = node;
+  pivot.parent = parent;
+  node.parent = pivot;
+  node.right = moved;
+  if (moved) moved.parent = node;
+
+  if (parent) {
+    replaceAvlChild(parent, node, pivot);
+  } else {
+    root = pivot;
+  }
+
+  updateAvlNode(node);
+  updateAvlNode(pivot);
+  return root;
+}
+
+function rotateAvlRight(root, node) {
+  const pivot = node.left;
+  const moved = pivot.right;
+  const parent = node.parent;
+
+  pivot.right = node;
+  pivot.parent = parent;
+  node.parent = pivot;
+  node.left = moved;
+  if (moved) moved.parent = node;
+
+  if (parent) {
+    replaceAvlChild(parent, node, pivot);
+  } else {
+    root = pivot;
+  }
+
+  updateAvlNode(node);
+  updateAvlNode(pivot);
+  return root;
+}
+
+function collectAvlPath(node) {
+  const ids = [];
+  let current = node;
+  while (current) {
+    ids.unshift(current.id);
+    current = current.parent;
+  }
+  return ids;
+}
+
+function createAvlSteps(values) {
+  const uniqueValues = new Set(values);
+  if (uniqueValues.size !== values.length) {
+    throw new Error("AVL木では重複しない値を入力してください。");
+  }
+
+  let root = null;
+  let nextIndex = 0;
+  const steps = [];
+  const inserted = [];
+
+  function record(currentNode, pathNodes, status, nextNodes = []) {
+    refreshAvlHeights(root);
+    const graph = avlTreeToGraph(root);
+    const currentId = currentNode?.id || null;
+    const pathIds = pathNodes.map((node) => node.id);
+    steps.push({
+      graph,
+      currentId,
+      visited: graph.nodes.map((node) => node.id),
+      nextIds: nextNodes.map((node) => node.id),
+      pathIds,
+      output: [...inserted],
+      done: false,
+      status,
+    });
+  }
+
+  values.forEach((value) => {
+    const node = createAvlNode(value, nextIndex);
+    nextIndex += 1;
+    inserted.push(value);
+
+    if (!root) {
+      root = node;
+      record(node, [node], `${value} を根にする`);
+      return;
+    }
+
+    let cursor = root;
+    const path = [];
+    while (cursor) {
+      path.push(cursor);
+      if (value < cursor.value) {
+        if (!cursor.left) {
+          cursor.left = node;
+          node.parent = cursor;
+          break;
+        }
+        cursor = cursor.left;
+      } else {
+        if (!cursor.right) {
+          cursor.right = node;
+          node.parent = cursor;
+          break;
+        }
+        cursor = cursor.right;
+      }
+    }
+
+    const insertionPath = [...path, node];
+    record(node, insertionPath, `${value} を挿入`);
+
+    let current = node.parent;
+    while (current) {
+      updateAvlNode(current);
+      const balance = avlBalance(current);
+      record(current, collectAvlPath(current), `${current.value} の高さを更新 / BF ${balance}`);
+
+      if (balance > 1 || balance < -1) {
+        if (balance > 1 && value < current.left.value) {
+          root = rotateAvlRight(root, current);
+          record(current.parent, collectAvlPath(current.parent), "LL 型: 右回転", [current]);
+        } else if (balance < -1 && value > current.right.value) {
+          root = rotateAvlLeft(root, current);
+          record(current.parent, collectAvlPath(current.parent), "RR 型: 左回転", [current]);
+        } else if (balance > 1 && value > current.left.value) {
+          root = rotateAvlLeft(root, current.left);
+          record(current.left, collectAvlPath(current.left), "LR 型: 左の子を左回転", [current]);
+          root = rotateAvlRight(root, current);
+          record(current.parent, collectAvlPath(current.parent), "LR 型: 右回転", [current]);
+        } else if (balance < -1 && value < current.right.value) {
+          root = rotateAvlRight(root, current.right);
+          record(current.right, collectAvlPath(current.right), "RL 型: 右の子を右回転", [current]);
+          root = rotateAvlLeft(root, current);
+          record(current.parent, collectAvlPath(current.parent), "RL 型: 左回転", [current]);
+        }
+        break;
+      }
+
+      current = current.parent;
+    }
+  });
+
+  if (steps.length > 0) steps[steps.length - 1].done = true;
+  return steps;
 }
 
 function applyLayout(nodes) {
@@ -533,6 +757,7 @@ function buildSteps() {
   state.status = "待機中";
   state.expressionError = "";
   state.heapError = "";
+  state.avlError = "";
 
   if (state.topic === "expression") {
     try {
@@ -555,6 +780,20 @@ function buildSteps() {
     } catch (error) {
       state.heapError = error.message;
       state.graph = heapToNodes([]);
+      state.steps = [];
+      state.status = "入力エラー";
+    }
+    return;
+  }
+
+  if (state.topic === "avl") {
+    try {
+      const values = parseNumberList(state.avlInput);
+      state.steps = createAvlSteps(values);
+      state.graph = state.steps[0]?.graph || avlTreeToGraph(null);
+    } catch (error) {
+      state.avlError = error.message;
+      state.graph = avlTreeToGraph(null);
       state.steps = [];
       state.status = "入力エラー";
     }
@@ -585,7 +824,7 @@ function applyStep(step) {
   state.nextIds = step.nextIds;
   state.pathIds = step.pathIds;
   state.output = step.output;
-  state.status = step.done ? step.status === "発見" ? "発見" : "完了" : step.status;
+  state.status = step.done ? (step.status === "発見" || state.topic === "avl" ? step.status : "完了") : step.status;
 }
 
 function stepForward() {
@@ -677,7 +916,7 @@ function renderControls() {
     expressionInput: state.topic === "expression" && state.expression === "custom",
     expressionTools: state.topic === "expression" && state.expression === "custom",
     heapType: state.topic === "heap",
-    heapInput: state.topic === "heap",
+    heapInput: state.topic === "heap" || state.topic === "avl",
     speed: true,
   };
 
@@ -687,6 +926,7 @@ function renderControls() {
   });
 
   els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
+  els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
   els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression");
   els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
@@ -722,8 +962,11 @@ function renderBoard() {
     if (visitedSet.has(node.id)) classes.push("is-visited");
     if (pathSet.has(node.id)) classes.push("is-path");
     if (node.id === state.currentId) classes.push("is-current");
+    const meta = state.topic === "avl" && node.meta
+      ? `<span class="node-meta">h${node.meta.height} / bf${node.meta.balance}</span>`
+      : "";
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y}"><span>${escapeHtml(node.label)}</span>${badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y}"><span>${escapeHtml(node.label)}</span>${meta}${badge}</div>`;
   }).join("");
 
   els.treeBoard.innerHTML = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
@@ -741,15 +984,19 @@ function renderStatus() {
     els.queueText.textContent = state.expressionError;
   } else if (state.heapError) {
     els.queueText.textContent = state.heapError;
+  } else if (state.avlError) {
+    els.queueText.textContent = state.avlError;
   } else if (state.topic === "heap") {
     els.queueText.textContent = state.output.length ? state.output.join(", ") : "-";
+  } else if (state.topic === "avl") {
+    els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   } else {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   }
 
-  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : "記録";
+  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : "記録";
   els.outputList.innerHTML = "";
-  const items = state.topic === "expression" || state.topic === "heap"
+  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl"
     ? state.output
     : state.output.map(labelFor);
 
@@ -763,6 +1010,11 @@ function renderStatus() {
 function bindEvents() {
   els.topicSelect.addEventListener("change", () => {
     state.topic = els.topicSelect.value;
+    if (state.topic === "avl") {
+      els.heapInput.value = state.avlInput;
+    } else if (state.topic === "heap") {
+      els.heapInput.value = state.heapInput;
+    }
     reset(false);
   });
 
@@ -813,7 +1065,11 @@ function bindEvents() {
   });
 
   els.heapInput.addEventListener("input", () => {
-    state.heapInput = els.heapInput.value;
+    if (state.topic === "avl") {
+      state.avlInput = els.heapInput.value;
+    } else {
+      state.heapInput = els.heapInput.value;
+    }
     reset(false);
   });
 
