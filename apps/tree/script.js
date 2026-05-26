@@ -78,6 +78,7 @@ const state = {
   pathIds: [],
   output: [],
   status: "待機中",
+  lastRenderPositions: new Map(),
 };
 
 const els = {};
@@ -846,6 +847,23 @@ function stepForward() {
   render();
 }
 
+function stepBackward() {
+  if (state.stepIndex <= 0) {
+    return;
+  }
+
+  const targetIndex = state.stepIndex - 1;
+  stopTimer();
+  buildSteps();
+
+  for (let index = 0; index < targetIndex; index += 1) {
+    applyStep(state.steps[index]);
+  }
+
+  state.stepIndex = targetIndex;
+  render();
+}
+
 function start() {
   if (state.running) {
     stopTimer();
@@ -928,7 +946,9 @@ function renderControls() {
   els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
   els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
-  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression");
+  els.backButton.disabled = state.stepIndex <= 0;
+  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl");
+  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : "前置・中置・後置記法の説明を開く");
   els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
 }
 
@@ -954,8 +974,15 @@ function renderBoard() {
     return `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
   })).join("");
 
+  const boardRect = els.treeBoard.getBoundingClientRect();
+  const nextRenderPositions = new Map();
   const nodeMarkup = graph.nodes.map((node) => {
+    nextRenderPositions.set(node.id, { x: node.x, y: node.y });
+    const previous = state.lastRenderPositions.get(node.id);
+    const moveX = previous ? ((previous.x - node.x) / 100) * boardRect.width : 0;
+    const moveY = previous ? ((previous.y - node.y) / 100) * boardRect.height : 0;
     const classes = ["tree-node"];
+    if (previous && (Math.abs(moveX) > 2 || Math.abs(moveY) > 2)) classes.push("is-moving");
     if (node.id === graph.rootId) classes.push("is-root");
     if (state.topic === "search" && node.id === state.targetId) classes.push("is-target");
     if (nextSet.has(node.id)) classes.push("is-next");
@@ -966,10 +993,17 @@ function renderBoard() {
       ? `<span class="node-meta">h${node.meta.height} / bf${node.meta.balance}</span>`
       : "";
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y}"><span>${escapeHtml(node.label)}</span>${meta}${badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${badge}</div>`;
   }).join("");
 
   els.treeBoard.innerHTML = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
+  window.requestAnimationFrame(() => {
+    els.treeBoard.querySelectorAll(".tree-node.is-moving").forEach((node) => {
+      node.style.setProperty("--move-x", "0px");
+      node.style.setProperty("--move-y", "0px");
+    });
+  });
+  state.lastRenderPositions = nextRenderPositions;
 }
 
 function renderStatus() {
@@ -1083,6 +1117,7 @@ function bindEvents() {
   });
 
   els.startButton.addEventListener("click", start);
+  els.backButton.addEventListener("click", stepBackward);
   els.stepButton.addEventListener("click", stepForward);
   els.resetButton.addEventListener("click", () => reset(false));
   els.generateButton.addEventListener("click", () => reset(state.topic === "search" || state.topic === "traversal"));
@@ -1126,11 +1161,91 @@ function updateExpressionInput(insertText, action) {
 }
 
 function openInfoModal() {
+  renderInfoModal();
   els.infoModal.classList.remove("hidden");
 }
 
 function closeInfoModal() {
   els.infoModal.classList.add("hidden");
+}
+
+function renderInfoModal() {
+  if (state.topic === "avl") {
+    els.infoModalKicker.textContent = "AVL木";
+    els.infoModalTitle.textContent = "傾いた二分探索木を、回転で整える";
+    els.infoModalBody.innerHTML = `
+      <section class="info-lead">
+        <p>AVL木は、二分探索木のルールを守りながら、高さの偏りを自動で直す木です。小さい値は左、大きい値は右へ入れますが、片側に伸びすぎたら回転して低い形へ戻します。</p>
+      </section>
+      <section>
+        <h3>なぜ必要か</h3>
+        <p>普通の二分探索木は、値を入れる順番が悪いと一本の鎖のようになります。そうなると、探すときに結局ほとんど全部を見ることになります。</p>
+        <div class="info-diagram" aria-label="傾いた二分探索木">
+          <pre>10
+  \\
+   20
+     \\
+      30
+        \\
+         40</pre>
+        </div>
+      </section>
+      <section>
+        <h3>見ている数字</h3>
+        <p>画面の <code>h</code> は高さ、<code>bf</code> はバランス係数です。バランス係数は <code>左の高さ - 右の高さ</code> で計算します。</p>
+        <p>AVL木では、どのノードも <code>bf</code> が <code>-1</code>、<code>0</code>、<code>1</code> に収まるようにします。<code>2</code> や <code>-2</code> になったら傾きすぎです。</p>
+      </section>
+      <section>
+        <h3>回転とは</h3>
+        <p>回転は、二分探索木の大小関係を壊さずに、親子関係だけを組み替える操作です。例えば左に傾きすぎた木は右回転で整えます。</p>
+        <div class="rotation-demo" aria-label="右回転の例">
+          <div class="mini-tree">
+            <span class="mini-node mini-root">30</span>
+            <span class="mini-node mini-left">20</span>
+            <span class="mini-node mini-left-left">10</span>
+          </div>
+          <span class="rotation-arrow">→</span>
+          <div class="mini-tree is-balanced">
+            <span class="mini-node mini-root">20</span>
+            <span class="mini-node mini-left">10</span>
+            <span class="mini-node mini-right">30</span>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h3>4種類の崩れ方</h3>
+        <p><code>LL</code> と <code>RR</code> は一回の回転で直ります。<code>LR</code> と <code>RL</code> は内側に折れているので、子を一度回してから親を回します。</p>
+        <ul>
+          <li><strong>LL</strong>: 左の左に伸びたので右回転。</li>
+          <li><strong>RR</strong>: 右の右に伸びたので左回転。</li>
+          <li><strong>LR</strong>: 左の右に伸びたので、左の子を左回転してから右回転。</li>
+          <li><strong>RL</strong>: 右の左に伸びたので、右の子を右回転してから左回転。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>この画面で見る場所</h3>
+        <p>まず値が挿入され、根へ戻りながら <code>h</code> と <code>bf</code> が更新されます。どこかの <code>bf</code> が <code>2</code> または <code>-2</code> になると、ステータスに回転の種類が表示され、ノードが移動して形が整います。</p>
+      </section>
+    `;
+    return;
+  }
+
+  els.infoModalKicker.textContent = "走査順と記法";
+  els.infoModalTitle.textContent = "前置・中置・後置記法";
+  els.infoModalBody.innerHTML = `
+    <section>
+      <h3>前置記法</h3>
+      <p>親を先に記録します。式木では演算子が先に来るため、例えば <code>* + 3 5 2</code> のようになります。</p>
+    </section>
+    <section>
+      <h3>中置記法</h3>
+      <p>左の子、親、右の子の順に記録します。普段の数式に近い形ですが、括弧がないと意味が曖昧になることがあります。</p>
+    </section>
+    <section>
+      <h3>後置記法</h3>
+      <p>子を先に記録して、親を最後に置きます。逆ポーランド記法としても使われ、計算機で扱いやすい表し方です。</p>
+    </section>
+  `;
 }
 
 function collectElements() {
@@ -1147,11 +1262,15 @@ function collectElements() {
     "speedSlider",
     "speedValue",
     "startButton",
+    "backButton",
     "stepButton",
     "resetButton",
     "generateButton",
     "notationInfoButton",
     "infoModal",
+    "infoModalKicker",
+    "infoModalTitle",
+    "infoModalBody",
     "infoModalBackdrop",
     "infoModalClose",
     "lessonKicker",

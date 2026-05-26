@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-8">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-9">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -145,7 +145,8 @@
 
       <div class="action-row">
         <button class="btn-primary" id="startButton" type="button">開始</button>
-        <button class="action-button" id="stepButton" type="button">1ステップ</button>
+        <button class="action-button" id="backButton" type="button">戻る</button>
+        <button class="action-button" id="stepButton" type="button">進む</button>
         <button class="action-button" id="resetButton" type="button">リセット</button>
         <button class="action-button" id="generateButton" type="button">木を生成</button>
       </div>
@@ -194,9 +195,9 @@
     <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
     <section class="info-modal-panel">
       <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
-      <p class="info-modal-kicker">走査順と記法</p>
+      <p class="info-modal-kicker" id="infoModalKicker">走査順と記法</p>
       <h2 id="infoModalTitle">前置・中置・後置記法</h2>
-      <div class="info-modal-body">
+      <div class="info-modal-body" id="infoModalBody">
         <section>
           <h3>前置記法</h3>
           <p>親を先に記録します。式木では演算子が先に来るため、例えば <code>* + 3 5 2</code> のようになります。</p>
@@ -216,6 +217,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-8" defer></script>
+  <script src="script.js?v=20260526-tree-lab-9" defer></script>
 </body>
 </html>
