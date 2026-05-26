@@ -828,6 +828,15 @@ function bindEvents() {
   els.stepButton.addEventListener("click", stepForward);
   els.resetButton.addEventListener("click", () => reset(false));
   els.generateButton.addEventListener("click", () => reset(state.topic === "search" || state.topic === "traversal"));
+  els.notationInfoButton.addEventListener("click", openInfoModal);
+  els.infoModalClose.addEventListener("click", closeInfoModal);
+  els.infoModalBackdrop.addEventListener("click", closeInfoModal);
+  els.infoModalAction.addEventListener("click", closeInfoModal);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
+      closeInfoModal();
+    }
+  });
 }
 
 function updateExpressionInput(insertText, action) {
@@ -859,6 +868,14 @@ function updateExpressionInput(insertText, action) {
   reset(false);
 }
 
+function openInfoModal() {
+  els.infoModal.classList.remove("hidden");
+}
+
+function closeInfoModal() {
+  els.infoModal.classList.add("hidden");
+}
+
 function collectElements() {
   [
     "topicSelect",
@@ -875,6 +892,11 @@ function collectElements() {
     "stepButton",
     "resetButton",
     "generateButton",
+    "notationInfoButton",
+    "infoModal",
+    "infoModalBackdrop",
+    "infoModalClose",
+    "infoModalAction",
     "lessonKicker",
     "lessonTitle",
     "lessonSummary",

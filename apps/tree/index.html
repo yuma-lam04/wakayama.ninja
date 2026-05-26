@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-3">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-4">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -87,7 +87,10 @@
         </label>
 
         <label class="field" data-control="order">
-          <span class="field-label">走査順</span>
+          <span class="field-label">
+            走査順
+            <button class="info-button" id="notationInfoButton" type="button" aria-label="前置・中置・後置記法の説明を開く">?</button>
+          </span>
           <select id="orderSelect">
             <option value="preorder">行きがけ順</option>
             <option value="inorder">通りがけ順</option>
@@ -186,9 +189,33 @@
     </section>
   </main>
 
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+      <p class="info-modal-kicker">走査順と記法</p>
+      <h2 id="infoModalTitle">前置・中置・後置記法</h2>
+      <div class="info-modal-body">
+        <section>
+          <h3>前置記法</h3>
+          <p>親を先に記録します。式木では演算子が先に来るため、例えば <code>* + 3 5 2</code> のようになります。</p>
+        </section>
+        <section>
+          <h3>中置記法</h3>
+          <p>左の子、親、右の子の順に記録します。普段の数式に近い形ですが、括弧がないと意味が曖昧になることがあります。</p>
+        </section>
+        <section>
+          <h3>後置記法</h3>
+          <p>子を先に記録して、親を最後に置きます。逆ポーランド記法としても使われ、計算機で扱いやすい表し方です。</p>
+        </section>
+      </div>
+      <button class="btn-primary info-modal-action" id="infoModalAction" type="button">閉じる</button>
+    </section>
+  </div>
+
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-3" defer></script>
+  <script src="script.js?v=20260526-tree-lab-4" defer></script>
 </body>
 </html>
