@@ -177,6 +177,14 @@
   justify-content: flex-start;
 }
 
+.action-row .btn-primary {
+  margin: 0;
+}
+
+.action-row > button {
+  min-width: 6.4rem;
+}
+
 .action-button {
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -334,8 +342,7 @@
 }
 
 .tree-node.is-root {
-  background: var(--wa-green);
-  color: var(--wa-white);
+  border-color: rgba(74, 124, 89, 0.42);
 }
 
 .tree-node.is-target {
@@ -461,20 +468,30 @@
 
 .info-modal-panel {
   position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   z-index: 1;
   width: min(100%, 54rem);
   max-height: min(88vh, 46rem);
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
   background: var(--wa-white);
-  padding: 1.35rem;
+}
+
+.info-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--wa-gray-light);
+  background: var(--wa-white);
+  padding: 1.35rem 3.8rem 1rem 1.35rem;
 }
 
 .info-modal-close {
   position: absolute;
-  top: 0.8rem;
-  right: 0.8rem;
+  top: 1rem;
+  right: 1rem;
   display: grid;
   place-items: center;
   width: 2rem;
@@ -487,20 +504,23 @@
 }
 
 .info-modal-kicker {
-  margin: 0 2.2rem 0.35rem 0;
+  margin: 0 0 0.35rem;
   color: var(--wa-orange-dark);
   font-size: 0.78rem;
   font-weight: 700;
 }
 
 .info-modal-panel h2 {
-  margin: 0 2.2rem 0.8rem 0;
+  margin: 0;
   font-size: 1.2rem;
 }
 
 .info-modal-body {
   display: grid;
   gap: 1rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.2rem 1.35rem 1.35rem;
   color: var(--wa-ink-light);
   font-size: 0.92rem;
 }

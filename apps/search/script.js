@@ -263,6 +263,7 @@ const state = {
   knight: null,
   tree: null,
   island: null,
+  history: [],
 };
 
 const els = {};
@@ -961,6 +962,7 @@ function toggleWall(row, col) {
 
 function resetSearch(createNewMaze = false) {
   pause();
+  state.history = [];
   if (state.subject === "sudoku") {
     const nextIndex = createNewMaze && state.sudoku ? state.sudoku.puzzleIndex + 1 : state.sudoku?.puzzleIndex || 0;
     state.sudoku = createSudokuState(nextIndex);
@@ -1035,7 +1037,161 @@ function resetSearch(createNewMaze = false) {
   render();
 }
 
+function clonePoint(cell) {
+  return cell ? { ...cell } : null;
+}
+
+function clonePointList(cells) {
+  return cells.map((cell) => ({ ...cell }));
+}
+
+function cloneSudokuSnapshot(sudoku) {
+  return {
+    board: sudoku.board.map((row) => [...row]),
+    currentStep: sudoku.currentStep ? { ...sudoku.currentStep, candidates: sudoku.currentStep.candidates ? [...sudoku.currentStep.candidates] : undefined } : null,
+    attempts: sudoku.attempts,
+    backtracks: sudoku.backtracks,
+    recent: sudoku.recent.map((step) => ({ ...step, candidates: step.candidates ? [...step.candidates] : undefined })),
+  };
+}
+
+function restoreSudokuSnapshot(snapshot) {
+  Object.assign(state.sudoku, {
+    board: snapshot.board.map((row) => [...row]),
+    currentStep: snapshot.currentStep ? { ...snapshot.currentStep, candidates: snapshot.currentStep.candidates ? [...snapshot.currentStep.candidates] : undefined } : null,
+    attempts: snapshot.attempts,
+    backtracks: snapshot.backtracks,
+    recent: snapshot.recent.map((step) => ({ ...step, candidates: step.candidates ? [...step.candidates] : undefined })),
+  });
+}
+
+function createHistorySnapshot() {
+  const common = {
+    subject: state.subject,
+    finished: state.finished,
+    status: els.statusText.textContent,
+  };
+
+  if (state.subject === "sudoku") {
+    return { ...common, sudoku: cloneSudokuSnapshot(state.sudoku) };
+  }
+
+  if (state.subject === "knight") {
+    return {
+      ...common,
+      knight: {
+        frontier: clonePointList(state.knight.frontier),
+        visited: new Set(state.knight.visited),
+        parents: new Map(state.knight.parents),
+        current: clonePoint(state.knight.current),
+        solvedPath: clonePointList(state.knight.solvedPath),
+      },
+    };
+  }
+
+  if (state.subject === "tree") {
+    return {
+      ...common,
+      tree: {
+        frontier: [...state.tree.frontier],
+        visited: new Set(state.tree.visited),
+        parents: new Map(state.tree.parents),
+        currentId: state.tree.currentId,
+        foundPath: [...state.tree.foundPath],
+        recent: state.tree.recent.map((node) => ({ ...node, children: [...node.children] })),
+      },
+    };
+  }
+
+  if (state.subject === "island") {
+    return {
+      ...common,
+      island: {
+        frontier: clonePointList(state.island.frontier),
+        visited: new Set(state.island.visited),
+        scannedWater: new Set(state.island.scannedWater),
+        current: clonePoint(state.island.current),
+        scanCurrent: clonePoint(state.island.scanCurrent),
+        islandCount: state.island.islandCount,
+        activeIsland: state.island.activeIsland,
+        islandLabels: new Map(state.island.islandLabels),
+        recent: state.island.recent.map((entry) => ({ ...entry, cell: clonePoint(entry.cell) })),
+      },
+    };
+  }
+
+  return {
+    ...common,
+    frontier: clonePointList(state.frontier),
+    visited: new Set(state.visited),
+    parents: new Map(state.parents),
+    current: clonePoint(state.current),
+    solvedPath: clonePointList(state.solvedPath),
+  };
+}
+
+function pushHistorySnapshot() {
+  state.history.push(createHistorySnapshot());
+  state.history = state.history.slice(-240);
+}
+
+function restoreHistorySnapshot(snapshot) {
+  state.finished = snapshot.finished;
+  setStatus(snapshot.status);
+
+  if (snapshot.subject === "sudoku") {
+    restoreSudokuSnapshot(snapshot.sudoku);
+  } else if (snapshot.subject === "knight") {
+    Object.assign(state.knight, {
+      frontier: clonePointList(snapshot.knight.frontier),
+      visited: new Set(snapshot.knight.visited),
+      parents: new Map(snapshot.knight.parents),
+      current: clonePoint(snapshot.knight.current),
+      solvedPath: clonePointList(snapshot.knight.solvedPath),
+    });
+  } else if (snapshot.subject === "tree") {
+    Object.assign(state.tree, {
+      frontier: [...snapshot.tree.frontier],
+      visited: new Set(snapshot.tree.visited),
+      parents: new Map(snapshot.tree.parents),
+      currentId: snapshot.tree.currentId,
+      foundPath: [...snapshot.tree.foundPath],
+      recent: snapshot.tree.recent.map((node) => ({ ...node, children: [...node.children] })),
+    });
+  } else if (snapshot.subject === "island") {
+    Object.assign(state.island, {
+      frontier: clonePointList(snapshot.island.frontier),
+      visited: new Set(snapshot.island.visited),
+      scannedWater: new Set(snapshot.island.scannedWater),
+      current: clonePoint(snapshot.island.current),
+      scanCurrent: clonePoint(snapshot.island.scanCurrent),
+      islandCount: snapshot.island.islandCount,
+      activeIsland: snapshot.island.activeIsland,
+      islandLabels: new Map(snapshot.island.islandLabels),
+      recent: snapshot.island.recent.map((entry) => ({ ...entry, cell: clonePoint(entry.cell) })),
+    });
+  } else {
+    state.frontier = clonePointList(snapshot.frontier);
+    state.visited = new Set(snapshot.visited);
+    state.parents = new Map(snapshot.parents);
+    state.current = clonePoint(snapshot.current);
+    state.solvedPath = clonePointList(snapshot.solvedPath);
+  }
+}
+
+function stepBackward() {
+  if (!state.history.length) {
+    return;
+  }
+
+  pause();
+  restoreHistorySnapshot(state.history.pop());
+  render();
+}
+
 function stepSearch() {
+  pushHistorySnapshot();
+
   if (state.subject === "sudoku") {
     stepSudoku();
     return;
@@ -1535,6 +1691,7 @@ function render() {
   els.pathLength.textContent = state.solvedPath.length ? String(state.solvedPath.length - 1) : "未確定";
   els.playButton.disabled = state.running;
   els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = state.running || state.history.length === 0;
   renderStructure();
 }
 
@@ -1578,6 +1735,7 @@ function renderSudoku() {
   els.structureNote.textContent = SUBJECTS.sudoku.note;
   els.playButton.disabled = state.running;
   els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = state.running || state.history.length === 0;
 
   els.sudokuBoard.querySelectorAll(".sudoku-cell").forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1623,6 +1781,7 @@ function renderKnight() {
   els.pathLength.textContent = knight.solvedPath.length ? String(knight.solvedPath.length - 1) : "未確定";
   els.playButton.disabled = state.running;
   els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = state.running || state.history.length === 0;
 
   knight.cells.forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1681,6 +1840,7 @@ function renderTree() {
   els.pathLength.textContent = target ? `${target.depth + 1}層` : "-";
   els.playButton.disabled = state.running;
   els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = state.running || state.history.length === 0;
 
   els.treeBoard.querySelectorAll(".tree-node").forEach((nodeEl) => {
     const id = nodeEl.dataset.id;
@@ -1734,6 +1894,7 @@ function renderIsland() {
   els.pathLength.textContent = island.islandCount;
   els.playButton.disabled = state.running;
   els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = state.running || state.history.length === 0;
 
   island.cells.forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1867,6 +2028,7 @@ function cacheElements() {
     "orderControls",
     "playButton",
     "pauseButton",
+    "backButton",
     "stepButton",
     "resetButton",
     "newMazeButton",
@@ -1942,6 +2104,7 @@ function bindEvents() {
   });
   els.playButton.addEventListener("click", play);
   els.pauseButton.addEventListener("click", pause);
+  els.backButton.addEventListener("click", stepBackward);
   els.stepButton.addEventListener("click", () => {
     pause();
     stepSearch();

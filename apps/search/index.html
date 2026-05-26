@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-info-modal-cleanup">
+  <link rel="stylesheet" href="style.css?v=20260526-controls-modal-2">
 </head>
 <body>
 <!-- PARTIAL:nav active=search -->
@@ -228,7 +228,8 @@
           <div class="button-grid">
             <button class="btn-primary" id="playButton" type="button">再生</button>
             <button class="action-button" id="pauseButton" type="button">一時停止</button>
-            <button class="action-button" id="stepButton" type="button">1ステップ</button>
+            <button class="action-button" id="backButton" type="button">一つ戻る</button>
+            <button class="action-button" id="stepButton" type="button">一つ進む</button>
             <button class="action-button" id="resetButton" type="button">リセット</button>
             <button class="action-button" id="newMazeButton" type="button">迷路生成</button>
           </div>
@@ -278,9 +279,11 @@
   <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
     <section class="info-modal-panel">
-      <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
-      <p class="info-modal-kicker" id="infoModalKicker">探索順のカスタム</p>
-      <h2 id="infoModalTitle">隣接順について</h2>
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">探索順のカスタム</p>
+        <h2 id="infoModalTitle">隣接順について</h2>
+      </header>
       <div class="info-modal-body" id="infoModalBody"></div>
     </section>
   </div>
@@ -288,6 +291,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-info-modal-cleanup" defer></script>
+  <script src="script.js?v=20260526-controls-modal-2" defer></script>
 </body>
 </html>
