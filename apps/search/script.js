@@ -19,9 +19,9 @@ const KNIGHT_SCENARIOS = [
   { start: { row: 7, col: 7 }, goal: { row: 1, col: 3 } },
 ];
 const TREE_SIZES = {
-  small: { levels: [1, 3, 6], label: "小" },
-  medium: { levels: [1, 3, 7, 10], label: "中" },
-  large: { levels: [1, 4, 9, 14, 18], label: "大" },
+  small: { target: 9, maxDepth: 3, label: "小" },
+  medium: { target: 19, maxDepth: 4, label: "中" },
+  large: { target: 35, maxDepth: 5, label: "大" },
 };
 const TREE_LABELS = [
   "柑橘",
@@ -258,7 +258,7 @@ const state = {
   speed: 45,
   sudokuSize: 9,
   treeSize: "medium",
-  treeFocus: false,
+  treeExpanded: false,
   sudoku: null,
   knight: null,
   tree: null,
@@ -484,49 +484,59 @@ function buildKnightBoard() {
 }
 
 function createTreeBlueprint(config) {
-  const total = config.levels.reduce((sum, count) => sum + count, 0);
+  const total = config.target;
   const labels = [
     TREE_LABELS[0],
     ...shuffle(TREE_LABELS.slice(1)),
   ];
-  const nodes = [];
-  const levels = [];
-  let labelIndex = 0;
 
-  config.levels.forEach((count, depth) => {
-    const level = [];
-    for (let index = 0; index < count; index += 1) {
-      const node = {
-        id: `tree-${depth}-${index}`,
-        label: labels[labelIndex % Math.min(labels.length, total)],
-        depth,
-        index,
-        parentId: null,
-      };
-      labelIndex += 1;
-      nodes.push(node);
-      level.push(node);
-    }
-    levels.push(level);
-  });
+  const root = { children: [] };
+  const candidates = [{ node: root, depth: 0 }];
+  const nodes = [root];
 
-  for (let depth = 1; depth < levels.length; depth += 1) {
-    const parents = levels[depth - 1];
-    const children = levels[depth];
-    const parentOrder = shuffle(parents);
-    const assignments = children.map((_, index) => {
-      if (index < parentOrder.length) {
-        return parentOrder[index].id;
+  while (nodes.length < total && candidates.length) {
+    const weighted = candidates.flatMap((item) => {
+      const slots = 2 - item.node.children.length;
+      const depthWeight = config.maxDepth - item.depth + 1;
+      return Array.from({ length: Math.max(1, slots * depthWeight) }, () => item);
+    });
+    const parentItem = weighted[Math.floor(Math.random() * weighted.length)];
+    const child = { children: [] };
+    parentItem.node.children.push(child);
+    nodes.push(child);
+
+    if (parentItem.node.children.length >= 2) {
+      const index = candidates.indexOf(parentItem);
+      if (index >= 0) {
+        candidates.splice(index, 1);
       }
-      return parents[Math.floor(Math.random() * parents.length)].id;
-    });
-
-    shuffle(assignments).forEach((parentId, index) => {
-      children[index].parentId = parentId;
-    });
+    }
+    if (parentItem.depth + 1 < config.maxDepth) {
+      candidates.push({ node: child, depth: parentItem.depth + 1 });
+    }
   }
 
-  return nodes;
+  let labelIndex = 0;
+  const blueprint = [];
+  const levelCounts = new Map();
+
+  function walk(node, parentId = null, depth = 0) {
+    const index = levelCounts.get(depth) || 0;
+    levelCounts.set(depth, index + 1);
+    const id = `tree-${depth}-${index}`;
+    blueprint.push({
+      id,
+      label: labels[labelIndex % Math.min(labels.length, total)],
+      depth,
+      index,
+      parentId,
+    });
+    labelIndex += 1;
+    node.children.forEach((child) => walk(child, id, depth + 1));
+  }
+
+  walk(root);
+  return blueprint;
 }
 
 function createTreeState(sizeKey = state.treeSize, targetId = null, blueprint = null) {
@@ -552,12 +562,7 @@ function createTreeState(sizeKey = state.treeSize, targetId = null, blueprint = 
     }
   });
 
-  const maxDepth = levels.length - 1;
-  nodes.forEach((node) => {
-    const level = levels[node.depth];
-    node.x = ((node.index + 1) / (level.length + 1)) * 100;
-    node.y = maxDepth === 0 ? 50 : 8 + (node.depth / maxDepth) * 84;
-  });
+  applyTreeLayout(nodes, nodeMap);
 
   const fallbackTarget = nodes[Math.max(1, Math.floor(nodes.length * 0.72))]?.id || nodes[0].id;
   const selectedTarget = nodes.some((node) => node.id === targetId) ? targetId : fallbackTarget;
@@ -578,6 +583,30 @@ function createTreeState(sizeKey = state.treeSize, targetId = null, blueprint = 
   };
 }
 
+function applyTreeLayout(nodes, nodeMap) {
+  const maxDepth = nodes.reduce((max, node) => Math.max(max, node.depth), 0);
+  let leafIndex = 0;
+
+  function place(node) {
+    if (!node.children.length) {
+      node.x = leafIndex;
+      leafIndex += 1;
+      return node.x;
+    }
+
+    const childPositions = node.children.map((childId) => place(nodeMap.get(childId)));
+    node.x = childPositions.reduce((sum, x) => sum + x, 0) / childPositions.length;
+    return node.x;
+  }
+
+  place(nodes[0]);
+  const maxX = Math.max(1, leafIndex - 1);
+  nodes.forEach((node) => {
+    node.x = 6 + (node.x / maxX) * 88;
+    node.y = maxDepth === 0 ? 50 : 8 + (node.depth / maxDepth) * 84;
+  });
+}
+
 function populateTreeTargets() {
   if (!state.tree || !els.treeTargetSelect) {
     return;
@@ -595,96 +624,37 @@ function populateTreeTargets() {
   els.treeTargetSelect.value = state.tree.targetId;
 }
 
-function getTreePathIds(tree, targetId) {
-  const path = [];
-  let cursor = targetId;
-
-  while (cursor && tree.nodeMap.has(cursor)) {
-    path.push(cursor);
-    cursor = tree.nodeMap.get(cursor).parentId;
-  }
-
-  return path.reverse();
-}
-
-function getVisibleTreeNodes() {
-  if (!state.treeFocus) {
-    return state.tree.nodes;
-  }
-
-  const visibleIds = new Set();
-  const pathIds = getTreePathIds(state.tree, state.tree.targetId);
-  pathIds.forEach((id) => {
-    visibleIds.add(id);
-    const node = state.tree.nodeMap.get(id);
-    node.children.forEach((childId) => visibleIds.add(childId));
-  });
-
-  return state.tree.nodes.filter((node) => visibleIds.has(node.id));
-}
-
-function getTreeDisplayPositions(nodes) {
-  const positions = new Map();
-  const maxDepth = state.tree.nodes.reduce((max, node) => Math.max(max, node.depth), 0);
-  const levels = new Map();
-
-  nodes.forEach((node) => {
-    if (!levels.has(node.depth)) {
-      levels.set(node.depth, []);
-    }
-    levels.get(node.depth).push(node);
-  });
-
-  levels.forEach((levelNodes) => {
-    levelNodes.sort((a, b) => a.index - b.index);
-    levelNodes.forEach((node, index) => {
-      positions.set(node.id, {
-        x: ((index + 1) / (levelNodes.length + 1)) * 100,
-        y: maxDepth === 0 ? 50 : 8 + (node.depth / maxDepth) * 84,
-      });
-    });
-  });
-
-  return positions;
-}
-
 function buildTreeBoard() {
   els.treeBoard.innerHTML = "";
-  const visibleNodes = getVisibleTreeNodes();
-  const visibleIds = new Set(visibleNodes.map((node) => node.id));
-  const positions = getTreeDisplayPositions(visibleNodes);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.classList.add("tree-edges");
   svg.setAttribute("viewBox", "0 0 100 100");
   svg.setAttribute("preserveAspectRatio", "none");
 
-  visibleNodes.forEach((node) => {
-    if (!node.parentId || !visibleIds.has(node.parentId)) {
+  state.tree.nodes.forEach((node) => {
+    if (!node.parentId) {
       return;
     }
     const parent = state.tree.nodeMap.get(node.parentId);
-    const parentPosition = positions.get(parent.id);
-    const nodePosition = positions.get(node.id);
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
     line.classList.add("tree-edge");
     line.dataset.from = parent.id;
     line.dataset.to = node.id;
-    line.setAttribute("x1", parentPosition.x);
-    line.setAttribute("y1", parentPosition.y);
-    line.setAttribute("x2", nodePosition.x);
-    line.setAttribute("y2", nodePosition.y);
+    line.setAttribute("x1", parent.x);
+    line.setAttribute("y1", parent.y);
+    line.setAttribute("x2", node.x);
+    line.setAttribute("y2", node.y);
     svg.appendChild(line);
   });
 
   els.treeBoard.appendChild(svg);
-  visibleNodes.forEach((node) => {
-    const position = positions.get(node.id);
+  state.tree.nodes.forEach((node) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tree-node";
     button.dataset.id = node.id;
-    button.style.left = `${position.x}%`;
-    button.style.top = `${position.y}%`;
+    button.style.left = `${node.x}%`;
+    button.style.top = `${node.y}%`;
     button.textContent = node.label;
     button.setAttribute("aria-label", `${node.label} ${node.depth + 1}層`);
     button.addEventListener("click", () => {
@@ -1584,7 +1554,8 @@ function renderSubject() {
   els.sudokuSizeField.classList.toggle("hidden", !isSudoku);
   els.treeSizeField.classList.toggle("hidden", !isTree);
   els.treeTargetField.classList.toggle("hidden", !isTree);
-  els.treeFocusField.classList.toggle("hidden", !isTree);
+  els.treeExpandField.classList.toggle("hidden", !isTree);
+  els.searchShell.classList.toggle("is-tree-expanded", isTree && state.treeExpanded);
   els.algorithmTabs.classList.toggle("hidden", isSudoku);
   els.orderControls.classList.toggle("hidden", !isMaze);
   els.newMazeButton.textContent = isMaze ? "迷路生成" : isTree ? "木を生成" : "盤面変更";
@@ -1702,8 +1673,8 @@ function renderTree() {
   els.pathLabel.textContent = "階層";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
-    ? state.treeFocus ? "集中表示中。浅い階層から横に広がって確認します。" : "浅い階層から横に広がって確認します。"
-    : state.treeFocus ? "集中表示中。ひとつの枝を奥へ潜って確認します。" : "ひとつの枝を奥へ潜って確認します。";
+    ? "浅い階層から横に広がって確認します。"
+    : "ひとつの枝を奥へ潜って確認します。";
   els.currentCell.textContent = current ? current.label : "-";
   els.visitedCount.textContent = tree.visited.size;
   els.frontierCount.textContent = tree.frontier.length;
@@ -1873,6 +1844,7 @@ function renderStructure() {
 function cacheElements() {
   [
     "mazeGrid",
+    "searchShell",
     "mazePanel",
     "sudokuPanel",
     "knightPanel",
@@ -1889,8 +1861,8 @@ function cacheElements() {
     "treeSizeField",
     "treeTargetSelect",
     "treeTargetField",
-    "treeFocusToggle",
-    "treeFocusField",
+    "treeExpandToggle",
+    "treeExpandField",
     "algorithmTabs",
     "orderControls",
     "playButton",
@@ -1943,9 +1915,8 @@ function bindEvents() {
     state.tree = createTreeState(state.treeSize, event.target.value, state.tree?.blueprint || null);
     resetSearch(false);
   });
-  els.treeFocusToggle.addEventListener("change", (event) => {
-    state.treeFocus = event.target.checked;
-    buildTreeBoard();
+  els.treeExpandToggle.addEventListener("change", (event) => {
+    state.treeExpanded = event.target.checked;
     render();
   });
   document.querySelectorAll('input[name="algorithm"]').forEach((input) => {

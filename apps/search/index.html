@@ -52,7 +52,7 @@
       <p class="subtitle">迷路、数独、ナイト移動、木構造を題材に、探索アルゴリズムの動きを見るページです。</p>
     </header>
 
-    <section class="search-shell" aria-label="探索ビジュアライザ">
+    <section class="search-shell" id="searchShell" aria-label="探索ビジュアライザ">
       <section class="maze-panel" id="mazePanel" aria-label="迷路">
         <div class="panel-heading">
           <div>
@@ -180,9 +180,9 @@
             <span>探すデータ</span>
             <select id="treeTargetSelect"></select>
           </label>
-          <label class="check-field subject-field hidden" id="treeFocusField">
-            <input id="treeFocusToggle" type="checkbox">
-            <span>集中表示</span>
+          <label class="check-field subject-field hidden" id="treeExpandField">
+            <input id="treeExpandToggle" type="checkbox">
+            <span>拡大表示</span>
           </label>
 
           <div class="algorithm-tabs" id="algorithmTabs" role="radiogroup" aria-label="探索アルゴリズム">

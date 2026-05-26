@@ -14,6 +14,22 @@ main {
   align-items: start;
 }
 
+.search-shell.is-tree-expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.search-shell.is-tree-expanded .tree-panel {
+  min-height: min(72vh, 46rem);
+}
+
+.search-shell.is-tree-expanded .tree-board {
+  min-height: min(72vh, 46rem);
+}
+
+.search-shell.is-tree-expanded .side-panel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .maze-panel,
 .sudoku-panel,
 .knight-panel,
@@ -187,7 +203,7 @@ main {
 
 .tree-board {
   position: relative;
-  min-height: 32rem;
+  min-height: 38rem;
   overflow: hidden;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -751,6 +767,10 @@ main {
   }
 
   .side-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .search-shell.is-tree-expanded .side-panel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
