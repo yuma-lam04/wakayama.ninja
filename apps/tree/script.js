@@ -688,6 +688,7 @@ function renderControls() {
 
   els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
+  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression");
 }
 
 function renderBoard() {
@@ -831,7 +832,6 @@ function bindEvents() {
   els.notationInfoButton.addEventListener("click", openInfoModal);
   els.infoModalClose.addEventListener("click", closeInfoModal);
   els.infoModalBackdrop.addEventListener("click", closeInfoModal);
-  els.infoModalAction.addEventListener("click", closeInfoModal);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
       closeInfoModal();
@@ -896,7 +896,6 @@ function collectElements() {
     "infoModal",
     "infoModalBackdrop",
     "infoModalClose",
-    "infoModalAction",
     "lessonKicker",
     "lessonTitle",
     "lessonSummary",

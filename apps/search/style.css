@@ -677,7 +677,7 @@ main {
 .info-modal {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 2000;
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -755,10 +755,6 @@ main {
 
 .info-modal-body ul {
   padding-left: 1.2rem;
-}
-
-.info-modal-action {
-  margin: 1rem 0 0;
 }
 
 @media (max-width: 980px) {

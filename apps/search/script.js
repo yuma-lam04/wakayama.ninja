@@ -1892,7 +1892,6 @@ function cacheElements() {
     "infoModalKicker",
     "infoModalTitle",
     "infoModalBody",
-    "infoModalAction",
   ].forEach((id) => {
     els[id] = document.getElementById(id);
   });
@@ -1936,7 +1935,6 @@ function bindEvents() {
   });
   els.infoModalBackdrop.addEventListener("click", hideInfoModal);
   els.infoModalClose.addEventListener("click", hideInfoModal);
-  els.infoModalAction.addEventListener("click", hideInfoModal);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
       hideInfoModal();

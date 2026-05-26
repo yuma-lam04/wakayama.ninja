@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-4">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-5">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -57,7 +57,10 @@
         <p class="lesson-kicker" id="lessonKicker">木探索</p>
         <h2 id="lessonTitle">二分探索木で数字を探す</h2>
       </div>
-      <p id="lessonSummary">根から大小を比較して、探す値が小さければ左、大きければ右へ進みます。</p>
+      <div class="lesson-copy">
+        <p id="lessonSummary">根から大小を比較して、探す値が小さければ左、大きければ右へ進みます。</p>
+        <button class="info-button hidden" id="notationInfoButton" type="button" aria-label="前置・中置・後置記法の説明を開く">?</button>
+      </div>
     </section>
 
     <section class="control-panel" aria-label="操作">
@@ -87,10 +90,7 @@
         </label>
 
         <label class="field" data-control="order">
-          <span class="field-label">
-            走査順
-            <button class="info-button" id="notationInfoButton" type="button" aria-label="前置・中置・後置記法の説明を開く">?</button>
-          </span>
+          <span class="field-label">走査順</span>
           <select id="orderSelect">
             <option value="preorder">行きがけ順</option>
             <option value="inorder">通りがけ順</option>
@@ -209,13 +209,12 @@
           <p>子を先に記録して、親を最後に置きます。逆ポーランド記法としても使われ、計算機で扱いやすい表し方です。</p>
         </section>
       </div>
-      <button class="btn-primary info-modal-action" id="infoModalAction" type="button">閉じる</button>
     </section>
   </div>
 
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-4" defer></script>
+  <script src="script.js?v=20260526-tree-lab-5" defer></script>
 </body>
 </html>
