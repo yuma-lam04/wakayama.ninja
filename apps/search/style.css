@@ -204,31 +204,32 @@ main {
 
 .tree-edge {
   stroke: rgba(74, 124, 89, 0.34);
-  stroke-width: 2;
+  stroke-width: 1.35;
 }
 
 .tree-edge.is-path {
   stroke: #d6a328;
-  stroke-width: 4;
+  stroke-width: 1.35;
 }
 
 .tree-node {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 5.2rem;
-  min-height: 2.35rem;
+  width: 4.6rem;
+  height: 4.6rem;
   transform: translate(-50%, -50%);
   border: 1px solid rgba(74, 124, 89, 0.28);
-  border-radius: 6px;
+  border-radius: 50%;
   background: var(--wa-white);
   color: var(--wa-ink);
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 700;
   line-height: 1.25;
-  padding: 0.32rem 0.42rem;
+  padding: 0.42rem;
   text-align: center;
   box-shadow: 0 4px 10px rgba(26, 26, 26, 0.06);
+  word-break: keep-all;
 }
 
 .tree-node.is-root {
@@ -504,6 +505,21 @@ main {
   font-size: 0.82rem;
 }
 
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--wa-ink-light);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.check-field input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--wa-orange);
+}
+
 .field-heading {
   display: flex;
   align-items: center;
@@ -771,8 +787,9 @@ main {
   }
 
   .tree-node {
-    width: 4.25rem;
-    font-size: 0.64rem;
+    width: 3.8rem;
+    height: 3.8rem;
+    font-size: 0.58rem;
   }
 
   .island-board {
