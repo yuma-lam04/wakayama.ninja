@@ -40,6 +40,13 @@ const LESSONS = {
     boardTitle: "AVL木",
     boardNote: "値を順に挿入し、高さ更新と LL / RR / LR / RL 回転を表示します。",
   },
+  trie: {
+    kicker: "トライ木",
+    title: "文字を枝として共有する",
+    summary: "単語を1文字ずつたどる木です。同じ接頭辞を持つ単語は途中まで同じ道を共有し、単語の終わりだけに印を付けます。",
+    boardTitle: "トライ木",
+    boardNote: "単語を挿入する様子、または検索で文字ごとに枝をたどる様子を表示します。",
+  },
 };
 
 const EXPRESSION_PRESETS = {
@@ -50,6 +57,7 @@ const EXPRESSION_PRESETS = {
 
 const DEFAULT_HEAP_INPUT = "42, 17, 68, 9, 31, 55, 24, 73, 12, 61";
 const DEFAULT_AVL_INPUT = "30, 20, 40, 10, 25, 22, 50, 5, 35";
+const DEFAULT_TRIE_WORDS = "mikan, miko, minabe, ume, umeda";
 const OPERATORS = new Set(["+", "-", "*", "/"]);
 
 const state = {
@@ -65,6 +73,10 @@ const state = {
   heapError: "",
   avlInput: DEFAULT_AVL_INPUT,
   avlError: "",
+  trieMode: "insert",
+  trieWordsInput: DEFAULT_TRIE_WORDS,
+  trieSearchInput: "mikan",
+  trieError: "",
   speed: 45,
   running: false,
   timerId: null,
@@ -111,6 +123,7 @@ function createNode(id, label, value = null, parentId = null, depth = 0) {
     x: 50,
     y: 10,
     meta: null,
+    edgeLabel: "",
   };
 }
 
@@ -300,6 +313,23 @@ function parseNumberList(input) {
   }
 
   return values.slice(0, 24);
+}
+
+function parseWordList(input) {
+  const words = input
+    .split(/[\s,，、]+/)
+    .map((word) => word.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (!words.length) {
+    throw new Error("単語を1つ以上入力してください。");
+  }
+
+  if (words.some((word) => !/^[a-z]+$/.test(word))) {
+    throw new Error("今は英小文字の単語だけを入力できます。");
+  }
+
+  return Array.from(new Set(words)).slice(0, 12);
 }
 
 function heapToNodes(heap) {
@@ -531,6 +561,155 @@ function createAvlSteps(values) {
   return steps;
 }
 
+function createTrieNode(id, label = "root", edgeLabel = "") {
+  return {
+    id,
+    label,
+    edgeLabel,
+    children: new Map(),
+    isWord: false,
+    word: "",
+    parent: null,
+  };
+}
+
+function trieToGraph(root) {
+  const nodes = [];
+
+  function walk(item, parentId = null, depth = 0) {
+    const label = item.label === "root" ? "root" : item.label;
+    const node = createNode(item.id, label, null, parentId, depth);
+    node.edgeLabel = item.edgeLabel;
+    node.meta = {
+      isWord: item.isWord,
+      word: item.word,
+    };
+    nodes.push(node);
+
+    Array.from(item.children.values()).forEach((child) => {
+      const childId = walk(child, item.id, depth + 1);
+      node.children.push(childId);
+    });
+
+    return item.id;
+  }
+
+  walk(root);
+  return applyLayout(nodes);
+}
+
+function addWordToTrie(root, word, idRef) {
+  let current = root;
+  for (const char of word) {
+    if (!current.children.has(char)) {
+      const child = createTrieNode(`t${idRef.value}`, char, char);
+      idRef.value += 1;
+      child.parent = current;
+      current.children.set(char, child);
+    }
+    current = current.children.get(char);
+  }
+  current.isWord = true;
+  current.word = word;
+}
+
+function collectTriePath(node) {
+  const ids = [];
+  let current = node;
+  while (current) {
+    ids.unshift(current.id);
+    current = current.parent;
+  }
+  return ids;
+}
+
+function createTrieInsertSteps(words) {
+  const root = createTrieNode("t0");
+  const idRef = { value: 1 };
+  const steps = [];
+  const inserted = [];
+
+  function record(current, status, next = null) {
+    const pathIds = collectTriePath(current);
+    steps.push({
+      graph: trieToGraph(root),
+      currentId: current.id,
+      visited: pathIds,
+      nextIds: next ? [next.id] : [],
+      pathIds,
+      output: [...inserted],
+      done: false,
+      status,
+    });
+  }
+
+  record(root, "root から開始");
+
+  words.forEach((word) => {
+    let current = root;
+    record(current, `${word} を挿入`);
+    for (const char of word) {
+      let next = current.children.get(char);
+      if (!next) {
+        next = createTrieNode(`t${idRef.value}`, char, char);
+        idRef.value += 1;
+        next.parent = current;
+        current.children.set(char, next);
+        record(next, `${char} の枝を作る`);
+      } else {
+        record(next, `${char} の枝へ進む`);
+      }
+      current = next;
+    }
+    current.isWord = true;
+    current.word = word;
+    inserted.push(word);
+    record(current, `${word} の終端に印を付ける`);
+  });
+
+  if (steps.length > 0) steps[steps.length - 1].done = true;
+  return steps;
+}
+
+function createTrieSearchSteps(words, query) {
+  const root = createTrieNode("t0");
+  const idRef = { value: 1 };
+  words.forEach((word) => addWordToTrie(root, word, idRef));
+
+  const steps = [];
+  let current = root;
+  const output = [];
+
+  function record(node, status, next = null, done = false) {
+    const pathIds = collectTriePath(node);
+    steps.push({
+      graph: trieToGraph(root),
+      currentId: node.id,
+      visited: pathIds,
+      nextIds: next ? [next.id] : [],
+      pathIds,
+      output: [...output],
+      done,
+      status,
+    });
+  }
+
+  record(root, `${query} を検索`);
+  for (const char of query) {
+    const next = current.children.get(char);
+    output.push(char);
+    if (!next) {
+      record(current, `${char} の枝がないため見つかりません`, null, true);
+      return steps;
+    }
+    record(next, `${char} の枝へ進む`);
+    current = next;
+  }
+
+  record(current, current.isWord ? `${query} を単語として発見` : `${query} は途中の文字列です`, null, true);
+  return steps;
+}
+
 function applyLayout(nodes) {
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const root = nodes.find((node) => node.parentId === null) || nodes[0];
@@ -759,6 +938,7 @@ function buildSteps() {
   state.expressionError = "";
   state.heapError = "";
   state.avlError = "";
+  state.trieError = "";
 
   if (state.topic === "expression") {
     try {
@@ -801,6 +981,26 @@ function buildSteps() {
     return;
   }
 
+  if (state.topic === "trie") {
+    try {
+      const words = parseWordList(state.trieWordsInput);
+      const query = state.trieSearchInput.trim().toLowerCase();
+      if (state.trieMode === "search" && !/^[a-z]+$/.test(query)) {
+        throw new Error("探す単語は英小文字で入力してください。");
+      }
+      state.steps = state.trieMode === "search"
+        ? createTrieSearchSteps(words, query)
+        : createTrieInsertSteps(words);
+      state.graph = state.steps[0]?.graph || trieToGraph(createTrieNode("t0"));
+    } catch (error) {
+      state.trieError = error.message;
+      state.graph = trieToGraph(createTrieNode("t0"));
+      state.steps = [];
+      state.status = "入力エラー";
+    }
+    return;
+  }
+
   ensureTree();
   state.graph = cloneGraph(state.baseTree);
 
@@ -825,7 +1025,7 @@ function applyStep(step) {
   state.nextIds = step.nextIds;
   state.pathIds = step.pathIds;
   state.output = step.output;
-  state.status = step.done ? (step.status === "発見" || state.topic === "avl" ? step.status : "完了") : step.status;
+  state.status = step.done ? (step.status === "発見" || state.topic === "avl" || state.topic === "trie" ? step.status : "完了") : step.status;
 }
 
 function stepForward() {
@@ -935,6 +1135,9 @@ function renderControls() {
     expressionTools: state.topic === "expression" && state.expression === "custom",
     heapType: state.topic === "heap",
     heapInput: state.topic === "heap" || state.topic === "avl",
+    trieMode: state.topic === "trie",
+    trieWords: state.topic === "trie",
+    trieSearch: state.topic === "trie" && state.trieMode === "search",
     speed: true,
   };
 
@@ -943,12 +1146,12 @@ function renderControls() {
     control.classList.toggle("is-hidden-control", !visibility[key]);
   });
 
-  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
+  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : "木を生成";
   els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
   els.backButton.disabled = state.stepIndex <= 0;
-  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl");
-  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : "前置・中置・後置記法の説明を開く");
+  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie");
+  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : "前置・中置・後置記法の説明を開く");
   els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
 }
 
@@ -971,7 +1174,11 @@ function renderBoard() {
   const edgeMarkup = graph.nodes.flatMap((node) => node.children.map((childId) => {
     const child = graph.nodeMap.get(childId);
     const isPath = pathSet.has(node.id) && pathSet.has(childId);
-    return `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
+    const line = `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
+    const label = state.topic === "trie" && child.edgeLabel
+      ? `<text class="tree-edge-label${isPath ? " is-path" : ""}" x="${(node.x + child.x) / 2}" y="${(node.y + child.y) / 2}">${escapeHtml(child.edgeLabel)}</text>`
+      : "";
+    return line + label;
   })).join("");
 
   const boardRect = els.treeBoard.getBoundingClientRect();
@@ -992,8 +1199,11 @@ function renderBoard() {
     const meta = state.topic === "avl" && node.meta
       ? `<span class="node-meta">h${node.meta.height} / bf${node.meta.balance}</span>`
       : "";
+    const wordMark = state.topic === "trie" && node.meta?.isWord
+      ? `<span class="node-badge" title="${escapeHtml(node.meta.word)}">終</span>`
+      : "";
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${wordMark || badge}</div>`;
   }).join("");
 
   els.treeBoard.innerHTML = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
@@ -1020,17 +1230,19 @@ function renderStatus() {
     els.queueText.textContent = state.heapError;
   } else if (state.avlError) {
     els.queueText.textContent = state.avlError;
+  } else if (state.trieError) {
+    els.queueText.textContent = state.trieError;
   } else if (state.topic === "heap") {
     els.queueText.textContent = state.output.length ? state.output.join(", ") : "-";
-  } else if (state.topic === "avl") {
+  } else if (state.topic === "avl" || state.topic === "trie") {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   } else {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   }
 
-  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : "記録";
+  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : state.topic === "trie" ? state.trieMode === "search" ? "読んだ文字" : "挿入済み" : "記録";
   els.outputList.innerHTML = "";
-  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl"
+  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl" || state.topic === "trie"
     ? state.output
     : state.output.map(labelFor);
 
@@ -1104,6 +1316,21 @@ function bindEvents() {
     } else {
       state.heapInput = els.heapInput.value;
     }
+    reset(false);
+  });
+
+  els.trieModeSelect.addEventListener("change", () => {
+    state.trieMode = els.trieModeSelect.value;
+    reset(false);
+  });
+
+  els.trieWordsInput.addEventListener("input", () => {
+    state.trieWordsInput = els.trieWordsInput.value;
+    reset(false);
+  });
+
+  els.trieSearchInput.addEventListener("input", () => {
+    state.trieSearchInput = els.trieSearchInput.value;
     reset(false);
   });
 
@@ -1230,6 +1457,50 @@ function renderInfoModal() {
     return;
   }
 
+  if (state.topic === "trie") {
+    els.infoModalKicker.textContent = "トライ木";
+    els.infoModalTitle.textContent = "単語を、文字の道として保存する";
+    els.infoModalBody.innerHTML = `
+      <section class="info-lead">
+        <p>トライ木は、単語を1文字ずつ枝として持つ木です。同じ接頭辞を持つ単語は、途中まで同じ道を共有します。</p>
+      </section>
+      <section>
+        <h3>何に使うか</h3>
+        <p>辞書、検索候補、入力補完のように、文字列をたくさん持っていて「この文字から始まる単語はあるか」を調べたい場面で使います。</p>
+      </section>
+      <section>
+        <h3>共通接頭辞を共有する</h3>
+        <p><code>mikan</code> と <code>miko</code> は、最初の <code>mi</code> まで同じ道を使います。単語ごとに全部を別々に持つのではなく、共通部分をまとめます。</p>
+        <div class="info-diagram" aria-label="トライ木の例">
+          <pre>root
+├─ m
+│  └─ i
+│     ├─ k
+│     │  └─ a
+│     │     └─ n*
+│     └─ k
+│        └─ o*
+└─ u
+   └─ m
+      └─ e*</pre>
+        </div>
+      </section>
+      <section>
+        <h3>終端マーク</h3>
+        <p>途中のノードに到達できても、それだけでは単語とは限りません。例えば <code>ume</code> が登録されていても、<code>um</code> は途中の文字列です。画面では単語の終わりに <code>終</code> の印を付けます。</p>
+      </section>
+      <section>
+        <h3>検索の失敗</h3>
+        <p>検索では1文字ずつ枝をたどります。途中で次の文字の枝がなければ、その単語は存在しません。最後までたどれても終端マークがなければ、単語としては未登録です。</p>
+      </section>
+      <section>
+        <h3>この画面で見る場所</h3>
+        <p>挿入を見るモードでは、枝がなければ新しく作り、既にあればその枝を共有します。検索を見るモードでは、探す単語を1文字ずつ読みながら、枝があるかを確認します。</p>
+      </section>
+    `;
+    return;
+  }
+
   els.infoModalKicker.textContent = "走査順と記法";
   els.infoModalTitle.textContent = "前置・中置・後置記法";
   els.infoModalBody.innerHTML = `
@@ -1259,6 +1530,9 @@ function collectElements() {
     "expressionInput",
     "heapTypeSelect",
     "heapInput",
+    "trieModeSelect",
+    "trieWordsInput",
+    "trieSearchInput",
     "speedSlider",
     "speedValue",
     "startButton",

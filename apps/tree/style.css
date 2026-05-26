@@ -304,6 +304,23 @@
   stroke: #d6a328;
 }
 
+.tree-edge-label {
+  fill: var(--wa-orange-dark);
+  font-size: 3px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--wa-white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 0.9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.tree-edge-label.is-path {
+  fill: var(--wa-ink);
+}
+
 .tree-node {
   position: absolute;
   left: calc(var(--x) * 1%);

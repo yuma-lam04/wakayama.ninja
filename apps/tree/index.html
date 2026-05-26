@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-10">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-11">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -73,6 +73,7 @@
             <option value="expression">式木</option>
             <option value="heap">ヒープ</option>
             <option value="avl">AVL木</option>
+            <option value="trie">トライ木</option>
           </select>
         </label>
 
@@ -135,6 +136,24 @@
         <label class="field field-wide" data-control="heapInput">
           <span class="field-label">追加する値</span>
           <input id="heapInput" type="text" value="42, 17, 68, 9, 31, 55, 24, 73, 12, 61" inputmode="numeric">
+        </label>
+
+        <label class="field" data-control="trieMode">
+          <span class="field-label">トライ木</span>
+          <select id="trieModeSelect">
+            <option value="insert">挿入を見る</option>
+            <option value="search">検索を見る</option>
+          </select>
+        </label>
+
+        <label class="field field-wide" data-control="trieWords">
+          <span class="field-label">単語リスト</span>
+          <input id="trieWordsInput" type="text" value="mikan, miko, minabe, ume, umeda" inputmode="text">
+        </label>
+
+        <label class="field" data-control="trieSearch">
+          <span class="field-label">探す単語</span>
+          <input id="trieSearchInput" type="text" value="mikan" inputmode="text">
         </label>
 
         <label class="field" data-control="speed">
@@ -219,6 +238,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-10" defer></script>
+  <script src="script.js?v=20260526-tree-lab-11" defer></script>
 </body>
 </html>
