@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>柑橘ツリーラボ | wakayama.ninja</title>
+  <meta name="description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
+  <meta property="og:title" content="柑橘ツリーラボ">
+  <meta property="og:description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
+  <meta property="og:url" content="https://wakayama.ninja/tree">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/tree">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "柑橘ツリーラボ",
+    "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
+    "url": "https://wakayama.ninja/tree",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/top"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab">
+</head>
+<body>
+<!-- PARTIAL:nav active=tree -->
+<!-- /PARTIAL:nav -->
+
+  <main class="tree-main">
+    <header class="site-header tree-header">
+<!-- PARTIAL:brand -->
+<!-- /PARTIAL:brand -->
+      <h1>柑橘ツリーラボ</h1>
+      <p class="subtitle">木構造を「探す」「読む」「式にする」「優先度で整える」ための小さな教材です。</p>
+    </header>
+
+    <section class="lesson-card" aria-label="教材の説明">
+      <div>
+        <p class="lesson-kicker" id="lessonKicker">木探索</p>
+        <h2 id="lessonTitle">BFS と DFS の枝ぶりを見る</h2>
+      </div>
+      <p id="lessonSummary">同じ木と同じ目標でも、BFS は浅い層から広がり、DFS は枝を奥へ進みます。</p>
+    </section>
+
+    <section class="control-panel" aria-label="操作">
+      <div class="control-grid">
+        <label class="field">
+          <span class="field-label">題材</span>
+          <select id="topicSelect">
+            <option value="search">木探索</option>
+            <option value="traversal">走査順</option>
+            <option value="expression">式木</option>
+            <option value="heap">ヒープ</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="treeSize">
+          <span class="field-label">木の大きさ</span>
+          <select id="treeSizeSelect">
+            <option value="small">小</option>
+            <option value="medium" selected>中</option>
+            <option value="large">大</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="algorithm">
+          <span class="field-label">探索</span>
+          <select id="algorithmSelect">
+            <option value="bfs">BFS</option>
+            <option value="dfs">DFS</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="target">
+          <span class="field-label">探すデータ</span>
+          <select id="targetSelect"></select>
+        </label>
+
+        <label class="field" data-control="order">
+          <span class="field-label">走査順</span>
+          <select id="orderSelect">
+            <option value="preorder">行きがけ順</option>
+            <option value="inorder">通りがけ順</option>
+            <option value="postorder">帰りがけ順</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="expression">
+          <span class="field-label">式</span>
+          <select id="expressionSelect">
+            <option value="mikan">(3 + 5) * 2</option>
+            <option value="price">(12 - 4) / 2 + 7</option>
+            <option value="blend">8 + 6 * (5 - 2)</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="heapType">
+          <span class="field-label">ヒープ</span>
+          <select id="heapTypeSelect">
+            <option value="max">最大ヒープ</option>
+            <option value="min">最小ヒープ</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="speed">
+          <span class="field-label">速度 <strong id="speedValue">45</strong></span>
+          <input id="speedSlider" type="range" min="10" max="100" value="45">
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="startButton" type="button">開始</button>
+        <button class="action-button" id="stepButton" type="button">1ステップ</button>
+        <button class="action-button" id="resetButton" type="button">リセット</button>
+        <button class="action-button" id="generateButton" type="button">木を生成</button>
+      </div>
+    </section>
+
+    <section class="lab-grid">
+      <section class="board-card" aria-label="木構造の表示">
+        <div class="board-heading">
+          <div>
+            <h2 id="boardTitle">柑橘ツリー</h2>
+            <p id="boardNote">丸いノードをたどりながら、探索順を表示します。</p>
+          </div>
+          <div class="legend" aria-label="凡例">
+            <span><i class="swatch is-current"></i>現在</span>
+            <span><i class="swatch is-visited"></i>訪問済み</span>
+            <span><i class="swatch is-next"></i>待機</span>
+            <span><i class="swatch is-path"></i>経路</span>
+          </div>
+        </div>
+
+        <div class="tree-board" id="treeBoard" aria-live="polite"></div>
+      </section>
+
+      <aside class="side-panel" aria-label="状態">
+        <article class="status-card">
+          <p class="status-label">状態</p>
+          <p class="status-value" id="statusText">待機中</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label">手数</p>
+          <p class="status-value" id="stepCount">0</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label" id="queueLabel">待機列</p>
+          <p class="status-value compact" id="queueText">-</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label" id="outputLabel">記録</p>
+          <ol class="visit-list" id="outputList"></ol>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js?v=20260526-tree-lab" defer></script>
+</body>
+</html>

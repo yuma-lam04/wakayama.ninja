@@ -1,0 +1,386 @@
+.tree-main {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 5rem 0 4rem;
+}
+
+.tree-header {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+}
+
+.lesson-card,
+.control-panel,
+.board-card,
+.side-panel {
+  background: var(--wa-white);
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+}
+
+.lesson-card {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.lesson-kicker,
+.lesson-card h2,
+.lesson-card p {
+  margin: 0;
+}
+
+.lesson-kicker {
+  color: var(--wa-orange-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.lesson-card h2 {
+  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  line-height: 1.35;
+}
+
+.lesson-card > p {
+  color: var(--wa-ink-light);
+}
+
+.control-panel {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--wa-ink-light);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.field select,
+.field input[type="range"] {
+  width: 100%;
+}
+
+.field select {
+  min-height: 2.55rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.action-button {
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+.action-button:hover {
+  border-color: var(--wa-orange);
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.board-card {
+  padding: 1rem;
+  min-width: 0;
+}
+
+.board-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.board-heading h2,
+.board-heading p {
+  margin: 0;
+}
+
+.board-heading h2 {
+  font-size: 1.2rem;
+}
+
+.board-heading p {
+  color: var(--wa-ink-light);
+  font-size: 0.92rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  color: var(--wa-gray);
+  font-size: 0.78rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--wa-gray-light);
+  background: var(--wa-white);
+}
+
+.swatch.is-current {
+  background: var(--wa-orange);
+}
+
+.swatch.is-visited {
+  background: var(--wa-sea-light);
+}
+
+.swatch.is-next {
+  background: var(--wa-orange-light);
+}
+
+.swatch.is-path {
+  background: #ffe08a;
+}
+
+.tree-board {
+  position: relative;
+  min-height: 32rem;
+  overflow: hidden;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--wa-orange-pale), var(--wa-white) 42%);
+}
+
+.tree-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tree-edge {
+  stroke: rgba(74, 124, 89, 0.36);
+  stroke-width: 1.35;
+}
+
+.tree-edge.is-path {
+  stroke: #d6a328;
+}
+
+.tree-node {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  display: grid;
+  place-items: center;
+  width: 4.3rem;
+  height: 4.3rem;
+  border: 2px solid rgba(204, 122, 0, 0.28);
+  border-radius: 999px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  z-index: 1;
+}
+
+.tree-node.is-root {
+  background: var(--wa-green);
+  color: var(--wa-white);
+}
+
+.tree-node.is-target {
+  border-color: #b85c7a;
+  box-shadow: 0 0 0 2px rgba(184, 92, 122, 0.18);
+}
+
+.tree-node.is-next {
+  background: var(--wa-orange-light);
+}
+
+.tree-node.is-visited {
+  background: var(--wa-sea-light);
+  color: var(--wa-sea);
+}
+
+.tree-node.is-current {
+  background: var(--wa-orange);
+  color: var(--wa-white);
+  transform: translate(-50%, -50%) scale(1.04);
+  box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.24);
+  z-index: 2;
+}
+
+.tree-node.is-path {
+  background: #ffe08a;
+  color: var(--wa-ink);
+}
+
+.node-badge {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.15rem;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--wa-ink);
+  color: var(--wa-white);
+  font-size: 0.7rem;
+}
+
+.side-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.status-card {
+  border-bottom: 1px solid var(--wa-gray-light);
+  padding-bottom: 0.75rem;
+}
+
+.status-card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.status-label,
+.status-value {
+  margin: 0;
+}
+
+.status-label {
+  color: var(--wa-gray);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.status-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.status-value.compact {
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.visit-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit-list li {
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 999px;
+  background: var(--wa-bg);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.is-hidden-control {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .lesson-card,
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .control-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board-heading {
+    display: grid;
+  }
+
+  .legend {
+    justify-content: flex-start;
+  }
+
+  .side-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .tree-main {
+    width: min(100% - 1rem, 76rem);
+    padding-top: 4.5rem;
+  }
+
+  .control-grid,
+  .side-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .action-row > * {
+    flex: 1 1 100%;
+  }
+
+  .tree-board {
+    min-height: 26rem;
+  }
+
+  .tree-node {
+    width: 3.35rem;
+    height: 3.35rem;
+    font-size: 0.58rem;
+  }
+}
