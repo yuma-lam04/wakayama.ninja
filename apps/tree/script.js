@@ -1,127 +1,60 @@
 const TREE_SIZES = {
-  small: { count: 9, maxDepth: 3 },
-  medium: { count: 17, maxDepth: 4 },
-  large: { count: 31, maxDepth: 5 },
+  small: { count: 9 },
+  medium: { count: 15 },
+  large: { count: 23 },
 };
-
-const CITRUS_LABELS = [
-  "柑橘",
-  "温州",
-  "不知火",
-  "清見",
-  "八朔",
-  "甘夏",
-  "せとか",
-  "はるみ",
-  "ポンカン",
-  "ネーブル",
-  "伊予柑",
-  "河内晩柑",
-  "はるか",
-  "レモン",
-  "橙",
-  "文旦",
-  "香酸",
-  "じゃばら",
-  "三宝柑",
-  "日向夏",
-  "カラ",
-  "南津海",
-  "麗紅",
-  "紅まどか",
-  "まりひめ",
-  "津之輝",
-  "津之望",
-  "みはや",
-  "璃の香",
-  "はれひめ",
-  "たまみ",
-  "西南の光",
-];
 
 const LESSONS = {
   search: {
-    kicker: "木探索",
-    title: "BFS と DFS の枝ぶりを見る",
-    summary: "同じ木と同じ目標でも、BFS は浅い層から広がり、DFS は枝を奥へ進みます。",
-    boardTitle: "柑橘ツリー",
-    boardNote: "目標ノードを見つけるまでの訪問順と待機列を表示します。",
+    kicker: "二分探索木",
+    title: "数字を比較して枝を選ぶ",
+    summary: "探す値が現在の値より小さければ左、大きければ右へ進みます。整った木だと、全体を見なくても見つけられます。",
+    boardTitle: "二分探索木",
+    boardNote: "比較しながら、左か右へ進む経路を表示します。",
   },
   traversal: {
     kicker: "木の走査",
     title: "行きがけ、通りがけ、帰りがけ",
-    summary: "DFS の中でも、ノードを記録するタイミングを変えると並び方が変わります。",
+    summary: "DFS の中でも、ノードを記録するタイミングを変えると並び方が変わります。通りがけ順では値が小さい順に並びます。",
     boardTitle: "走査順の観察",
-    boardNote: "目標はありません。木全体を読み切る順番を表示します。",
+    boardNote: "目標はありません。二分木全体を読み切る順番を表示します。",
   },
   expression: {
     kicker: "式木",
     title: "式を木にして、記法の違いを見る",
-    summary: "演算子を親、値を葉にすると、走査順が前置・中置・後置記法に対応します。",
+    summary: "演算子を親、値を葉にすると、走査順が前置・中置・後置記法に対応します。後置記法は逆ポーランド記法にもつながります。",
     boardTitle: "式木",
-    boardNote: "走査した順番で、式の表記が組み上がります。",
+    boardNote: "プリセットか自分で入力した式を、木として表示します。",
   },
   heap: {
     kicker: "ヒープ",
     title: "親子の優先度を保つ木",
-    summary: "値を追加しながら、親が子より優先される状態へ交換して整えます。",
+    summary: "値を追加しながら、親が子より優先される状態へ交換して整えます。優先度付きキューの基本形です。",
     boardTitle: "ヒープ木",
-    boardNote: "配列に値を入れ、親子を交換してヒープ条件を保ちます。",
+    boardNote: "入力した値を順に追加し、親子を交換してヒープ条件を保ちます。",
   },
 };
 
-const EXPRESSIONS = {
-  mikan: {
-    root: {
-      label: "*",
-      children: [
-        { label: "+", children: [{ label: "3" }, { label: "5" }] },
-        { label: "2" },
-      ],
-    },
-  },
-  price: {
-    root: {
-      label: "+",
-      children: [
-        {
-          label: "/",
-          children: [
-            { label: "-", children: [{ label: "12" }, { label: "4" }] },
-            { label: "2" },
-          ],
-        },
-        { label: "7" },
-      ],
-    },
-  },
-  blend: {
-    root: {
-      label: "+",
-      children: [
-        { label: "8" },
-        {
-          label: "*",
-          children: [
-            { label: "6" },
-            { label: "-", children: [{ label: "5" }, { label: "2" }] },
-          ],
-        },
-      ],
-    },
-  },
+const EXPRESSION_PRESETS = {
+  mikan: "(3 + 5) * 2",
+  price: "(12 - 4) / 2 + 7",
+  blend: "8 + 6 * (5 - 2)",
 };
 
-const HEAP_VALUES = [42, 17, 68, 9, 31, 55, 24, 73, 12, 61];
+const DEFAULT_HEAP_INPUT = "42, 17, 68, 9, 31, 55, 24, 73, 12, 61";
+const OPERATORS = new Set(["+", "-", "*", "/"]);
 
 const state = {
   topic: "search",
   treeSize: "medium",
-  algorithm: "bfs",
   targetId: null,
   order: "preorder",
   expression: "mikan",
+  expressionInput: EXPRESSION_PRESETS.mikan,
+  expressionError: "",
   heapType: "max",
+  heapInput: DEFAULT_HEAP_INPUT,
+  heapError: "",
   speed: 45,
   running: false,
   timerId: null,
@@ -148,10 +81,19 @@ function shuffle(values) {
   return result;
 }
 
-function createNode(id, label, parentId = null, depth = 0) {
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function createNode(id, label, value = null, parentId = null, depth = 0) {
   return {
     id,
-    label,
+    label: String(label),
+    value,
     parentId,
     depth,
     children: [],
@@ -160,45 +102,155 @@ function createNode(id, label, parentId = null, depth = 0) {
   };
 }
 
-function createRandomTree(sizeKey) {
+function createBalancedValues(sizeKey) {
   const config = TREE_SIZES[sizeKey] || TREE_SIZES.medium;
-  const labels = shuffle(CITRUS_LABELS.slice(1));
-  const nodes = [createNode("n0", CITRUS_LABELS[0])];
-  const candidates = ["n0"];
+  const pool = shuffle(Array.from({ length: 89 }, (_, index) => index + 6));
+  return pool.slice(0, config.count).sort((a, b) => a - b);
+}
 
-  while (nodes.length < config.count && candidates.length > 0) {
-    const parentId = candidates[Math.floor(Math.random() * candidates.length)];
-    const parent = nodes.find((node) => node.id === parentId);
+function createBstFromValues(values) {
+  const nodes = [];
 
-    if (!parent || parent.children.length >= 2 || parent.depth >= config.maxDepth) {
-      candidates.splice(candidates.indexOf(parentId), 1);
-      continue;
-    }
-
-    const id = `n${nodes.length}`;
-    const node = createNode(id, labels[nodes.length - 1] || `実${nodes.length}`, parent.id, parent.depth + 1);
-    parent.children.push(id);
+  function build(slice, parentId = null, depth = 0) {
+    if (slice.length === 0) return null;
+    const mid = Math.floor(slice.length / 2);
+    const value = slice[mid];
+    const id = `b${nodes.length}`;
+    const node = createNode(id, value, value, parentId, depth);
     nodes.push(node);
 
-    if (node.depth < config.maxDepth) {
-      candidates.push(id);
-    }
-
-    if (parent.children.length >= 2) {
-      candidates.splice(candidates.indexOf(parentId), 1);
-    }
+    const leftId = build(slice.slice(0, mid), id, depth + 1);
+    const rightId = build(slice.slice(mid + 1), id, depth + 1);
+    if (leftId) node.children.push(leftId);
+    if (rightId) node.children.push(rightId);
+    return id;
   }
 
+  build(values);
   return applyLayout(nodes);
 }
 
-function expressionToNodes(exprKey) {
-  const source = EXPRESSIONS[exprKey] || EXPRESSIONS.mikan;
+function createBst(sizeKey) {
+  return createBstFromValues(createBalancedValues(sizeKey));
+}
+
+function tokenizeExpression(input) {
+  const tokens = [];
+  let index = 0;
+
+  while (index < input.length) {
+    const char = input[index];
+    if (/\s/.test(char)) {
+      index += 1;
+      continue;
+    }
+
+    if (/[0-9.]/.test(char)) {
+      let value = char;
+      index += 1;
+      while (index < input.length && /[0-9.]/.test(input[index])) {
+        value += input[index];
+        index += 1;
+      }
+      if (!/^\d+(\.\d+)?$/.test(value)) {
+        throw new Error("数字の書き方を確認してください。");
+      }
+      tokens.push({ type: "number", value });
+      continue;
+    }
+
+    if (OPERATORS.has(char) || char === "(" || char === ")") {
+      tokens.push({ type: char, value: char });
+      index += 1;
+      continue;
+    }
+
+    throw new Error("使えるのは数字、+、-、*、/、括弧です。");
+  }
+
+  return tokens;
+}
+
+function parseExpression(input) {
+  const tokens = tokenizeExpression(input);
+  let index = 0;
+
+  function peek() {
+    return tokens[index];
+  }
+
+  function consume(type) {
+    const token = tokens[index];
+    if (!token || token.type !== type) {
+      throw new Error("式の形を確認してください。");
+    }
+    index += 1;
+    return token;
+  }
+
+  function parsePrimary() {
+    const token = peek();
+    if (!token) {
+      throw new Error("式が途中で終わっています。");
+    }
+
+    if (token.type === "number") {
+      index += 1;
+      return { label: token.value };
+    }
+
+    if (token.type === "-") {
+      index += 1;
+      return { label: "neg", children: [parsePrimary()] };
+    }
+
+    if (token.type === "(") {
+      consume("(");
+      const expr = parseAddSub();
+      consume(")");
+      return expr;
+    }
+
+    throw new Error("式の形を確認してください。");
+  }
+
+  function parseMulDiv() {
+    let node = parsePrimary();
+    while (peek() && (peek().type === "*" || peek().type === "/")) {
+      const operator = tokens[index].value;
+      index += 1;
+      node = { label: operator, children: [node, parsePrimary()] };
+    }
+    return node;
+  }
+
+  function parseAddSub() {
+    let node = parseMulDiv();
+    while (peek() && (peek().type === "+" || peek().type === "-")) {
+      const operator = tokens[index].value;
+      index += 1;
+      node = { label: operator, children: [node, parseMulDiv()] };
+    }
+    return node;
+  }
+
+  if (tokens.length === 0) {
+    throw new Error("式を入力してください。");
+  }
+
+  const ast = parseAddSub();
+  if (index !== tokens.length) {
+    throw new Error("式の後ろに読めない部分があります。");
+  }
+  return ast;
+}
+
+function astToGraph(ast) {
   const nodes = [];
 
   function walk(item, parentId = null, depth = 0) {
     const id = `e${nodes.length}`;
-    const node = createNode(id, item.label, parentId, depth);
+    const node = createNode(id, item.label, null, parentId, depth);
     nodes.push(node);
 
     (item.children || []).forEach((child) => {
@@ -209,14 +261,39 @@ function expressionToNodes(exprKey) {
     return id;
   }
 
-  walk(source.root);
+  walk(ast);
   return applyLayout(nodes);
+}
+
+function expressionToGraph() {
+  const input = state.expression === "custom"
+    ? state.expressionInput
+    : EXPRESSION_PRESETS[state.expression];
+  return astToGraph(parseExpression(input));
+}
+
+function parseNumberList(input) {
+  const values = input
+    .split(/[\s,，、]+/)
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .map((value) => Number(value));
+
+  if (values.length === 0) {
+    throw new Error("値を1つ以上入力してください。");
+  }
+
+  if (values.some((value) => !Number.isFinite(value))) {
+    throw new Error("数値だけをカンマ区切りで入力してください。");
+  }
+
+  return values.slice(0, 24);
 }
 
 function heapToNodes(heap) {
   const nodes = heap.map((value, index) => {
     const parentIndex = index === 0 ? null : Math.floor((index - 1) / 2);
-    return createNode(`h${index}`, String(value), parentIndex === null ? null : `h${parentIndex}`, 0);
+    return createNode(`h${index}`, value, value, parentIndex === null ? null : `h${parentIndex}`, 0);
   });
 
   nodes.forEach((node, index) => {
@@ -232,14 +309,12 @@ function heapToNodes(heap) {
 function applyLayout(nodes) {
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const root = nodes.find((node) => node.parentId === null) || nodes[0];
-  const depths = new Map();
   let leafIndex = 0;
 
   function assignDepth(id, depth) {
     const node = nodeMap.get(id);
     if (!node) return;
     node.depth = depth;
-    depths.set(depth, (depths.get(depth) || 0) + 1);
     node.children.forEach((childId) => assignDepth(childId, depth + 1));
   }
 
@@ -268,7 +343,7 @@ function applyLayout(nodes) {
 
   nodes.forEach((node) => {
     const slot = node._slot || 1;
-    node.x = 8 + ((slot - 0.5) / slotCount) * 84;
+    node.x = 6 + ((slot - 0.5) / slotCount) * 88;
     node.y = 10 + (node.depth / maxDepth) * 78;
     delete node._slot;
   });
@@ -280,39 +355,38 @@ function applyLayout(nodes) {
   };
 }
 
-function createSearchSteps(graph, algorithm, targetId) {
+function createBstSearchSteps(graph, targetId) {
   const steps = [];
-  const waiting = graph.rootId ? [graph.rootId] : [];
-  const visited = new Set();
-  const parent = new Map();
-  let found = false;
+  const visited = [];
+  const pathIds = [];
+  let currentId = graph.rootId;
 
-  while (waiting.length > 0 && !found) {
-    const currentId = algorithm === "bfs" ? waiting.shift() : waiting.pop();
-    if (!currentId || visited.has(currentId)) continue;
-
-    visited.add(currentId);
+  while (currentId) {
     const node = graph.nodeMap.get(currentId);
-    found = currentId === targetId;
+    if (!node) break;
 
-    if (node && !found) {
-      node.children.forEach((childId) => {
-        if (!visited.has(childId)) {
-          parent.set(childId, currentId);
-          waiting.push(childId);
-        }
-      });
-    }
+    visited.push(currentId);
+    pathIds.push(currentId);
+
+    const target = graph.nodeMap.get(targetId);
+    const nextId = target && target.value < node.value
+      ? node.children[0]
+      : target && target.value > node.value
+        ? node.children[1]
+        : null;
 
     steps.push({
       currentId,
-      visited: Array.from(visited),
-      nextIds: [...waiting],
-      pathIds: found ? reconstructPath(parent, currentId) : [],
-      output: Array.from(visited),
-      done: found,
-      status: found ? "発見" : "探索中",
+      visited: [...visited],
+      nextIds: nextId ? [nextId] : [],
+      pathIds: [...pathIds],
+      output: [...visited],
+      done: currentId === targetId,
+      status: currentId === targetId ? "発見" : target && target.value < node.value ? "左へ" : "右へ",
     });
+
+    if (currentId === targetId) break;
+    currentId = nextId;
   }
 
   return steps;
@@ -363,14 +437,14 @@ function createExpressionSteps(graph, order) {
   }));
 }
 
-function createHeapSteps(heapType) {
+function createHeapSteps(heapType, values) {
   const heap = [];
   const steps = [];
   const better = heapType === "max"
     ? (child, parent) => child > parent
     : (child, parent) => child < parent;
 
-  HEAP_VALUES.forEach((value) => {
+  values.forEach((value) => {
     heap.push(value);
     let index = heap.length - 1;
     let currentGraph = heapToNodes(heap);
@@ -410,59 +484,6 @@ function createHeapSteps(heapType) {
   return steps;
 }
 
-function reconstructPath(parent, endId) {
-  const path = [endId];
-  let current = endId;
-  while (parent.has(current)) {
-    current = parent.get(current);
-    path.unshift(current);
-  }
-  return path;
-}
-
-function ensureTree() {
-  if (!state.baseTree || state.topic === "expression" || state.topic === "heap") {
-    state.baseTree = createRandomTree(state.treeSize);
-  }
-}
-
-function buildSteps() {
-  stopTimer();
-  state.currentId = null;
-  state.visited = [];
-  state.nextIds = [];
-  state.pathIds = [];
-  state.output = [];
-  state.stepIndex = 0;
-  state.status = "待機中";
-
-  if (state.topic === "expression") {
-    state.graph = expressionToNodes(state.expression);
-    state.steps = createExpressionSteps(state.graph, state.order);
-    return;
-  }
-
-  if (state.topic === "heap") {
-    state.steps = createHeapSteps(state.heapType);
-    state.graph = state.steps[0]?.graph || heapToNodes([]);
-    return;
-  }
-
-  ensureTree();
-  state.graph = cloneGraph(state.baseTree);
-
-  if (state.topic === "search") {
-    if (!state.targetId || !state.graph.nodeMap.has(state.targetId)) {
-      const candidates = state.graph.nodes.filter((node) => node.id !== state.graph.rootId);
-      state.targetId = candidates[Math.floor(Math.random() * candidates.length)]?.id || state.graph.rootId;
-    }
-    state.steps = createSearchSteps(state.graph, state.algorithm, state.targetId);
-    return;
-  }
-
-  state.steps = createTraversalSteps(state.graph, state.order);
-}
-
 function cloneGraph(graph) {
   const nodes = graph.nodes.map((node) => ({
     ...node,
@@ -475,22 +496,83 @@ function cloneGraph(graph) {
   };
 }
 
+function ensureTree() {
+  if (!state.baseTree || state.topic === "expression" || state.topic === "heap") {
+    state.baseTree = createBst(state.treeSize);
+  }
+}
+
 function populateTargets() {
   const previous = state.targetId;
   ensureTree();
   els.targetSelect.innerHTML = "";
+
   state.baseTree.nodes
-    .filter((node) => node.id !== state.baseTree.rootId)
+    .slice()
+    .sort((a, b) => a.value - b.value)
     .forEach((node) => {
       const option = document.createElement("option");
       option.value = node.id;
-      option.textContent = node.label;
+      option.textContent = String(node.value);
       els.targetSelect.append(option);
     });
 
   const hasPrevious = previous && state.baseTree.nodeMap.has(previous);
   state.targetId = hasPrevious ? previous : els.targetSelect.value;
   els.targetSelect.value = state.targetId;
+}
+
+function buildSteps() {
+  stopTimer();
+  state.currentId = null;
+  state.visited = [];
+  state.nextIds = [];
+  state.pathIds = [];
+  state.output = [];
+  state.stepIndex = 0;
+  state.status = "待機中";
+  state.expressionError = "";
+  state.heapError = "";
+
+  if (state.topic === "expression") {
+    try {
+      state.graph = expressionToGraph();
+      state.steps = createExpressionSteps(state.graph, state.order);
+    } catch (error) {
+      state.expressionError = error.message;
+      state.graph = astToGraph({ label: "?" });
+      state.steps = [];
+      state.status = "式エラー";
+    }
+    return;
+  }
+
+  if (state.topic === "heap") {
+    try {
+      const values = parseNumberList(state.heapInput);
+      state.steps = createHeapSteps(state.heapType, values);
+      state.graph = state.steps[0]?.graph || heapToNodes([]);
+    } catch (error) {
+      state.heapError = error.message;
+      state.graph = heapToNodes([]);
+      state.steps = [];
+      state.status = "入力エラー";
+    }
+    return;
+  }
+
+  ensureTree();
+  state.graph = cloneGraph(state.baseTree);
+
+  if (state.topic === "search") {
+    if (!state.targetId || !state.graph.nodeMap.has(state.targetId)) {
+      state.targetId = els.targetSelect.value || state.graph.rootId;
+    }
+    state.steps = createBstSearchSteps(state.graph, state.targetId);
+    return;
+  }
+
+  state.steps = createTraversalSteps(state.graph, state.order);
 }
 
 function applyStep(step) {
@@ -508,7 +590,7 @@ function applyStep(step) {
 
 function stepForward() {
   if (state.stepIndex >= state.steps.length) {
-    state.status = state.topic === "search" ? "発見" : "完了";
+    state.status = state.topic === "search" ? "発見" : state.status.includes("エラー") ? state.status : "完了";
     stopTimer();
     render();
     return;
@@ -528,6 +610,11 @@ function stepForward() {
 function start() {
   if (state.running) {
     stopTimer();
+    render();
+    return;
+  }
+
+  if (state.steps.length === 0) {
     render();
     return;
   }
@@ -557,7 +644,7 @@ function getDelay() {
 function reset(createNewTree = false) {
   stopTimer();
   if (createNewTree) {
-    state.baseTree = createRandomTree(state.treeSize);
+    state.baseTree = createBst(state.treeSize);
     state.targetId = null;
     populateTargets();
   }
@@ -584,11 +671,12 @@ function renderLesson() {
 function renderControls() {
   const visibility = {
     treeSize: state.topic === "search" || state.topic === "traversal",
-    algorithm: state.topic === "search",
     target: state.topic === "search",
     order: state.topic === "traversal" || state.topic === "expression",
     expression: state.topic === "expression",
+    expressionInput: state.topic === "expression" && state.expression === "custom",
     heapType: state.topic === "heap",
+    heapInput: state.topic === "heap",
     speed: true,
   };
 
@@ -597,13 +685,16 @@ function renderControls() {
     control.classList.toggle("is-hidden-control", !visibility[key]);
   });
 
-  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を戻す" : "木を生成";
+  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
 }
 
 function renderBoard() {
   const graph = state.graph || state.baseTree;
-  if (!graph) return;
+  if (!graph) {
+    els.treeBoard.innerHTML = "";
+    return;
+  }
 
   const nextSet = new Set(state.nextIds);
   const visitedSet = new Set(state.visited);
@@ -629,7 +720,7 @@ function renderBoard() {
     if (pathSet.has(node.id)) classes.push("is-path");
     if (node.id === state.currentId) classes.push("is-current");
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y}"><span>${node.label}</span>${badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y}"><span>${escapeHtml(node.label)}</span>${badge}</div>`;
   }).join("");
 
   els.treeBoard.innerHTML = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
@@ -641,9 +732,13 @@ function renderStatus() {
 
   els.statusText.textContent = state.status;
   els.stepCount.textContent = String(state.stepIndex);
-  els.queueLabel.textContent = state.topic === "search" ? "待機列" : state.topic === "heap" ? "配列" : "次の候補";
+  els.queueLabel.textContent = state.topic === "search" ? "次の比較" : state.topic === "heap" ? "配列" : "次の候補";
 
-  if (state.topic === "heap") {
+  if (state.expressionError) {
+    els.queueText.textContent = state.expressionError;
+  } else if (state.heapError) {
+    els.queueText.textContent = state.heapError;
+  } else if (state.topic === "heap") {
     els.queueText.textContent = state.output.length ? state.output.join(", ") : "-";
   } else {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
@@ -673,11 +768,6 @@ function bindEvents() {
     reset(true);
   });
 
-  els.algorithmSelect.addEventListener("change", () => {
-    state.algorithm = els.algorithmSelect.value;
-    reset(false);
-  });
-
   els.targetSelect.addEventListener("change", () => {
     state.targetId = els.targetSelect.value;
     reset(false);
@@ -690,11 +780,27 @@ function bindEvents() {
 
   els.expressionSelect.addEventListener("change", () => {
     state.expression = els.expressionSelect.value;
+    if (state.expression !== "custom") {
+      state.expressionInput = EXPRESSION_PRESETS[state.expression];
+      els.expressionInput.value = state.expressionInput;
+    }
     reset(false);
+  });
+
+  els.expressionInput.addEventListener("input", () => {
+    state.expressionInput = els.expressionInput.value;
+    if (state.expression === "custom") {
+      reset(false);
+    }
   });
 
   els.heapTypeSelect.addEventListener("change", () => {
     state.heapType = els.heapTypeSelect.value;
+    reset(false);
+  });
+
+  els.heapInput.addEventListener("input", () => {
+    state.heapInput = els.heapInput.value;
     reset(false);
   });
 
@@ -717,11 +823,12 @@ function collectElements() {
   [
     "topicSelect",
     "treeSizeSelect",
-    "algorithmSelect",
     "targetSelect",
     "orderSelect",
     "expressionSelect",
+    "expressionInput",
     "heapTypeSelect",
+    "heapInput",
     "speedSlider",
     "speedValue",
     "startButton",

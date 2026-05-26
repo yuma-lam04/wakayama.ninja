@@ -1,11 +1,11 @@
 .tree-main {
-  width: min(100% - 2rem, 76rem);
+  width: min(100% - 2rem, 88rem);
   margin: 0 auto;
   padding: 5rem 0 4rem;
 }
 
 .tree-header {
-  width: min(100%, 48rem);
+  width: min(100%, 58rem);
   margin-inline: auto;
 }
 
@@ -20,7 +20,7 @@
 
 .lesson-card {
   display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 1.25rem;
@@ -55,7 +55,7 @@
 
 .control-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.85rem;
 }
 
@@ -74,11 +74,13 @@
 }
 
 .field select,
-.field input[type="range"] {
+.field input[type="range"],
+.field input[type="text"] {
   width: 100%;
 }
 
-.field select {
+.field select,
+.field input[type="text"] {
   min-height: 2.55rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -86,6 +88,10 @@
   color: var(--wa-ink);
   font: inherit;
   padding: 0.45rem 0.65rem;
+}
+
+.field-wide {
+  grid-column: span 2;
 }
 
 .action-row {
@@ -112,7 +118,7 @@
 
 .lab-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-columns: minmax(0, 1fr) 20rem;
   gap: 1rem;
   align-items: start;
 }
@@ -189,7 +195,7 @@
   overflow: hidden;
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
-  background: linear-gradient(180deg, var(--wa-orange-pale), var(--wa-white) 42%);
+  background: var(--wa-white);
 }
 
 .tree-edges {
@@ -346,6 +352,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .field-wide {
+    grid-column: span 2;
+  }
+
   .board-heading {
     display: grid;
   }
@@ -361,13 +371,17 @@
 
 @media (max-width: 600px) {
   .tree-main {
-    width: min(100% - 1rem, 76rem);
+    width: min(100% - 1rem, 88rem);
     padding-top: 4.5rem;
   }
 
   .control-grid,
   .side-panel {
     grid-template-columns: 1fr;
+  }
+
+  .field-wide {
+    grid-column: span 1;
   }
 
   .action-row > * {

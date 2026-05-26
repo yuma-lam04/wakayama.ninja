@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-2">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -55,9 +55,9 @@
     <section class="lesson-card" aria-label="教材の説明">
       <div>
         <p class="lesson-kicker" id="lessonKicker">木探索</p>
-        <h2 id="lessonTitle">BFS と DFS の枝ぶりを見る</h2>
+        <h2 id="lessonTitle">二分探索木で数字を探す</h2>
       </div>
-      <p id="lessonSummary">同じ木と同じ目標でも、BFS は浅い層から広がり、DFS は枝を奥へ進みます。</p>
+      <p id="lessonSummary">根から大小を比較して、探す値が小さければ左、大きければ右へ進みます。</p>
     </section>
 
     <section class="control-panel" aria-label="操作">
@@ -81,16 +81,8 @@
           </select>
         </label>
 
-        <label class="field" data-control="algorithm">
-          <span class="field-label">探索</span>
-          <select id="algorithmSelect">
-            <option value="bfs">BFS</option>
-            <option value="dfs">DFS</option>
-          </select>
-        </label>
-
         <label class="field" data-control="target">
-          <span class="field-label">探すデータ</span>
+          <span class="field-label">探す数字</span>
           <select id="targetSelect"></select>
         </label>
 
@@ -104,12 +96,18 @@
         </label>
 
         <label class="field" data-control="expression">
-          <span class="field-label">式</span>
+          <span class="field-label">式プリセット</span>
           <select id="expressionSelect">
             <option value="mikan">(3 + 5) * 2</option>
             <option value="price">(12 - 4) / 2 + 7</option>
             <option value="blend">8 + 6 * (5 - 2)</option>
+            <option value="custom">自分で入力</option>
           </select>
+        </label>
+
+        <label class="field field-wide" data-control="expressionInput">
+          <span class="field-label">入力する式</span>
+          <input id="expressionInput" type="text" value="(3 + 5) * 2" inputmode="text">
         </label>
 
         <label class="field" data-control="heapType">
@@ -118,6 +116,11 @@
             <option value="max">最大ヒープ</option>
             <option value="min">最小ヒープ</option>
           </select>
+        </label>
+
+        <label class="field field-wide" data-control="heapInput">
+          <span class="field-label">追加する値</span>
+          <input id="heapInput" type="text" value="42, 17, 68, 9, 31, 55, 24, 73, 12, 61" inputmode="numeric">
         </label>
 
         <label class="field" data-control="speed">
@@ -138,8 +141,8 @@
       <section class="board-card" aria-label="木構造の表示">
         <div class="board-heading">
           <div>
-            <h2 id="boardTitle">柑橘ツリー</h2>
-            <p id="boardNote">丸いノードをたどりながら、探索順を表示します。</p>
+            <h2 id="boardTitle">二分探索木</h2>
+            <p id="boardNote">比較しながら、左か右へ進む経路を表示します。</p>
           </div>
           <div class="legend" aria-label="凡例">
             <span><i class="swatch is-current"></i>現在</span>
@@ -176,6 +179,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab" defer></script>
+  <script src="script.js?v=20260526-tree-lab-2" defer></script>
 </body>
 </html>
