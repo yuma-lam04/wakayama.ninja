@@ -156,14 +156,34 @@ function getShareUrl() {
   return 'https://wakayama.ninja/fortune';
 }
 
+function getShareTitle() {
+  return '今日の和歌山おみくじ';
+}
+
 function buildShareButtons(fortune) {
   const text = getShareText(fortune);
   const url = getShareUrl();
+  const title = getShareTitle();
   const encodedText = encodeURIComponent(text);
   const encodedUrl = encodeURIComponent(url);
   const encodedBoth = encodeURIComponent(text + '\n' + url);
 
   const services = [
+    {
+      name: '端末で共有',
+      color: '#FF9900',
+      icon: null,
+      action: 'nativeShare',
+      isSupported: function() {
+        return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+      },
+    },
+    {
+      name: '結果をコピー',
+      color: '#4B5563',
+      icon: null,
+      action: 'copyShareText',
+    },
     {
       name: 'X',
       color: '#000000',
@@ -181,6 +201,18 @@ function buildShareButtons(fortune) {
       color: '#06C755',
       icon: 'line',
       href: `https://social-plugins.line.me/lineit/share?url=${encodedUrl}&text=${encodedText}`,
+    },
+    {
+      name: 'SMS',
+      color: '#34C759',
+      icon: null,
+      href: `sms:?&body=${encodedBoth}`,
+    },
+    {
+      name: 'タイッツー',
+      color: '#F2994A',
+      icon: null,
+      href: `https://taittsuu.com/share?text=${encodedBoth}`,
     },
     {
       name: 'Threads',
@@ -370,7 +402,9 @@ function buildShareButtons(fortune) {
     },
   ];
 
-  return services;
+  return services
+    .filter(service => !service.isSupported || service.isSupported())
+    .map(service => ({ ...service, shareText: text, shareUrl: url, shareTitle: title }));
 }
 
 // ========== DOM描画 ==========
@@ -391,13 +425,10 @@ function renderFortune(fortune) {
 function renderShareButtons(fortune) {
   const grid = document.getElementById('shareGrid');
   const services = buildShareButtons(fortune);
+  grid.replaceChildren();
 
   services.forEach(service => {
-    const a = document.createElement('a');
-    a.href = service.href;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.className = 'share-btn';
+    const control = createShareControl(service);
 
     if (service.icon) {
       // Simple Icons CDN からSVGアイコンを読み込む
@@ -413,18 +444,102 @@ function renderShareButtons(fortune) {
         const fallback = createFallbackIcon(service);
         this.replaceWith(fallback);
       };
-      a.appendChild(img);
+      control.appendChild(img);
     } else {
-      a.appendChild(createFallbackIcon(service));
+      control.appendChild(createFallbackIcon(service));
     }
 
     const name = document.createElement('span');
     name.className = 'share-btn-name';
     name.textContent = service.name;
 
-    a.appendChild(name);
-    grid.appendChild(a);
+    control.appendChild(name);
+    grid.appendChild(control);
   });
+}
+
+function createShareControl(service) {
+  if (!service.action) {
+    const a = document.createElement('a');
+    a.href = service.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'share-btn';
+    return a;
+  }
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'share-btn';
+  button.addEventListener('click', () => handleShareAction(service, button));
+  return button;
+}
+
+async function handleShareAction(service, button) {
+  const shareText = service.shareText + '\n' + service.shareUrl;
+
+  if (service.action === 'nativeShare') {
+    try {
+      await navigator.share({
+        title: service.shareTitle,
+        text: service.shareText,
+        url: service.shareUrl,
+      });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        copyShareText(shareText, button);
+      }
+    }
+    return;
+  }
+
+  if (service.action === 'copyShareText') {
+    copyShareText(shareText, button);
+  }
+}
+
+async function copyShareText(text, button) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      fallbackCopyText(text);
+    }
+    showShareButtonFeedback(button, 'コピー済み');
+  } catch (error) {
+    try {
+      fallbackCopyText(text);
+      showShareButtonFeedback(button, 'コピー済み');
+    } catch (fallbackError) {
+      showShareButtonFeedback(button, 'コピー失敗');
+    }
+  }
+}
+
+function fallbackCopyText(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-1000px';
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand('copy');
+  textarea.remove();
+  if (!copied) {
+    throw new Error('Copy command was not accepted.');
+  }
+}
+
+function showShareButtonFeedback(button, label) {
+  const name = button.querySelector('.share-btn-name');
+  if (!name) return;
+
+  const original = name.textContent;
+  name.textContent = label;
+  window.setTimeout(() => {
+    name.textContent = original;
+  }, 1400);
 }
 
 function createFallbackIcon(service) {
