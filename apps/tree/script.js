@@ -1221,15 +1221,25 @@ function renderBoard() {
     state.output.forEach((id, index) => outputIdToIndex.set(id, index + 1));
   }
 
+  const edgeLabels = [];
   const edgeMarkup = graph.nodes.flatMap((node) => node.children.map((childId) => {
     const child = graph.nodeMap.get(childId);
     const isPath = pathSet.has(node.id) && pathSet.has(childId);
     const line = `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
-    const label = state.topic === "trie" && child.edgeLabel
-      ? `<text class="tree-edge-label${isPath ? " is-path" : ""}" x="${(node.x + child.x) / 2}" y="${(node.y + child.y) / 2}">${escapeHtml(child.edgeLabel)}</text>`
-      : "";
-    return line + label;
+    if (state.topic === "trie" && child.edgeLabel) {
+      edgeLabels.push({
+        label: child.edgeLabel,
+        isPath,
+        x: (node.x + child.x) / 2,
+        y: (node.y + child.y) / 2,
+      });
+    }
+    return line;
   })).join("");
+
+  const edgeLabelMarkup = edgeLabels.map((label) => (
+    `<span class="tree-edge-label${label.isPath ? " is-path" : ""}" style="--x:${label.x};--y:${label.y}">${escapeHtml(label.label)}</span>`
+  )).join("");
 
   const boardRect = els.treeBoard.getBoundingClientRect();
   const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 1280) : boardRect.width;
@@ -1258,7 +1268,7 @@ function renderBoard() {
     return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${wordMark || badge}</div>`;
   }).join("");
 
-  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${nodeMarkup}`;
+  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${edgeLabelMarkup}${nodeMarkup}`;
   els.treeBoard.innerHTML = state.topic === "trie"
     ? `<div class="tree-canvas">${boardContent}</div>`
     : boardContent;
