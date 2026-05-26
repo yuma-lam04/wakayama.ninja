@@ -139,14 +139,13 @@
 
 .expression-tools {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.1rem;
 }
 
 .tool-button {
-  flex: 0 0 2.4rem;
-  width: 2.4rem;
+  min-width: 2.4rem;
   min-height: 2.4rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -155,6 +154,14 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.control-panel.is-expression-custom .field-expression-input {
+  grid-column: 1 / -1;
+}
+
+.control-panel.is-expression-custom .field-expression-input input {
+  max-width: 34rem;
 }
 
 .tool-button:hover {

@@ -689,6 +689,7 @@ function renderControls() {
   els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : "木を生成";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
   els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression");
+  els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
 }
 
 function renderBoard() {
@@ -879,6 +880,7 @@ function closeInfoModal() {
 function collectElements() {
   [
     "topicSelect",
+    "controlPanel",
     "treeSizeSelect",
     "targetSelect",
     "orderSelect",
