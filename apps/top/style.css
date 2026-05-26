@@ -7,6 +7,50 @@
   margin-inline: auto;
 }
 
+/* ========== Filter ========== */
+
+.site-filter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  margin: -1rem 0 1.25rem;
+}
+
+.site-filter label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--wa-ink-light);
+}
+
+.site-filter-select {
+  min-width: 8rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background-color: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.site-filter-select:focus {
+  outline: 2px solid var(--wa-orange-light);
+  outline-offset: 2px;
+  border-color: var(--wa-orange);
+}
+
+@media (max-width: 520px) {
+  .site-filter {
+    justify-content: stretch;
+  }
+
+  .site-filter-select {
+    flex: 1;
+  }
+}
+
 /* ========== About ========== */
 
 .about {

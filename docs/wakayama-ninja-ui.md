@@ -360,7 +360,7 @@ This list may include:
 
 This means a site may appear on the top page before it appears in global nav/footer.
 
-Card categories currently in use: `counter`, `daily`, `quiz`, `tool`, `vr`. Each category has a corresponding `.card-meta-chip--{category}` style in `shared.css`.
+Card categories currently in use: `joke`, `education`, `vr`. Each category has a corresponding `.card-meta-chip--{category}` style in `shared.css`.
 
 ## New Subsite Workflow
 
@@ -456,7 +456,7 @@ For subsites that call external APIs directly from the browser (e.g. `/flashcard
 - **`.site-label`** — small centered brand label ("wakayama.ninja")
 - **`.site-card`** / **`.card-*`** — top page card components
 - **`.card-meta`** / **`.card-meta-chip`** / **`.card-meta-date`** — card metadata display
-- **`.card-meta-chip--{category}`** — category-specific label colors (counter, daily, quiz, tool, vr)
+- **`.card-meta-chip--{category}`** — category-specific label colors (joke, education, vr)
 - **`main`** — shared max-width (`48rem`), centered with padding
 
 The brand label is also available as a partial:

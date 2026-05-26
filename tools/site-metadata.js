@@ -8,18 +8,14 @@ const SITE_KEY_RE = /^[a-z0-9_-]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const CATEGORY_LABELS = {
-  counter: "カウンター",
-  daily: "デイリー",
-  quiz: "クイズ",
-  tool: "ツール",
+  joke: "ネタ",
+  education: "教育",
   vr: "VR",
 };
 
 const CATEGORY_CHANGEFREQ = {
-  counter: "monthly",
-  daily: "daily",
-  quiz: "weekly",
-  tool: "monthly",
+  joke: "monthly",
+  education: "monthly",
   vr: "monthly",
 };
 

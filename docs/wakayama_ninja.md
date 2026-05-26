@@ -107,7 +107,7 @@ wakayama.ninja/
 └── README.md
 ```
 
-`apps/`の各ディレクトリは原則 `index.html` / `style.css` / `script.js` の3点セット。`top` は例外で `sites.json` を持ち、`script.js` は持たない(nav.jsのみで動作)。`kenmindo` は `quiz-data.js`、`citrus-tree` は `citrus-data.js` を追加で持つ。
+`apps/`の各ディレクトリは原則 `index.html` / `style.css` / `script.js` の3点セット。`top` は例外で `sites.json` も持ち、`script.js` はカテゴリ絞り込みだけを担当する。`kenmindo` は `quiz-data.js`、`citrus-tree` は `citrus-data.js` を追加で持つ。
 
 ## インフラ
 
@@ -201,7 +201,7 @@ API(`api/`配下)はGitHub Actionsのrsync対象外。VPSへの配置は手動(�
   "icon": "🗾",
   "description": "カード説明文",
   "url": "/kenmindo",
-  "category": "quiz",
+  "category": "education",
   "tags": ["和歌山", "診断", "県民度"],
   "added": "2026-04-10",
   "wip": false
@@ -211,7 +211,7 @@ API(`api/`配下)はGitHub Actionsのrsync対象外。VPSへの配置は手動(�
 - `wip: true` にすると `site-card--wip` クラスと「準備中」バッジが付く
 - `wip: true` かつ `url: "#"` の場合はクリック無効化される(`validate-sites.js` でも検証)
 - `added: null` は「日付未定」を意味する(WIPカードには「公開前」と表示)
-- `category` は `counter` / `daily` / `quiz` / `tool` / `vr` の5種で運用
+- `category` は `joke`(ネタ) / `education`(教育) / `vr` の3種で運用
 
 ### 新サイト追加時の手順
 
@@ -260,7 +260,7 @@ node tools/validate-sites.js
 - `.hidden`(非表示ユーティリティ)
 - `.site-card` / `.card-*`(トップページのサイトカード一式)
 - `.card-meta` / `.card-meta-chip` / `.card-meta-date`(カードメタ情報)
-- `.card-meta-chip--vr`(VRカテゴリ用ラベル色: 水色系)
+- `.card-meta-chip--joke` / `.card-meta-chip--education` / `.card-meta-chip--vr`(カテゴリ用ラベル色)
 - `main` の max-width/margin/padding(共通レイアウト)
 
 **CSS変数は shared.css が唯一の真実の源**。各サイトの `style.css` では `:root` を再定義しない。特定サイトだけ色を変えたい場合のみ、そのサイトの `style.css` で個別に再定義する(カスケード上書き)。読み込み順は **shared.css → style.css** を厳守。

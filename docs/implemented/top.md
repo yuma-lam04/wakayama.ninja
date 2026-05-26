@@ -14,6 +14,7 @@
 ```
 apps/top/
 ├── index.html      # サイトカード一覧を表示するトップページ
+├── script.js       # カテゴリ絞り込み
 ├── style.css       # トップページ専用のスタイル調整
 └── sites.json      # サイト情報（タイトル、URL、アイコン、タグ等）を定義するデータファイル
 ```
@@ -37,7 +38,7 @@ apps/top/
   "icon": "アイコン絵文字",
   "description": "カードに表示される説明文",
   "url": "相対URL (例: /panda)",
-  "category": "カテゴリ (counter / daily / quiz / tool / vr)",
+  "category": "カテゴリ (joke / education / vr)",
   "tags": ["タグ文字列の配列"],
   "added": "YYYY-MM-DD 形式の公開日 (未定は null)",
   "wip": false // true の場合は準備中扱い
@@ -47,4 +48,5 @@ apps/top/
 ## デザイン・スタイル
 
 - サイトカードのスタイル `.site-card` やその内包要素 `.card-*` は `shared/shared.css` で共通定義されている。
-- グリッドレイアウトが採用され、画面幅に応じて列数が自動調整される。
+- カード一覧上部の右側に、カテゴリ絞り込み用のプルダウンを置く。
+- カードは縦並びで表示し、絞り込み時は非対象カードに `.hidden` を付与する。
