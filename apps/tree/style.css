@@ -1,11 +1,11 @@
 .tree-main {
-  width: min(100% - 2rem, 96rem);
+  width: min(100% - 2rem, 72rem);
   margin: 0 auto;
   padding: 5rem 0 4rem;
 }
 
 .tree-header {
-  width: min(100%, 64rem);
+  width: min(100%, 68rem);
   margin-inline: auto;
 }
 
@@ -20,7 +20,7 @@
 
 .lesson-card {
   display: grid;
-  grid-template-columns: minmax(0, 32rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 1.25rem;
@@ -40,7 +40,7 @@
 }
 
 .lesson-card h2 {
-  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
   line-height: 1.35;
 }
 
@@ -55,8 +55,12 @@
 
 .control-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 0.85rem;
+}
+
+.control-grid > .field {
+  grid-column: span 3;
 }
 
 .field {
@@ -91,14 +95,18 @@
 }
 
 .field-wide {
-  grid-column: span 2;
+  grid-column: span 6;
+}
+
+.field-expression-input {
+  grid-column: span 9;
 }
 
 .expression-tools {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  align-content: end;
+  margin-top: 0.1rem;
 }
 
 .tool-button {
@@ -142,7 +150,7 @@
 
 .lab-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -308,18 +316,19 @@
 
 .side-panel {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   padding: 1rem;
 }
 
 .status-card {
-  border-bottom: 1px solid var(--wa-gray-light);
-  padding-bottom: 0.75rem;
+  border-right: 1px solid var(--wa-gray-light);
+  padding-right: 0.75rem;
 }
 
 .status-card:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+  border-right: 0;
+  padding-right: 0;
 }
 
 .status-label,
@@ -376,6 +385,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .control-grid > .field,
+  .field-expression-input,
   .field-wide {
     grid-column: span 2;
   }
@@ -391,11 +402,16 @@
   .side-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .status-card:nth-child(2) {
+    border-right: 0;
+    padding-right: 0;
+  }
 }
 
 @media (max-width: 600px) {
   .tree-main {
-    width: min(100% - 1rem, 96rem);
+    width: min(100% - 1rem, 72rem);
     padding-top: 4.5rem;
   }
 
@@ -404,8 +420,23 @@
     grid-template-columns: 1fr;
   }
 
+  .control-grid > .field,
+  .field-expression-input,
   .field-wide {
     grid-column: span 1;
+  }
+
+  .status-card,
+  .status-card:nth-child(2) {
+    border-right: 0;
+    border-bottom: 1px solid var(--wa-gray-light);
+    padding-right: 0;
+    padding-bottom: 0.75rem;
+  }
+
+  .status-card:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
   .action-row > * {

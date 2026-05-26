@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-2">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-3">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -105,21 +105,20 @@
           </select>
         </label>
 
-        <label class="field field-wide" data-control="expressionInput">
+        <label class="field field-expression-input" data-control="expressionInput">
           <span class="field-label">入力する式</span>
           <input id="expressionInput" type="text" value="(3 + 5) * 2" inputmode="text">
+          <span class="expression-tools" data-control="expressionTools" aria-label="式入力補助">
+            <button class="tool-button" type="button" data-insert="+">+</button>
+            <button class="tool-button" type="button" data-insert="-">-</button>
+            <button class="tool-button" type="button" data-insert="*">*</button>
+            <button class="tool-button" type="button" data-insert="/">/</button>
+            <button class="tool-button" type="button" data-insert="(">(</button>
+            <button class="tool-button" type="button" data-insert=")">)</button>
+            <button class="tool-button" type="button" data-action="backspace">消す</button>
+            <button class="tool-button" type="button" data-action="clear">全消し</button>
+          </span>
         </label>
-
-        <div class="expression-tools field-wide" data-control="expressionTools" aria-label="式入力補助">
-          <button class="tool-button" type="button" data-insert="+">+</button>
-          <button class="tool-button" type="button" data-insert="-">-</button>
-          <button class="tool-button" type="button" data-insert="*">*</button>
-          <button class="tool-button" type="button" data-insert="/">/</button>
-          <button class="tool-button" type="button" data-insert="(">(</button>
-          <button class="tool-button" type="button" data-insert=")">)</button>
-          <button class="tool-button" type="button" data-action="backspace">消す</button>
-          <button class="tool-button" type="button" data-action="clear">全消し</button>
-        </div>
 
         <label class="field" data-control="heapType">
           <span class="field-label">ヒープ</span>
@@ -190,6 +189,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-2" defer></script>
+  <script src="script.js?v=20260526-tree-lab-3" defer></script>
 </body>
 </html>
