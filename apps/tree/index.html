@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-14">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-15">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -74,6 +74,7 @@
             <option value="heap">ヒープ</option>
             <option value="avl">AVL木</option>
             <option value="trie">トライ木</option>
+            <option value="bplus">B+木</option>
           </select>
         </label>
 
@@ -154,6 +155,24 @@
         <label class="field" data-control="trieSearch">
           <span class="field-label">探す単語</span>
           <input id="trieSearchInput" type="text" value="mikan" inputmode="text">
+        </label>
+
+        <label class="field" data-control="bplusMode">
+          <span class="field-label">B+木</span>
+          <select id="bplusModeSelect">
+            <option value="insert">挿入を見る</option>
+            <option value="search">検索を見る</option>
+          </select>
+        </label>
+
+        <label class="field field-wide" data-control="bplusInput">
+          <span class="field-label">追加する値</span>
+          <input id="bplusInput" type="text" value="10, 20, 5, 6, 12, 30, 7, 17, 25, 40" inputmode="numeric">
+        </label>
+
+        <label class="field" data-control="bplusSearch">
+          <span class="field-label">探す値</span>
+          <input id="bplusSearchInput" type="text" value="17" inputmode="numeric">
         </label>
 
         <label class="field" data-control="speed">
@@ -238,6 +257,6 @@
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-14" defer></script>
+  <script src="script.js?v=20260526-tree-lab-15" defer></script>
 </body>
 </html>

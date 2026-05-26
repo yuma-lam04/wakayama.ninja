@@ -47,6 +47,13 @@ const LESSONS = {
     boardTitle: "トライ木",
     boardNote: "単語を挿入する様子、または検索で文字ごとに枝をたどる様子を表示します。",
   },
+  bplus: {
+    kicker: "B+木",
+    title: "少ない段数で大量の値を探す",
+    summary: "1つの箱に複数のキーを持ち、葉ノードに実データを並べます。箱がいっぱいになったら分割し、親へ境界キーを上げます。",
+    boardTitle: "B+木",
+    boardNote: "次数4のB+木で、値の挿入、葉の分割、親へのキー昇格、葉リンクを表示します。",
+  },
 };
 
 const EXPRESSION_PRESETS = {
@@ -58,6 +65,8 @@ const EXPRESSION_PRESETS = {
 const DEFAULT_HEAP_INPUT = "42, 17, 68, 9, 31, 55, 24, 73, 12, 61";
 const DEFAULT_AVL_INPUT = "30, 20, 40, 10, 25, 22, 50, 5, 35";
 const DEFAULT_TRIE_WORDS = "mikan, miko, minabe, ume, umeda";
+const DEFAULT_BPLUS_INPUT = "10, 20, 5, 6, 12, 30, 7, 17, 25, 40";
+const BPLUS_MAX_KEYS = 3;
 const OPERATORS = new Set(["+", "-", "*", "/"]);
 
 const state = {
@@ -77,6 +86,10 @@ const state = {
   trieWordsInput: DEFAULT_TRIE_WORDS,
   trieSearchInput: "mikan",
   trieError: "",
+  bplusMode: "insert",
+  bplusInput: DEFAULT_BPLUS_INPUT,
+  bplusSearchInput: "17",
+  bplusError: "",
   speed: 45,
   running: false,
   timerId: null,
@@ -759,6 +772,219 @@ function createTrieSearchSteps(words, query) {
   return steps;
 }
 
+function createBplusNode(id, isLeaf = true) {
+  return {
+    id,
+    isLeaf,
+    keys: [],
+    children: [],
+    parent: null,
+    next: null,
+  };
+}
+
+function cloneBplusNodeForGraph(item, parentId = null, depth = 0) {
+  const label = item.keys.length ? item.keys.join(" | ") : "root";
+  const node = createNode(item.id, label, null, parentId, depth);
+  node.meta = {
+    bplus: true,
+    keys: [...item.keys],
+    isLeaf: item.isLeaf,
+    nextId: item.next?.id || null,
+  };
+  return node;
+}
+
+function bplusToGraph(root) {
+  const nodes = [];
+
+  function walk(item, parentId = null, depth = 0) {
+    const node = cloneBplusNodeForGraph(item, parentId, depth);
+    nodes.push(node);
+    item.children.forEach((child) => {
+      const childId = walk(child, item.id, depth + 1);
+      node.children.push(childId);
+    });
+    return item.id;
+  }
+
+  walk(root);
+  return applyBplusLayout(nodes);
+}
+
+function applyBplusLayout(nodes) {
+  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+  const root = nodes.find((node) => node.parentId === null) || nodes[0];
+  let leafIndex = 0;
+
+  function assignDepth(id, depth) {
+    const node = nodeMap.get(id);
+    if (!node) return;
+    node.depth = depth;
+    node.children.forEach((childId) => assignDepth(childId, depth + 1));
+  }
+
+  function assignX(id) {
+    const node = nodeMap.get(id);
+    if (!node) return 0;
+    if (!node.children.length) {
+      leafIndex += 1;
+      node._slot = leafIndex;
+      return node._slot;
+    }
+    const slots = node.children.map((childId) => assignX(childId));
+    node._slot = slots.reduce((sum, slot) => sum + slot, 0) / slots.length;
+    return node._slot;
+  }
+
+  if (root) {
+    assignDepth(root.id, 0);
+    assignX(root.id);
+  }
+
+  const maxDepth = Math.max(1, ...nodes.map((node) => node.depth));
+  const slotCount = Math.max(1, leafIndex);
+
+  nodes.forEach((node) => {
+    const slot = node._slot || 1;
+    node.x = 8 + ((slot - 0.5) / slotCount) * 84;
+    node.y = 12 + (node.depth / maxDepth) * 68;
+    delete node._slot;
+  });
+
+  return {
+    nodes,
+    nodeMap,
+    rootId: root ? root.id : null,
+  };
+}
+
+function findBplusLeaf(root, value, path = []) {
+  let current = root;
+  while (!current.isLeaf) {
+    path.push(current);
+    let index = 0;
+    while (index < current.keys.length && value >= current.keys[index]) {
+      index += 1;
+    }
+    current = current.children[index];
+  }
+  path.push(current);
+  return current;
+}
+
+function insertSortedKey(keys, value) {
+  const next = [...keys, value].sort((a, b) => a - b);
+  keys.splice(0, keys.length, ...next);
+}
+
+function createBplusSteps(values, mode = "insert", query = null) {
+  const uniqueValues = Array.from(new Set(values)).slice(0, 18);
+  let nextId = 1;
+  let root = createBplusNode("bp0", true);
+  const steps = [];
+  const inserted = [];
+
+  function newNode(isLeaf) {
+    const node = createBplusNode(`bp${nextId}`, isLeaf);
+    nextId += 1;
+    return node;
+  }
+
+  function record(current, status, pathNodes = [], nextNodes = [], output = inserted, done = false) {
+    steps.push({
+      graph: bplusToGraph(root),
+      currentId: current?.id || root.id,
+      visited: pathNodes.map((node) => node.id),
+      nextIds: nextNodes.map((node) => node.id),
+      pathIds: pathNodes.map((node) => node.id),
+      output: [...output],
+      done,
+      status,
+    });
+  }
+
+  function insertIntoParent(left, key, right) {
+    const parent = left.parent;
+    if (!parent) {
+      const newRoot = newNode(false);
+      newRoot.keys = [key];
+      newRoot.children = [left, right];
+      left.parent = newRoot;
+      right.parent = newRoot;
+      root = newRoot;
+      record(newRoot, `${key} を新しい根へ上げる`, [newRoot], [left, right]);
+      return;
+    }
+
+    const leftIndex = parent.children.indexOf(left);
+    parent.keys.splice(leftIndex, 0, key);
+    parent.children.splice(leftIndex + 1, 0, right);
+    right.parent = parent;
+    record(parent, `${key} を親ノードへ上げる`, [parent], [right]);
+
+    if (parent.keys.length > BPLUS_MAX_KEYS) {
+      splitInternal(parent);
+    }
+  }
+
+  function splitLeaf(leaf) {
+    const right = newNode(true);
+    const splitIndex = Math.ceil(leaf.keys.length / 2);
+    right.keys = leaf.keys.splice(splitIndex);
+    right.next = leaf.next;
+    leaf.next = right;
+    right.parent = leaf.parent;
+    const promoted = right.keys[0];
+    record(leaf, `葉を分割し、${promoted} を親へ渡す`, [leaf, right], [right]);
+    insertIntoParent(leaf, promoted, right);
+  }
+
+  function splitInternal(node) {
+    const right = newNode(false);
+    const middleIndex = Math.floor(node.keys.length / 2);
+    const promoted = node.keys[middleIndex];
+    right.keys = node.keys.splice(middleIndex + 1);
+    node.keys.splice(middleIndex);
+    right.children = node.children.splice(middleIndex + 1);
+    right.children.forEach((child) => {
+      child.parent = right;
+    });
+    right.parent = node.parent;
+    record(node, `内部ノードを分割し、${promoted} をさらに上げる`, [node, right], [right]);
+    insertIntoParent(node, promoted, right);
+  }
+
+  uniqueValues.forEach((value) => {
+    const path = [];
+    const leaf = findBplusLeaf(root, value, path);
+    record(leaf, `${value} を入れる葉を探す`, path);
+    insertSortedKey(leaf.keys, value);
+    inserted.push(value);
+    record(leaf, `${value} を葉に挿入して整列`, path);
+    if (leaf.keys.length > BPLUS_MAX_KEYS) {
+      splitLeaf(leaf);
+    }
+  });
+
+  if (mode === "search") {
+    steps.splice(0, steps.length);
+    const output = [];
+    const path = [];
+    const leaf = findBplusLeaf(root, query, path);
+    record(root, `${query} を検索`, [], [], output);
+    path.forEach((node) => {
+      record(node, `${query} の範囲を確認`, path.slice(0, path.indexOf(node) + 1), [], output);
+    });
+    output.push(query);
+    record(leaf, leaf.keys.includes(query) ? `${query} を葉で発見` : `${query} は葉にありません`, path, [], output, true);
+    return steps;
+  }
+
+  if (steps.length > 0) steps[steps.length - 1].done = true;
+  return steps;
+}
+
 function applyLayout(nodes) {
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const root = nodes.find((node) => node.parentId === null) || nodes[0];
@@ -988,6 +1214,7 @@ function buildSteps() {
   state.heapError = "";
   state.avlError = "";
   state.trieError = "";
+  state.bplusError = "";
 
   if (state.topic === "expression") {
     try {
@@ -1050,6 +1277,24 @@ function buildSteps() {
     return;
   }
 
+  if (state.topic === "bplus") {
+    try {
+      const values = parseNumberList(state.bplusInput);
+      const query = Number(state.bplusSearchInput);
+      if (state.bplusMode === "search" && !Number.isFinite(query)) {
+        throw new Error("探す値は数値で入力してください。");
+      }
+      state.steps = createBplusSteps(values, state.bplusMode, query);
+      state.graph = state.steps[0]?.graph || bplusToGraph(createBplusNode("bp0", true));
+    } catch (error) {
+      state.bplusError = error.message;
+      state.graph = bplusToGraph(createBplusNode("bp0", true));
+      state.steps = [];
+      state.status = "入力エラー";
+    }
+    return;
+  }
+
   ensureTree();
   state.graph = cloneGraph(state.baseTree);
 
@@ -1074,12 +1319,16 @@ function applyStep(step) {
   state.nextIds = step.nextIds;
   state.pathIds = step.pathIds;
   state.output = step.output;
-  state.status = step.done ? (step.status === "発見" || state.topic === "avl" || state.topic === "trie" ? step.status : "完了") : step.status;
+  state.status = step.done ? (step.status === "発見" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus" ? step.status : "完了") : step.status;
 }
 
 function stepForward() {
   if (state.stepIndex >= state.steps.length) {
-    state.status = state.topic === "search" ? "発見" : state.status.includes("エラー") ? state.status : "完了";
+    state.status = state.topic === "search"
+      ? "発見"
+      : state.status.includes("エラー") || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus"
+        ? state.status
+        : "完了";
     stopTimer();
     render();
     return;
@@ -1187,6 +1436,9 @@ function renderControls() {
     trieMode: state.topic === "trie",
     trieWords: state.topic === "trie",
     trieSearch: state.topic === "trie" && state.trieMode === "search",
+    bplusMode: state.topic === "bplus",
+    bplusInput: state.topic === "bplus",
+    bplusSearch: state.topic === "bplus" && state.bplusMode === "search",
     speed: true,
   };
 
@@ -1195,12 +1447,12 @@ function renderControls() {
     control.classList.toggle("is-hidden-control", !visibility[key]);
   });
 
-  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : "木を生成";
+  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : state.topic === "bplus" ? "値を反映" : "木を生成";
   els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
   els.backButton.disabled = state.stepIndex <= 0;
-  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie");
-  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : "前置・中置・後置記法の説明を開く");
+  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie" && state.topic !== "bplus");
+  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : state.topic === "bplus" ? "B+木の説明を開く" : "前置・中置・後置記法の説明を開く");
   els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
 }
 
@@ -1211,6 +1463,7 @@ function renderBoard() {
     return;
   }
   els.treeBoard.classList.toggle("is-trie", state.topic === "trie");
+  els.treeBoard.classList.toggle("is-bplus", state.topic === "bplus");
 
   const nextSet = new Set(state.nextIds);
   const visitedSet = new Set(state.visited);
@@ -1240,6 +1493,15 @@ function renderBoard() {
   const edgeLabelMarkup = edgeLabels.map((label) => (
     `<span class="tree-edge-label${label.isPath ? " is-path" : ""}" style="--x:${label.x};--y:${label.y}">${escapeHtml(label.label)}</span>`
   )).join("");
+  const leafLinks = [];
+  if (state.topic === "bplus") {
+    graph.nodes.forEach((node) => {
+      if (!node.meta?.bplus || !node.meta.nextId) return;
+      const next = graph.nodeMap.get(node.meta.nextId);
+      if (!next) return;
+      leafLinks.push(`<line class="leaf-link" x1="${node.x}" y1="${node.y + 8}" x2="${next.x}" y2="${next.y + 8}" />`);
+    });
+  }
 
   const boardRect = els.treeBoard.getBoundingClientRect();
   const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 1280) : boardRect.width;
@@ -1251,6 +1513,8 @@ function renderBoard() {
     const moveX = previous ? ((previous.x - node.x) / 100) * boardWidth : 0;
     const moveY = previous ? ((previous.y - node.y) / 100) * boardHeight : 0;
     const classes = ["tree-node"];
+    if (state.topic === "bplus") classes.push("is-bplus-node");
+    if (node.meta?.bplus && node.meta.isLeaf) classes.push("is-leaf");
     if (previous && (Math.abs(moveX) > 2 || Math.abs(moveY) > 2)) classes.push("is-moving");
     if (node.id === graph.rootId) classes.push("is-root");
     if (state.topic === "search" && node.id === state.targetId) classes.push("is-target");
@@ -1264,11 +1528,17 @@ function renderBoard() {
     const wordMark = state.topic === "trie" && node.meta?.isWord
       ? `<span class="node-badge" title="${escapeHtml(node.meta.word)}">終</span>`
       : "";
+    const bplusMark = state.topic === "bplus" && node.meta?.bplus && node.meta.isLeaf
+      ? `<span class="node-kind">leaf</span>`
+      : state.topic === "bplus"
+        ? `<span class="node-kind">index</span>`
+        : "";
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${wordMark || badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${bplusMark}${wordMark || badge}</div>`;
   }).join("");
 
-  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${edgeLabelMarkup}${nodeMarkup}`;
+  const leafLinkMarkup = leafLinks.length ? `<svg class="leaf-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leafLinks.join("")}</svg>` : "";
+  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${leafLinkMarkup}${edgeLabelMarkup}${nodeMarkup}`;
   els.treeBoard.innerHTML = state.topic === "trie"
     ? `<div class="tree-canvas">${boardContent}</div>`
     : boardContent;
@@ -1297,17 +1567,19 @@ function renderStatus() {
     els.queueText.textContent = state.avlError;
   } else if (state.trieError) {
     els.queueText.textContent = state.trieError;
+  } else if (state.bplusError) {
+    els.queueText.textContent = state.bplusError;
   } else if (state.topic === "heap") {
     els.queueText.textContent = state.output.length ? state.output.join(", ") : "-";
-  } else if (state.topic === "avl" || state.topic === "trie") {
+  } else if (state.topic === "avl" || state.topic === "trie" || state.topic === "bplus") {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   } else {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   }
 
-  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : state.topic === "trie" ? state.trieMode === "search" ? "読んだ文字" : "挿入済み" : "記録";
+  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : state.topic === "trie" ? state.trieMode === "search" ? "読んだ文字" : "挿入済み" : state.topic === "bplus" ? state.bplusMode === "search" ? "検索値" : "挿入済み" : "記録";
   els.outputList.innerHTML = "";
-  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl" || state.topic === "trie"
+  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus"
     ? state.output
     : state.output.map(labelFor);
 
@@ -1396,6 +1668,21 @@ function bindEvents() {
 
   els.trieSearchInput.addEventListener("input", () => {
     state.trieSearchInput = els.trieSearchInput.value;
+    reset(false);
+  });
+
+  els.bplusModeSelect.addEventListener("change", () => {
+    state.bplusMode = els.bplusModeSelect.value;
+    reset(false);
+  });
+
+  els.bplusInput.addEventListener("input", () => {
+    state.bplusInput = els.bplusInput.value;
+    reset(false);
+  });
+
+  els.bplusSearchInput.addEventListener("input", () => {
+    state.bplusSearchInput = els.bplusSearchInput.value;
     reset(false);
   });
 
@@ -1566,6 +1853,43 @@ function renderInfoModal() {
     return;
   }
 
+  if (state.topic === "bplus") {
+    els.infoModalKicker.textContent = "B+木";
+    els.infoModalTitle.textContent = "大きな索引を、浅い箱の木で探す";
+    els.infoModalBody.innerHTML = `
+      <section class="info-lead">
+        <p>B+木は、1つのノードに複数のキーを入れて、木の段数を少なくするための構造です。データベースやファイルシステムの索引でよく使われます。</p>
+      </section>
+      <section>
+        <h3>普通の二分木との違い</h3>
+        <p>二分木は1つのノードから左か右へ進みます。B+木は1つの箱に複数のキーを持ち、複数の子へ分岐します。段数が少ないので、大量の値でも少ない回数で目的の葉へ届きます。</p>
+        <div class="info-diagram" aria-label="B+木の例">
+          <pre>          [ 12 | 25 ]
+        /      |       \\
+ [5|6|10] [12|17|20] [25|30|40]
+      leaf  →    leaf   →   leaf</pre>
+        </div>
+      </section>
+      <section>
+        <h3>実データは葉に置く</h3>
+        <p>B+木では、内部ノードは道案内のキーを持ち、実際の値は葉ノードに並びます。画面では <code>index</code> が道案内、<code>leaf</code> が実データを持つ箱です。</p>
+      </section>
+      <section>
+        <h3>箱がいっぱいになったら分割する</h3>
+        <p>この教材では次数4として扱います。1つの箱に入るキーは最大3個です。4個目が入ったら箱を2つに割り、右側の最初のキーを親へ渡します。</p>
+      </section>
+      <section>
+        <h3>葉リンクが範囲検索に効く</h3>
+        <p>葉ノード同士は横につながっています。ひとつの値を見つけたあと、次の値へ進むだけなら親へ戻らず、葉リンクを横にたどれます。範囲検索に強い理由です。</p>
+      </section>
+      <section>
+        <h3>この画面で見る場所</h3>
+        <p>挿入を見るモードでは、まず入れる葉を探し、値を整列して入れます。箱があふれたら分割し、境界キーが親へ上がります。検索を見るモードでは、内部ノードのキーで範囲を選び、最後に葉で値を確認します。</p>
+      </section>
+    `;
+    return;
+  }
+
   els.infoModalKicker.textContent = "走査順と記法";
   els.infoModalTitle.textContent = "前置・中置・後置記法";
   els.infoModalBody.innerHTML = `
@@ -1598,6 +1922,9 @@ function collectElements() {
     "trieModeSelect",
     "trieWordsInput",
     "trieSearchInput",
+    "bplusModeSelect",
+    "bplusInput",
+    "bplusSearchInput",
     "speedSlider",
     "speedValue",
     "startButton",
