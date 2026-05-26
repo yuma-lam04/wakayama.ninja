@@ -139,13 +139,14 @@
 
 .expression-tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.4rem;
   margin-top: 0.1rem;
 }
 
 .tool-button {
-  min-width: 2.4rem;
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
   min-height: 2.4rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -540,6 +541,10 @@
   .field-expression-input,
   .field-wide {
     grid-column: span 1;
+  }
+
+  .expression-tools {
+    flex-wrap: wrap;
   }
 
   .status-card,
