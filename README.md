@@ -16,7 +16,9 @@
 | [/flashcards](https://wakayama.ninja/flashcards) | 資格単語帳 | ブラウザ内で使う資格勉強用単語帳 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが降ってくる電卓 |
 | [/sort](https://wakayama.ninja/sort) | 和歌山ソート | ソートアルゴリズム可視化 |
+| [/search](https://wakayama.ninja/search) | 和歌山探索 | BFS/DFSの探索ビジュアライザ |
 | [/citrus-tree](https://wakayama.ninja/citrus-tree) | 柑橘交配ツリー | 柑橘品種の交配関係グラフ |
+| [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
 
 `https://wakayama.ninja/` は nginx で `/top` にリダイレクトしています。
