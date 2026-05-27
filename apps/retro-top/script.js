@@ -1,0 +1,141 @@
+const CATEGORY_LABELS = {
+  joke: "ネタ",
+  education: "教育",
+  vr: "VR",
+};
+
+const SITE_DATA_PATHS = ["../top/sites.json", "/top/sites.json", "/apps/top/sites.json"];
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function loadSites() {
+  let lastError = null;
+
+  for (const path of SITE_DATA_PATHS) {
+    try {
+      const response = await fetch(path, { cache: "no-store" });
+
+      if (response.ok) {
+        return response.json();
+      }
+
+      lastError = new Error(`failed to load ${path}: ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("failed to load site data");
+}
+
+function formatDate(value) {
+  if (!value) {
+    return "準備中";
+  }
+
+  return String(value).replaceAll("-", "/");
+}
+
+function renderSites(sites, category) {
+  const list = document.getElementById("retroSiteList");
+
+  if (!list) {
+    return;
+  }
+
+  const visibleSites = sites.filter((site) => {
+    return category === "all" || site.category === category;
+  });
+
+  if (visibleSites.length === 0) {
+    list.innerHTML = `<tr><td colspan="4">この分類のページはまだありません。</td></tr>`;
+    return;
+  }
+
+  list.innerHTML = visibleSites
+    .map((site) => {
+      const label = CATEGORY_LABELS[site.category] || site.category;
+      const title = escapeHtml(site.title);
+      const description = escapeHtml(site.description);
+      const url = site.wip ? "#" : site.url;
+      const link = site.wip
+        ? `${title} <small>（準備中）</small>`
+        : `<a href="${escapeHtml(url)}">${title}</a>`;
+
+      return `
+        <tr>
+          <td class="retro-category">${escapeHtml(label)}</td>
+          <td>${link}</td>
+          <td>${description}</td>
+          <td class="retro-date">${escapeHtml(formatDate(site.added))}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function renderNews(sites) {
+  const news = document.getElementById("retroNews");
+
+  if (!news) {
+    return;
+  }
+
+  const latest = [...sites]
+    .filter((site) => site.added)
+    .sort((a, b) => String(b.added).localeCompare(String(a.added)))
+    .slice(0, 5);
+
+  news.innerHTML = latest
+    .map((site) => {
+      return `<li>${escapeHtml(formatDate(site.added))} ${escapeHtml(site.title)} をリンク集に掲載しました。</li>`;
+    })
+    .join("");
+}
+
+function initCategoryMenu(sites) {
+  const menu = document.getElementById("retroCategoryMenu");
+
+  if (!menu) {
+    return;
+  }
+
+  menu.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-category]");
+
+    if (!button) {
+      return;
+    }
+
+    menu.querySelectorAll("button").forEach((item) => {
+      item.classList.toggle("is-active", item === button);
+    });
+
+    renderSites(sites, button.dataset.category);
+  });
+}
+
+async function initRetroTop() {
+  try {
+    const sites = await loadSites();
+    renderSites(sites, "all");
+    renderNews(sites);
+    initCategoryMenu(sites);
+  } catch (error) {
+    const list = document.getElementById("retroSiteList");
+
+    if (list) {
+      list.innerHTML = `<tr><td colspan="4">リンク集の読み込みに失敗しました。</td></tr>`;
+    }
+
+    console.error(error);
+  }
+}
+
+onReady(initRetroTop);

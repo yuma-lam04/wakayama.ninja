@@ -1,0 +1,294 @@
+html {
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+  color: #000;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 128, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(0, 0, 128, 0.06) 1px, transparent 1px),
+    #c0c0c0;
+  background-size: 16px 16px;
+}
+
+.retro-shell {
+  width: min(100% - 1rem, 62rem);
+  max-width: none;
+  padding: 4.5rem 0.5rem 3rem;
+}
+
+.retro-header,
+.retro-box {
+  border: 2px ridge #fff;
+  background: #fffff0;
+}
+
+.retro-header {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.retro-title-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.retro-logo {
+  image-rendering: auto;
+  border: 2px outset #fff;
+  background: #fff;
+}
+
+.retro-kicker {
+  margin: 0 0 0.2rem;
+  color: #800000;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.retro-header h1 {
+  margin: 0;
+  color: #000080;
+  font-size: clamp(1.45rem, 4vw, 2.1rem);
+  line-height: 1.25;
+  text-shadow: 1px 1px 0 #fff;
+}
+
+.retro-marquee {
+  overflow: hidden;
+  margin: 0.75rem 0 0;
+  border: 1px inset #fff;
+  background: #000080;
+  color: #fff;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.retro-marquee span {
+  display: inline-block;
+  min-width: 100%;
+  padding: 0.1rem 0.5rem;
+  animation: retro-scroll 18s linear infinite;
+}
+
+.retro-grid {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.retro-side,
+.retro-main {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.retro-box {
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.retro-box h2 {
+  margin: -0.75rem -0.75rem 0.65rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  background: #000080;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.retro-box p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.retro-menu,
+.retro-mini-links,
+.retro-news {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.retro-menu {
+  list-style: "◇ ";
+}
+
+.retro-menu li + li,
+.retro-mini-links li + li,
+.retro-news li + li {
+  margin-top: 0.2rem;
+}
+
+.retro-menu button {
+  padding: 0;
+  border: 0;
+  color: #0000ee;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retro-menu button:visited,
+.retro-mini-links a:visited,
+.retro-table a:visited {
+  color: #551a8b;
+}
+
+.retro-menu button.is-active {
+  color: #800000;
+  font-weight: 700;
+}
+
+.retro-counter {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0.45rem;
+}
+
+.retro-counter span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.75rem;
+  border: 2px inset #fff;
+  color: #00ff66;
+  background: #000;
+  font-family: "Courier New", monospace;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.retro-note {
+  color: #333;
+  font-size: 0.78rem !important;
+}
+
+.retro-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px inset #fff;
+}
+
+.retro-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.86rem;
+}
+
+.retro-table th,
+.retro-table td {
+  border: 1px solid #808080;
+  padding: 0.35rem 0.45rem;
+  vertical-align: top;
+}
+
+.retro-table th {
+  color: #fff;
+  background: #008080;
+  text-align: left;
+}
+
+.retro-table tr:nth-child(even) td {
+  background: #f0f8ff;
+}
+
+.retro-table a {
+  color: #0000ee;
+  font-weight: 700;
+}
+
+.retro-category {
+  white-space: nowrap;
+  color: #800000;
+  font-weight: 700;
+}
+
+.retro-date {
+  white-space: nowrap;
+  font-family: "Courier New", monospace;
+}
+
+.retro-banner-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  background: #e6e6fa;
+}
+
+.retro-banner {
+  display: inline-grid;
+  place-items: center;
+  width: 11rem;
+  min-height: 2rem;
+  border: 2px outset #fff;
+  color: #ffff00;
+  background: #000080;
+  font-family: "Courier New", monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.retro-banner--mikan {
+  color: #000;
+  background: #ffcc66;
+}
+
+.retro-banner--edu {
+  color: #fff;
+  background: #006400;
+}
+
+.global-footer {
+  border-top: 2px ridge #fff;
+}
+
+@keyframes retro-scroll {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-marquee span {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .retro-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .retro-title-row {
+    align-items: flex-start;
+  }
+
+  .retro-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .retro-shell {
+    width: min(100% - 0.5rem, 62rem);
+    padding-top: 4rem;
+  }
+}
