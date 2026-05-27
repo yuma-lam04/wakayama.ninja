@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="Shift_JIS">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>開発者紹介 | wakayama.ninja</title>
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <style>
+    body {
+      margin: 0;
+      color: #ff0;
+      background: #00f;
+      font-family: "MS Mincho", "Comic Sans MS", serif;
+      line-height: 1.7;
+    }
+
+    main {
+      width: min(100% - 1rem, 46rem);
+      margin: 1rem auto;
+      padding: 1rem;
+      border: 6px groove #f0f;
+      background: #008;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      color: #0f0;
+      background: #f00;
+      text-align: center;
+      text-decoration: underline;
+      animation: blink 0.7s steps(2, start) infinite;
+    }
+
+    .box {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      border: 3px ridge #fff;
+      background: #000;
+    }
+
+    a {
+      color: #0ff;
+    }
+
+    .photo {
+      display: grid;
+      place-items: center;
+      width: 8rem;
+      height: 8rem;
+      margin: 0 auto 1rem;
+      border: 4px outset #fff;
+      color: #000;
+      background: #ff0;
+      font-size: 3rem;
+      animation: wobble 1.8s infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes wobble {
+      0%, 100% {
+        transform: rotate(-3deg);
+      }
+
+      50% {
+        transform: rotate(3deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>開発者紹介</h1>
+    <div class="photo">🍊</div>
+    <div class="box">
+      <p>管理人: wakayama.ninja 開発室</p>
+      <p>好きなもの: みかん、古いホームページ、意味のないリンク集</p>
+      <p>近況: 文字コードを間違えたまま公開しました。</p>
+    </div>
+    <div class="box">
+      <p>このページだけ文字化けしている場合があります。</p>
+      <p>原因は不明です。たぶんパソコンとの相性です。</p>
+      <p>連絡先: webmaster@example.invalid</p>
+    </div>
+    <p><a href="../">旧式トップへ戻る</a></p>
+  </main>
+</body>
+</html>

@@ -6,6 +6,7 @@ body {
   overflow-x: hidden;
   color: #000;
   background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgba(255, 0, 255, 0.18) 10px 12px),
     radial-gradient(circle at 8px 8px, rgba(255, 255, 0, 0.5) 0 1px, transparent 2px),
     linear-gradient(90deg, rgba(0, 0, 128, 0.06) 1px, transparent 1px),
     linear-gradient(rgba(0, 0, 128, 0.06) 1px, transparent 1px),
@@ -87,6 +88,17 @@ body {
   animation: retro-scroll 18s linear infinite;
 }
 
+.retro-blink {
+  margin: 0.6rem 0 0;
+  color: #ff0;
+  background: #f00;
+  font-family: "Comic Sans MS", "MS PGothic", cursive;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  animation: retro-blink 0.8s steps(2, start) infinite;
+}
+
 .retro-top-links {
   display: flex;
   flex-wrap: wrap;
@@ -103,6 +115,38 @@ body {
   padding: 0 0.4rem;
   border-right: 1px solid #800080;
   color: #00e;
+}
+
+.retro-alerts {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  border: 3px dashed #f00;
+  background: #ff0;
+  text-align: center;
+}
+
+.retro-alerts p {
+  margin: 0;
+  font-family: "Comic Sans MS", "MS Mincho", cursive;
+  font-weight: 700;
+}
+
+.retro-rainbow {
+  color: #f00;
+  animation: retro-rainbow 1.4s linear infinite;
+}
+
+.retro-spin {
+  display: inline-block;
+  color: #00f;
+  animation: retro-tilt 1.2s ease-in-out infinite;
+}
+
+.retro-shake {
+  color: #008000;
+  animation: retro-shake 0.18s linear infinite;
 }
 
 .retro-top-links a:last-child {
@@ -228,6 +272,20 @@ body {
   font-weight: 700;
 }
 
+.retro-mystery-links {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.retro-mystery-links a {
+  color: #00e;
+  font-weight: 700;
+}
+
+.retro-mystery-links li:nth-child(2) a {
+  color: #f0f;
+}
+
 .retro-table-wrap {
   display: block;
   width: 100%;
@@ -344,8 +402,64 @@ body {
   }
 }
 
+@keyframes retro-blink {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes retro-rainbow {
+  0% {
+    color: #f00;
+  }
+
+  20% {
+    color: #f0f;
+  }
+
+  40% {
+    color: #00f;
+  }
+
+  60% {
+    color: #008000;
+  }
+
+  80% {
+    color: #f60;
+  }
+
+  100% {
+    color: #f00;
+  }
+}
+
+@keyframes retro-tilt {
+  0%, 100% {
+    transform: rotate(-2deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(2deg) scale(1.08);
+  }
+}
+
+@keyframes retro-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(2px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .retro-marquee span {
+  .retro-marquee span,
+  .retro-blink,
+  .retro-rainbow,
+  .retro-spin,
+  .retro-shake {
     animation: none;
   }
 }
