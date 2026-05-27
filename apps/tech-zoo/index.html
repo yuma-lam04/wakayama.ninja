@@ -94,18 +94,10 @@
       <article class="tech-card" data-category="ui" data-tech="Bootstrap">
         <h2><i class="fa-brands fa-bootstrap" aria-hidden="true"></i> Bootstrap</h2>
         <p>ボタン群と折りたたみコンポーネントの例です。</p>
-        <div class="accordion" id="bootstrapAccordion">
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#bootstrapPanel" aria-expanded="false" aria-controls="bootstrapPanel">
-                展示メモ
-              </button>
-            </h3>
-            <div id="bootstrapPanel" class="accordion-collapse collapse" data-bs-parent="#bootstrapAccordion">
-              <p class="accordion-body">外部CSSを読み込みつつ、ページ全体の色調は既存サイトに合わせています。</p>
-            </div>
-          </div>
-        </div>
+        <details class="bootstrap-details">
+          <summary>展示メモ</summary>
+          <p>外部CSSを読み込みつつ、ページ全体の色調は既存サイトに合わせています。</p>
+        </details>
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="Alpine.js">
@@ -232,6 +224,18 @@ flowchart LR
       </article>
     </section>
   </main>
+
+  <div class="info-modal hidden" id="techInfoModal" role="dialog" aria-modal="true" aria-labelledby="techInfoTitle">
+    <div class="info-modal-backdrop" id="techInfoBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="techInfoClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="techInfoKicker">技術説明</p>
+        <h2 id="techInfoTitle">技術名</h2>
+      </header>
+      <div class="info-modal-body" id="techInfoBody"></div>
+    </section>
+  </div>
 
 <!-- PARTIAL:footer -->
 <!-- /PARTIAL:footer -->
