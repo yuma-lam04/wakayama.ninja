@@ -1,0 +1,17 @@
+{
+  "name": "技術観測所",
+  "short_name": "技術観測",
+  "description": "検出されがちなWeb技術を、小さな展示として並べるページです。",
+  "start_url": "/tech-lab/",
+  "scope": "/tech-lab/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#FF9900",
+  "icons": [
+    {
+      "src": "/shared/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
