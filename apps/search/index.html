@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-controls-modal-2">
+  <link rel="stylesheet" href="style.css?v=20260527-queue-visual">
 </head>
 <body>
 <!-- PARTIAL:nav active=search -->
@@ -90,7 +90,7 @@
           <div class="maze-legend" aria-label="凡例">
             <span><i class="legend-start"></i>開始</span>
             <span><i class="legend-goal"></i>目標</span>
-            <span><i class="legend-frontier"></i>候補</span>
+            <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>探索済み</span>
             <span><i class="legend-path"></i>経路</span>
           </div>
@@ -127,7 +127,7 @@
           <div class="maze-legend" aria-label="ナイト探索の凡例">
             <span><i class="legend-start"></i>開始</span>
             <span><i class="legend-goal"></i>目標</span>
-            <span><i class="legend-frontier"></i>候補</span>
+            <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>探索済み</span>
             <span><i class="legend-path"></i>経路</span>
           </div>
@@ -147,7 +147,7 @@
           <div class="maze-legend" aria-label="木構造探索の凡例">
             <span><i class="legend-start"></i>根</span>
             <span><i class="legend-goal"></i>目標</span>
-            <span><i class="legend-frontier"></i>候補</span>
+            <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>確認済み</span>
             <span><i class="legend-path"></i>発見経路</span>
           </div>
@@ -166,7 +166,7 @@
             <span><i class="legend-water"></i>水</span>
             <span><i class="legend-land"></i>陸</span>
             <span><i class="legend-scan"></i>走査</span>
-            <span><i class="legend-frontier"></i>候補</span>
+            <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>調査済み</span>
             <span><i class="legend-current"></i>現在</span>
           </div>
@@ -268,6 +268,16 @@
           </label>
         </section>
 
+        <section class="structure-panel">
+          <div class="panel-heading compact">
+            <div>
+              <h2 id="structureTitle">Queue</h2>
+              <p id="structureNote">先に入ったセルから取り出します。</p>
+            </div>
+          </div>
+          <ol class="structure-list" id="structureList" aria-label="探索候補リスト"></ol>
+        </section>
+
         <section class="status-panel">
           <h2>状態</h2>
           <dl class="stat-grid">
@@ -280,7 +290,7 @@
               <dd id="visitedCount">0</dd>
             </div>
             <div>
-              <dt id="frontierLabel">候補</dt>
+              <dt id="frontierLabel">待機中</dt>
               <dd id="frontierCount">0</dd>
             </div>
             <div>
@@ -289,16 +299,6 @@
             </div>
           </dl>
           <p class="status-text" id="statusText">待機中</p>
-        </section>
-
-        <section class="structure-panel">
-          <div class="panel-heading compact">
-            <div>
-              <h2 id="structureTitle">Queue</h2>
-              <p id="structureNote">先に入ったセルから取り出します。</p>
-            </div>
-          </div>
-          <ol class="structure-list" id="structureList" aria-label="探索候補リスト"></ol>
         </section>
       </aside>
     </section>
@@ -339,6 +339,6 @@
 </footer>
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-controls-modal-2" defer></script>
+  <script src="script.js?v=20260527-queue-visual" defer></script>
 </body>
 </html>

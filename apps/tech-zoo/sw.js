@@ -1,4 +1,4 @@
-const CACHE_NAME = "tech-lab-v1";
+const CACHE_NAME = "tech-zoo-v1";
 const SHELL_FILES = [
   "./",
   "index.html",

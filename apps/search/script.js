@@ -154,12 +154,13 @@ const INFO_CONTENT = {
     body: `
       <section>
         <h3>何が変わるか</h3>
-        <p>BFSは近い距離から順番に広がる探索です。隣接順を変えると、同じ距離にある候補をどの順でQueueへ入れるかが変わります。</p>
+        <p>BFSは近い距離から順番に広がる探索です。Queueには複数の待機中セルが入りますが、処理するのは先頭の1つずつです。</p>
       </section>
       <section>
         <h3>特徴</h3>
         <ul>
           <li>距離の層ごとに広がる性質は変わりません。</li>
+          <li>同じ色の待機中セルは、同時処理ではなくQueue内で順番待ちをしています。</li>
           <li>最初に見つかる経路は、辺の重みが同じなら最短のままです。</li>
           <li>同じ距離内の塗られ方や、最後に選ばれる最短経路の見た目が変わります。</li>
         </ul>
@@ -1679,12 +1680,12 @@ function render() {
   const isBfs = state.algorithm === "bfs";
   els.currentLabel.textContent = "現在";
   els.visitedLabel.textContent = "探索済み";
-  els.frontierLabel.textContent = "候補";
+  els.frontierLabel.textContent = isBfs ? "Queue内" : "Stack内";
   els.pathLabel.textContent = "経路長";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
-    ? `${ORDER_LABELS[state.orders.bfs]} で同じ距離の候補を入れます。`
-    : `${ORDER_LABELS[state.orders.dfs]} を優先して深く進みます。`;
+    ? "先頭の1マスだけを取り出して処理します。残りは待機中です。"
+    : "末尾の1マスだけを取り出して処理します。残りは待機中です。";
   els.currentCell.textContent = state.current ? cellLabel(state.current) : "-";
   els.visitedCount.textContent = state.visited.size;
   els.frontierCount.textContent = state.frontier.length;
@@ -1769,12 +1770,12 @@ function renderKnight() {
 
   els.currentLabel.textContent = "現在";
   els.visitedLabel.textContent = "探索済み";
-  els.frontierLabel.textContent = "候補";
+  els.frontierLabel.textContent = isBfs ? "Queue内" : "Stack内";
   els.pathLabel.textContent = "手数";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
-    ? "先に見つけた候補から調べるので、最少手数が保証されます。"
-    : "最後に見つけた候補から深く進むので、最少手数は保証されません。";
+    ? "先頭の1マスだけを取り出して処理します。残りは待機中です。"
+    : "末尾の1マスだけを取り出して処理します。残りは待機中です。";
   els.currentCell.textContent = knight.current ? cellLabel(knight.current) : "-";
   els.visitedCount.textContent = knight.visited.size;
   els.frontierCount.textContent = knight.frontier.length;
@@ -1828,12 +1829,12 @@ function renderTree() {
 
   els.currentLabel.textContent = "現在";
   els.visitedLabel.textContent = "確認済み";
-  els.frontierLabel.textContent = "候補";
+  els.frontierLabel.textContent = isBfs ? "Queue内" : "Stack内";
   els.pathLabel.textContent = "階層";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
-    ? "浅い階層から横に広がって確認します。"
-    : "ひとつの枝を奥へ潜って確認します。";
+    ? "Queueの先頭を1つずつ確認します。残りは待機中です。"
+    : "Stackの末尾を1つずつ確認します。残りは待機中です。";
   els.currentCell.textContent = current ? current.label : "-";
   els.visitedCount.textContent = tree.visited.size;
   els.frontierCount.textContent = tree.frontier.length;
@@ -1882,12 +1883,12 @@ function renderIsland() {
 
   els.currentLabel.textContent = "現在";
   els.visitedLabel.textContent = "調査済み";
-  els.frontierLabel.textContent = "候補";
+  els.frontierLabel.textContent = isBfs ? "Queue内" : "Stack内";
   els.pathLabel.textContent = "島の数";
   els.structureTitle.textContent = isBfs ? "Queue" : "Stack";
   els.structureNote.textContent = isBfs
-    ? "見つけた順に同じ島の陸地を調べます。"
-    : "最後に見つけた陸地から深く同じ島をたどります。";
+    ? "Queueの先頭を1つずつ調べます。残りは待機中です。"
+    : "Stackの末尾を1つずつ調べます。残りは待機中です。";
   els.currentCell.textContent = island.current ? cellLabel(island.current) : island.scanCurrent ? cellLabel(island.scanCurrent) : "-";
   els.visitedCount.textContent = island.visited.size;
   els.frontierCount.textContent = island.frontier.length;
@@ -1931,6 +1932,15 @@ function renderIsland() {
   });
 }
 
+function appendStructureItem(label, index = 0) {
+  const item = document.createElement("li");
+  item.textContent = index === 0 ? `次: ${label}` : label;
+  if (index === 0) {
+    item.classList.add("is-next");
+  }
+  els.structureList.appendChild(item);
+}
+
 function renderStructure() {
   els.structureList.innerHTML = "";
   if (state.subject === "sudoku") {
@@ -1949,10 +1959,8 @@ function renderStructure() {
 
   if (state.subject === "knight") {
     const list = state.algorithm === "bfs" ? state.knight.frontier : [...state.knight.frontier].reverse();
-    list.slice(0, 28).forEach((cell) => {
-      const item = document.createElement("li");
-      item.textContent = cellLabel(cell);
-      els.structureList.appendChild(item);
+    list.slice(0, 28).forEach((cell, index) => {
+      appendStructureItem(cellLabel(cell), index);
     });
 
     if (list.length > 28) {
@@ -1966,10 +1974,8 @@ function renderStructure() {
   if (state.subject === "island") {
     if (state.island.frontier.length) {
       const list = state.algorithm === "bfs" ? state.island.frontier : [...state.island.frontier].reverse();
-      list.slice(0, 28).forEach((cell) => {
-        const item = document.createElement("li");
-        item.textContent = cellLabel(cell);
-        els.structureList.appendChild(item);
+      list.slice(0, 28).forEach((cell, index) => {
+        appendStructureItem(cellLabel(cell), index);
       });
       return;
     }
@@ -1988,11 +1994,24 @@ function renderStructure() {
     return;
   }
 
+  if (state.subject === "tree") {
+    const list = state.algorithm === "bfs" ? state.tree.frontier : [...state.tree.frontier].reverse();
+    list.slice(0, 28).forEach((id, index) => {
+      const node = state.tree.nodeMap.get(id);
+      appendStructureItem(node ? node.label : id, index);
+    });
+
+    if (list.length > 28) {
+      const item = document.createElement("li");
+      item.textContent = `+${list.length - 28}`;
+      els.structureList.appendChild(item);
+    }
+    return;
+  }
+
   const list = state.algorithm === "bfs" ? state.frontier : [...state.frontier].reverse();
-  list.slice(0, 28).forEach((cell) => {
-    const item = document.createElement("li");
-    item.textContent = cellLabel(cell);
-    els.structureList.appendChild(item);
+  list.slice(0, 28).forEach((cell, index) => {
+    appendStructureItem(cellLabel(cell), index);
   });
 
   if (list.length > 28) {

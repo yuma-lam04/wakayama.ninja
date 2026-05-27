@@ -133,7 +133,7 @@ main {
 }
 
 .legend-frontier {
-  background: var(--wa-orange-light);
+  background: var(--wa-orange-pale);
 }
 
 .legend-visited {
@@ -263,7 +263,8 @@ main {
 }
 
 .tree-node.is-frontier {
-  background: var(--wa-orange-light);
+  background: var(--wa-orange-pale);
+  box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.16);
 }
 
 .tree-node.is-visited {
@@ -388,7 +389,8 @@ main {
 .maze-cell.is-frontier,
 .knight-cell.is-frontier,
 .island-cell.is-frontier {
-  background: var(--wa-orange-light);
+  background: var(--wa-orange-pale);
+  box-shadow: inset 0 0 0 1px rgba(255, 153, 0, 0.28);
 }
 
 .maze-cell.is-visited,
@@ -682,6 +684,12 @@ main {
   font-weight: 700;
   line-height: 1.2;
   padding: 0.35rem 0.45rem;
+}
+
+.structure-list li.is-next {
+  border-color: var(--wa-orange);
+  background: var(--wa-orange);
+  color: var(--wa-white);
 }
 
 .info-modal {
