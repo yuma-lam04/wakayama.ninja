@@ -5,6 +5,17 @@ const CATEGORY_LABELS = {
 };
 
 const SITE_DATA_PATHS = ["../top/sites.json", "/top/sites.json", "/apps/top/sites.json"];
+const COUNTER_KEY = "wakayamaRetroTopCounter";
+const COUNTER_BASE = 73;
+
+function onReady(callback) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", callback, { once: true });
+    return;
+  }
+
+  callback();
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -121,7 +132,45 @@ function initCategoryMenu(sites) {
   });
 }
 
+function renderCounter(value) {
+  const counter = document.getElementById("retroCounter");
+
+  if (!counter) {
+    return;
+  }
+
+  const digits = String(value).padStart(6, "0").split("");
+  counter.innerHTML = digits.map((digit) => `<span>${digit}</span>`).join("");
+}
+
+function getStoredVisitCount() {
+  const stored = Number.parseInt(localStorage.getItem(COUNTER_KEY) || "0", 10);
+
+  if (Number.isNaN(stored) || stored < 0) {
+    return 0;
+  }
+
+  return stored;
+}
+
+function initCounter() {
+  const nextCount = getStoredVisitCount() + 1;
+  const reset = document.getElementById("counterReset");
+
+  localStorage.setItem(COUNTER_KEY, String(nextCount));
+  renderCounter(COUNTER_BASE + nextCount);
+
+  if (reset) {
+    reset.addEventListener("click", () => {
+      localStorage.removeItem(COUNTER_KEY);
+      renderCounter(COUNTER_BASE);
+    });
+  }
+}
+
 async function initRetroTop() {
+  initCounter();
+
   try {
     const sites = await loadSites();
     renderSites(sites, "all");

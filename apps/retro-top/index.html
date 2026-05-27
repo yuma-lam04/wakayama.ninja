@@ -41,49 +41,27 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- PARTIAL:nav active=top -->
-<nav class="global-nav" id="globalNav">
-  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
-    <span class="nav-toggle-line"></span>
-    <span class="nav-toggle-line"></span>
-    <span class="nav-toggle-line"></span>
-  </button>
-  <div class="nav-overlay" id="navOverlay">
-    <div class="nav-panel">
-      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
-      <ul class="nav-links">
-        <li data-key="top" class="nav-active"><a href="/">トップ</a></li>
-        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
-        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
-        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
-        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
-        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
-        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
-        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
-        <li data-key="search"><a href="/search">和歌山探索</a></li>
-        <li data-key="tree"><a href="/tree">和歌山ツリー</a></li>
-        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
-        <li data-key="roulette"><a href="/roulette">みかんルーレット</a></li>
-        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
-      </ul>
-    </div>
-  </div>
-</nav>
-<!-- /PARTIAL:nav -->
-
   <main class="retro-shell">
     <header class="retro-header">
+      <p class="retro-warning">◆◆◆ このページは旧式表示モードです ◆◆◆</p>
       <div class="retro-title-row">
         <img src="/shared/favicon-192.png" width="64" height="64" alt="" class="retro-logo">
         <div>
-          <p class="retro-kicker">Since 2026 / best viewed with curiosity</p>
+          <p class="retro-kicker">Since 2026 / Sorry, Japanese only / no warranty</p>
           <h1>ようこそ wakayama.ninja へ</h1>
         </div>
       </div>
       <p class="retro-marquee" aria-label="お知らせ">
-        <span>★ 和歌山に関する特に必要のないページを収集中 ★ ゆっくり見ていってください ★</span>
+        <span>★ キリ番を踏んだ方は心の中で報告してください ★ 無断リンク歓迎 ★ 和歌山に関する特に必要のないページを収集中 ★</span>
       </p>
     </header>
+
+    <nav class="retro-top-links" aria-label="旧式トップリンク">
+      <a href="/">通常トップ</a>
+      <a href="#site-list">サイト一覧</a>
+      <a href="#whats-new">更新履歴</a>
+      <a href="#guestbook">掲示板跡地</a>
+    </nav>
 
     <div class="retro-grid">
       <aside class="retro-side" aria-label="メニュー">
@@ -99,8 +77,11 @@
 
         <section class="retro-box">
           <h2>カウンター</h2>
-          <p class="retro-counter"><span>0</span><span>0</span><span>0</span><span>0</span><span>7</span><span>3</span></p>
-          <p class="retro-note">あなたはたぶんこのくらい番目の忍者です。</p>
+          <p class="retro-counter" id="retroCounter" aria-label="このブラウザでの訪問カウンター">
+            <span>0</span><span>0</span><span>0</span><span>0</span><span>7</span><span>3</span>
+          </p>
+          <p class="retro-note">このブラウザ内だけで増えます。全世界共通ではありません。</p>
+          <button type="button" class="retro-reset" id="counterReset">カウンタを戻す</button>
         </section>
 
         <section class="retro-box">
@@ -109,7 +90,13 @@
             <li><a href="/">通常トップ</a></li>
             <li><a href="/shared/404.html">迷子案内</a></li>
             <li><a href="#whats-new">更新履歴</a></li>
+            <li><a href="mailto:webmaster@example.invalid">管理人へメール</a></li>
           </ul>
+        </section>
+
+        <section class="retro-box retro-under">
+          <h2>工事中</h2>
+          <p>このへんにバナーとか同盟リンクとか置く予定でした。</p>
         </section>
       </aside>
 
@@ -122,7 +109,7 @@
           </p>
         </section>
 
-        <section class="retro-box">
+        <section class="retro-box" id="site-list">
           <h2>■ サイト一覧</h2>
           <div class="retro-table-wrap">
             <table class="retro-table">
@@ -150,6 +137,15 @@
           </ul>
         </section>
 
+        <section class="retro-box" id="guestbook">
+          <h2>■ 掲示板跡地</h2>
+          <div class="retro-guestbook">
+            <p><b>[001]</b> 管理人: ようこそ。足跡は残せません。仕様です。</p>
+            <p><b>[002]</b> 匿名: みかんはありますか？</p>
+            <p><b>[003]</b> 管理人: あります。</p>
+          </div>
+        </section>
+
         <section class="retro-box retro-banner-area" aria-label="バナー">
           <a class="retro-banner" href="/">wakayama.ninja</a>
           <a class="retro-banner retro-banner--mikan" href="/mikan-calc">Mikan Calc</a>
@@ -157,31 +153,13 @@
         </section>
       </div>
     </div>
+
+    <footer class="retro-local-footer">
+      <p>Copyright (C) wakayama.ninja 管理人. このページは雰囲気で運用されています。</p>
+      <p><a href="/">通常トップへ戻る</a></p>
+    </footer>
   </main>
 
-<!-- PARTIAL:footer -->
-<footer class="global-footer">
-  <div class="footer-inner">
-    <ul class="footer-links">
-      <li><a href="/">トップ</a></li>
-      <li><a href="/panda">パンダチェッカー</a></li>
-      <li><a href="/fortune">今日の和歌山おみくじ</a></li>
-      <li><a href="/kenmindo">和歌山県民度診断</a></li>
-      <li><a href="/quiz">和歌山クイズ</a></li>
-      <li><a href="/flashcards">資格単語帳</a></li>
-      <li><a href="/mikan-calc">みかん電卓</a></li>
-      <li><a href="/sort">和歌山ソート</a></li>
-      <li><a href="/search">和歌山探索</a></li>
-      <li><a href="/tree">和歌山ツリー</a></li>
-      <li><a href="/citrus-tree">柑橘交配ツリー</a></li>
-      <li><a href="/roulette">みかんルーレット</a></li>
-      <li><a href="/waterfall">那智の滝 VR</a></li>
-    </ul>
-    <p class="footer-brand">wakayama.ninja</p>
-  </div>
-</footer>
-<!-- /PARTIAL:footer -->
-  <script src="/shared/nav.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
