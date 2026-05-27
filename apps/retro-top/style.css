@@ -144,9 +144,8 @@ body {
   animation: retro-tilt 1.2s ease-in-out infinite;
 }
 
-.retro-shake {
+.retro-free-link {
   color: #008000;
-  animation: retro-shake 0.18s linear infinite;
 }
 
 .retro-top-links a:last-child {
@@ -444,22 +443,11 @@ body {
   }
 }
 
-@keyframes retro-shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-
-  50% {
-    transform: translateX(2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .retro-marquee span,
   .retro-blink,
   .retro-rainbow,
-  .retro-spin,
-  .retro-shake {
+  .retro-spin {
     animation: none;
   }
 }

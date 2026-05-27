@@ -179,10 +179,8 @@ function initCounter() {
 
   if (reset) {
     reset.addEventListener("click", () => {
-      const newBase = createCounterBase();
-      localStorage.setItem(COUNTER_BASE_KEY, String(newBase));
       localStorage.removeItem(COUNTER_KEY);
-      renderCounter(newBase);
+      renderCounter(base);
     });
   }
 }
