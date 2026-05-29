@@ -1099,8 +1099,8 @@ function applyHuffmanLayout(nodes) {
   const slotCount = Math.max(1, slot);
   nodes.forEach((node) => {
     const nodeSlot = node._slot || 1;
-    node.x = 6 + ((nodeSlot - 0.5) / slotCount) * 88;
-    node.y = 12 + (node.depth / maxDepth) * 74;
+    node.x = 5 + (node.depth / maxDepth) * 90;
+    node.y = 8 + ((nodeSlot - 0.5) / slotCount) * 84;
     delete node._slot;
   });
 
@@ -1746,8 +1746,9 @@ function renderBoard() {
   }
 
   const boardRect = els.treeBoard.getBoundingClientRect();
-  const boardWidth = state.topic === "trie" ? Math.max(boardRect.width, 1280) : boardRect.width;
-  const boardHeight = state.topic === "trie" ? Math.max(boardRect.height, 384) : boardRect.height;
+  const usesWideCanvas = state.topic === "trie" || state.topic === "huffman";
+  const boardWidth = usesWideCanvas ? Math.max(boardRect.width, 1280) : boardRect.width;
+  const boardHeight = usesWideCanvas ? Math.max(boardRect.height, 420) : boardRect.height;
   const nextRenderPositions = new Map();
   const nodeMarkup = graph.nodes.map((node) => {
     nextRenderPositions.set(node.id, { x: node.x, y: node.y });
@@ -1787,7 +1788,7 @@ function renderBoard() {
 
   const leafLinkMarkup = leafLinks.length ? `<svg class="leaf-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leafLinks.join("")}</svg>` : "";
   const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${leafLinkMarkup}${edgeLabelMarkup}${nodeMarkup}`;
-  els.treeBoard.innerHTML = state.topic === "trie"
+  els.treeBoard.innerHTML = usesWideCanvas
     ? `<div class="tree-canvas">${boardContent}</div>`
     : boardContent;
   window.requestAnimationFrame(() => {

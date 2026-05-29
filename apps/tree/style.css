@@ -287,7 +287,8 @@
   background: var(--wa-white);
 }
 
-.tree-board.is-trie {
+.tree-board.is-trie,
+.tree-board.is-huffman {
   min-height: 26rem;
   overflow: auto;
 }
@@ -304,6 +305,10 @@
   position: relative;
   min-width: 80rem;
   min-height: 24rem;
+}
+
+.tree-board.is-huffman .tree-canvas {
+  min-height: 48rem;
 }
 
 .tree-board.is-trie .tree-node {
@@ -458,8 +463,8 @@
 }
 
 .tree-node.is-huffman-node {
-  width: 4.6rem;
-  height: 4.6rem;
+  width: 4.2rem;
+  height: 4.2rem;
   border-color: rgba(74, 124, 89, 0.3);
   font-size: 0.78rem;
 }
