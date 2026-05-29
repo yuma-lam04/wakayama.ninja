@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-15">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-16">
 </head>
 <body>
 <!-- PARTIAL:nav active=tree -->
@@ -103,6 +103,7 @@
             <option value="avl">AVL木</option>
             <option value="trie">トライ木</option>
             <option value="bplus">B+木</option>
+            <option value="huffman">ハフマン木</option>
           </select>
         </label>
 
@@ -201,6 +202,11 @@
         <label class="field" data-control="bplusSearch">
           <span class="field-label">探す値</span>
           <input id="bplusSearchInput" type="text" value="17" inputmode="numeric">
+        </label>
+
+        <label class="field field-wide" data-control="huffmanInput">
+          <span class="field-label">符号化する文字列</span>
+          <input id="huffmanInput" type="text" value="wakayama mikan" inputmode="text">
         </label>
 
         <label class="field" data-control="speed">
@@ -305,6 +311,6 @@
 </footer>
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260526-tree-lab-15" defer></script>
+  <script src="script.js?v=20260526-tree-lab-16" defer></script>
 </body>
 </html>

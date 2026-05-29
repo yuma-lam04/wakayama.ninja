@@ -54,6 +54,13 @@ const LESSONS = {
     boardTitle: "B+木",
     boardNote: "次数4のB+木で、値の挿入、葉の分割、親へのキー昇格、葉リンクを表示します。",
   },
+  huffman: {
+    kicker: "ハフマン木",
+    title: "よく出る文字ほど短い符号にする",
+    summary: "文字の出現回数を数え、回数が少ない2つを順に結合します。完成した木の左を0、右を1として、文字ごとのビット列を作ります。",
+    boardTitle: "ハフマン木",
+    boardNote: "頻度表から優先度キューを作り、最小頻度の2つを結合して符号表を作ります。",
+  },
 };
 
 const EXPRESSION_PRESETS = {
@@ -66,6 +73,7 @@ const DEFAULT_HEAP_INPUT = "42, 17, 68, 9, 31, 55, 24, 73, 12, 61";
 const DEFAULT_AVL_INPUT = "30, 20, 40, 10, 25, 22, 50, 5, 35";
 const DEFAULT_TRIE_WORDS = "mikan, miko, minabe, ume, umeda";
 const DEFAULT_BPLUS_INPUT = "10, 20, 5, 6, 12, 30, 7, 17, 25, 40";
+const DEFAULT_HUFFMAN_INPUT = "wakayama mikan";
 const BPLUS_MAX_KEYS = 3;
 const OPERATORS = new Set(["+", "-", "*", "/"]);
 
@@ -90,6 +98,8 @@ const state = {
   bplusInput: DEFAULT_BPLUS_INPUT,
   bplusSearchInput: "17",
   bplusError: "",
+  huffmanInput: DEFAULT_HUFFMAN_INPUT,
+  huffmanError: "",
   speed: 45,
   running: false,
   timerId: null,
@@ -343,6 +353,23 @@ function parseWordList(input) {
   }
 
   return Array.from(new Set(words)).slice(0, 12);
+}
+
+function parseHuffmanText(input) {
+  const text = input.trim();
+  if (!text.length) {
+    throw new Error("文字列を1文字以上入力してください。");
+  }
+
+  return Array.from(text).slice(0, 40).join("");
+}
+
+function displayHuffmanChar(char) {
+  return char === " " ? "空白" : char;
+}
+
+function shortHuffmanChar(char) {
+  return char === " " ? "sp" : char;
 }
 
 function heapToNodes(heap) {
@@ -985,6 +1012,204 @@ function createBplusSteps(values, mode = "insert", query = null) {
   return steps;
 }
 
+function createHuffmanNode(id, label, frequency, char = null, left = null, right = null) {
+  return {
+    id,
+    label,
+    frequency,
+    char,
+    left,
+    right,
+    parent: null,
+    edgeLabel: "",
+  };
+}
+
+function sortHuffmanQueue(queue) {
+  queue.sort((a, b) => a.frequency - b.frequency || a.label.localeCompare(b.label, "ja") || a.id.localeCompare(b.id));
+}
+
+function huffmanToGraph(root, queue = [], selected = []) {
+  const nodes = [];
+  const queueIds = new Set(queue.map((node) => node.id));
+  const visited = new Set();
+  const roots = queue.length > 1
+    ? [...queue, ...selected]
+    : root
+      ? [root]
+      : [...queue, ...selected];
+
+  function walk(item, parentId = null, depth = 0) {
+    if (visited.has(item.id)) return item.id;
+    visited.add(item.id);
+    const isLeaf = !item.left && !item.right;
+    const label = isLeaf
+      ? `${shortHuffmanChar(item.char)}:${item.frequency}`
+      : String(item.frequency);
+    const node = createNode(item.id, label, null, parentId, depth);
+    node.edgeLabel = item.edgeLabel;
+    node.meta = {
+      huffman: true,
+      isLeaf,
+      char: item.char,
+      frequency: item.frequency,
+      inQueue: queueIds.has(item.id),
+    };
+    nodes.push(node);
+
+    [item.left, item.right].filter(Boolean).forEach((child) => {
+      const childId = walk(child, item.id, depth + 1);
+      node.children.push(childId);
+    });
+
+    return item.id;
+  }
+
+  if (!root) {
+    roots.forEach((item) => walk(item));
+    return applyHuffmanLayout(nodes);
+  }
+
+  roots.forEach((item) => walk(item));
+  return applyHuffmanLayout(nodes);
+}
+
+function applyHuffmanLayout(nodes) {
+  const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+  const roots = nodes.filter((node) => node.parentId === null);
+  let slot = 0;
+
+  function assign(id, depth) {
+    const node = nodeMap.get(id);
+    if (!node) return 0;
+    node.depth = depth;
+    if (!node.children.length) {
+      slot += 1;
+      node._slot = slot;
+      return node._slot;
+    }
+    const childSlots = node.children.map((childId) => assign(childId, depth + 1));
+    node._slot = childSlots.reduce((sum, childSlot) => sum + childSlot, 0) / childSlots.length;
+    return node._slot;
+  }
+
+  roots.forEach((node) => assign(node.id, 0));
+
+  const maxDepth = Math.max(1, ...nodes.map((node) => node.depth));
+  const slotCount = Math.max(1, slot);
+  nodes.forEach((node) => {
+    const nodeSlot = node._slot || 1;
+    node.x = 6 + ((nodeSlot - 0.5) / slotCount) * 88;
+    node.y = 12 + (node.depth / maxDepth) * 74;
+    delete node._slot;
+  });
+
+  return {
+    nodes,
+    nodeMap,
+    rootId: roots.length === 1 ? roots[0].id : null,
+  };
+}
+
+function collectHuffmanCodes(root) {
+  const codes = [];
+
+  function walk(node, bits) {
+    if (!node.left && !node.right) {
+      codes.push({
+        char: node.char,
+        frequency: node.frequency,
+        code: bits || "0",
+      });
+      return;
+    }
+    if (node.left) walk(node.left, `${bits}0`);
+    if (node.right) walk(node.right, `${bits}1`);
+  }
+
+  if (root) walk(root, "");
+  return codes.sort((a, b) => b.frequency - a.frequency || displayHuffmanChar(a.char).localeCompare(displayHuffmanChar(b.char), "ja"));
+}
+
+function formatHuffmanOutput(codes) {
+  return codes.map((item) => `${displayHuffmanChar(item.char)}: ${item.code}`);
+}
+
+function createHuffmanSteps(text) {
+  const frequencies = new Map();
+  Array.from(text).forEach((char) => {
+    frequencies.set(char, (frequencies.get(char) || 0) + 1);
+  });
+
+  let nextId = 0;
+  const queue = Array.from(frequencies.entries()).map(([char, frequency]) => {
+    const node = createHuffmanNode(`hf${nextId}`, displayHuffmanChar(char), frequency, char);
+    nextId += 1;
+    return node;
+  });
+  sortHuffmanQueue(queue);
+
+  const steps = [];
+  const initialOutput = queue
+    .slice()
+    .sort((a, b) => b.frequency - a.frequency || a.label.localeCompare(b.label, "ja"))
+    .map((node) => `${node.label}: ${node.frequency}`);
+  let root = queue[0] || null;
+
+  function queueLabels() {
+    return queue.map((node) => `${node.label}:${node.frequency}`);
+  }
+
+  function record(current, status, selected = [], output = initialOutput, done = false) {
+    steps.push({
+      graph: huffmanToGraph(root, queue, selected),
+      currentId: current?.id || root?.id || null,
+      visited: selected.map((node) => node.id),
+      nextIds: queue.map((node) => node.id),
+      pathIds: selected.map((node) => node.id),
+      output: [...output],
+      done,
+      status,
+      queue: queueLabels(),
+    });
+  }
+
+  record(root, "文字の頻度を数える");
+
+  if (queue.length === 1) {
+    const codes = collectHuffmanCodes(root);
+    record(root, "1種類だけなので 0 を割り当てる", [root], formatHuffmanOutput(codes), true);
+    return steps;
+  }
+
+  while (queue.length > 1) {
+    sortHuffmanQueue(queue);
+    const left = queue.shift();
+    const right = queue.shift();
+    record(left, `最小の2つ ${left.label}:${left.frequency} と ${right.label}:${right.frequency} を選ぶ`, [left, right]);
+
+    const parent = createHuffmanNode(`hf${nextId}`, `${left.label}+${right.label}`, left.frequency + right.frequency, null, left, right);
+    nextId += 1;
+    left.parent = parent;
+    right.parent = parent;
+    left.edgeLabel = "0";
+    right.edgeLabel = "1";
+    root = parent;
+    queue.push(parent);
+    sortHuffmanQueue(queue);
+    record(parent, `${left.frequency} + ${right.frequency} = ${parent.frequency} の親を作る`, [left, right, parent]);
+  }
+
+  root = queue[0];
+  const codes = collectHuffmanCodes(root);
+  const encodedLength = Array.from(text).reduce((sum, char) => {
+    const code = codes.find((item) => item.char === char)?.code || "";
+    return sum + code.length;
+  }, 0);
+  record(root, `符号表が完成。合計 ${encodedLength} bit`, [root], formatHuffmanOutput(codes), true);
+  return steps;
+}
+
 function applyLayout(nodes) {
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
   const root = nodes.find((node) => node.parentId === null) || nodes[0];
@@ -1215,6 +1440,7 @@ function buildSteps() {
   state.avlError = "";
   state.trieError = "";
   state.bplusError = "";
+  state.huffmanError = "";
 
   if (state.topic === "expression") {
     try {
@@ -1295,6 +1521,20 @@ function buildSteps() {
     return;
   }
 
+  if (state.topic === "huffman") {
+    try {
+      const text = parseHuffmanText(state.huffmanInput);
+      state.steps = createHuffmanSteps(text);
+      state.graph = state.steps[0]?.graph || huffmanToGraph(null, []);
+    } catch (error) {
+      state.huffmanError = error.message;
+      state.graph = huffmanToGraph(null, []);
+      state.steps = [];
+      state.status = "入力エラー";
+    }
+    return;
+  }
+
   ensureTree();
   state.graph = cloneGraph(state.baseTree);
 
@@ -1319,14 +1559,14 @@ function applyStep(step) {
   state.nextIds = step.nextIds;
   state.pathIds = step.pathIds;
   state.output = step.output;
-  state.status = step.done ? (step.status === "発見" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus" ? step.status : "完了") : step.status;
+  state.status = step.done ? (step.status === "発見" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus" || state.topic === "huffman" ? step.status : "完了") : step.status;
 }
 
 function stepForward() {
   if (state.stepIndex >= state.steps.length) {
     state.status = state.topic === "search"
       ? "発見"
-      : state.status.includes("エラー") || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus"
+      : state.status.includes("エラー") || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus" || state.topic === "huffman"
         ? state.status
         : "完了";
     stopTimer();
@@ -1439,6 +1679,7 @@ function renderControls() {
     bplusMode: state.topic === "bplus",
     bplusInput: state.topic === "bplus",
     bplusSearch: state.topic === "bplus" && state.bplusMode === "search",
+    huffmanInput: state.topic === "huffman",
     speed: true,
   };
 
@@ -1447,12 +1688,12 @@ function renderControls() {
     control.classList.toggle("is-hidden-control", !visibility[key]);
   });
 
-  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : state.topic === "bplus" ? "値を反映" : "木を生成";
+  els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : state.topic === "bplus" ? "値を反映" : state.topic === "huffman" ? "文字列を反映" : "木を生成";
   els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
   els.startButton.textContent = state.running ? "一時停止" : "開始";
   els.backButton.disabled = state.stepIndex <= 0;
-  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie" && state.topic !== "bplus");
-  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : state.topic === "bplus" ? "B+木の説明を開く" : "前置・中置・後置記法の説明を開く");
+  els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie" && state.topic !== "bplus" && state.topic !== "huffman");
+  els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : state.topic === "bplus" ? "B+木の説明を開く" : state.topic === "huffman" ? "ハフマン木の説明を開く" : "前置・中置・後置記法の説明を開く");
   els.controlPanel.classList.toggle("is-expression-custom", state.topic === "expression" && state.expression === "custom");
 }
 
@@ -1464,6 +1705,7 @@ function renderBoard() {
   }
   els.treeBoard.classList.toggle("is-trie", state.topic === "trie");
   els.treeBoard.classList.toggle("is-bplus", state.topic === "bplus");
+  els.treeBoard.classList.toggle("is-huffman", state.topic === "huffman");
 
   const nextSet = new Set(state.nextIds);
   const visitedSet = new Set(state.visited);
@@ -1479,7 +1721,7 @@ function renderBoard() {
     const child = graph.nodeMap.get(childId);
     const isPath = pathSet.has(node.id) && pathSet.has(childId);
     const line = `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
-    if (state.topic === "trie" && child.edgeLabel) {
+    if ((state.topic === "trie" || state.topic === "huffman") && child.edgeLabel) {
       edgeLabels.push({
         label: child.edgeLabel,
         isPath,
@@ -1514,7 +1756,10 @@ function renderBoard() {
     const moveY = previous ? ((previous.y - node.y) / 100) * boardHeight : 0;
     const classes = ["tree-node"];
     if (state.topic === "bplus") classes.push("is-bplus-node");
+    if (state.topic === "huffman") classes.push("is-huffman-node");
     if (node.meta?.bplus && node.meta.isLeaf) classes.push("is-leaf");
+    if (node.meta?.huffman && node.meta.isLeaf) classes.push("is-leaf");
+    if (node.meta?.huffman && node.meta.inQueue) classes.push("is-queued");
     if (previous && (Math.abs(moveX) > 2 || Math.abs(moveY) > 2)) classes.push("is-moving");
     if (node.id === graph.rootId) classes.push("is-root");
     if (state.topic === "search" && node.id === state.targetId) classes.push("is-target");
@@ -1533,8 +1778,11 @@ function renderBoard() {
       : state.topic === "bplus"
         ? `<span class="node-kind">index</span>`
         : "";
+    const huffmanMark = state.topic === "huffman" && node.meta?.huffman
+      ? `<span class="node-kind">${node.meta.isLeaf ? escapeHtml(displayHuffmanChar(node.meta.char)) : "sum"}</span>`
+      : "";
     const badge = outputIdToIndex.has(node.id) ? `<span class="node-badge">${outputIdToIndex.get(node.id)}</span>` : "";
-    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${bplusMark}${wordMark || badge}</div>`;
+    return `<div class="${classes.join(" ")}" style="--x:${node.x};--y:${node.y};--move-x:${moveX}px;--move-y:${moveY}px"><span>${escapeHtml(node.label)}</span>${meta}${bplusMark}${huffmanMark}${wordMark || badge}</div>`;
   }).join("");
 
   const leafLinkMarkup = leafLinks.length ? `<svg class="leaf-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leafLinks.join("")}</svg>` : "";
@@ -1557,7 +1805,7 @@ function renderStatus() {
 
   els.statusText.textContent = state.status;
   els.stepCount.textContent = String(state.stepIndex);
-  els.queueLabel.textContent = state.topic === "search" ? "次の比較" : state.topic === "heap" ? "配列" : "次の候補";
+  els.queueLabel.textContent = state.topic === "search" ? "次の比較" : state.topic === "heap" ? "配列" : state.topic === "huffman" ? "優先度キュー" : "次の候補";
 
   if (state.expressionError) {
     els.queueText.textContent = state.expressionError;
@@ -1569,17 +1817,22 @@ function renderStatus() {
     els.queueText.textContent = state.trieError;
   } else if (state.bplusError) {
     els.queueText.textContent = state.bplusError;
+  } else if (state.huffmanError) {
+    els.queueText.textContent = state.huffmanError;
   } else if (state.topic === "heap") {
     els.queueText.textContent = state.output.length ? state.output.join(", ") : "-";
+  } else if (state.topic === "huffman") {
+    const currentStep = state.steps[Math.max(0, state.stepIndex - 1)];
+    els.queueText.textContent = currentStep?.queue?.length ? currentStep.queue.join(" → ") : "-";
   } else if (state.topic === "avl" || state.topic === "trie" || state.topic === "bplus") {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   } else {
     els.queueText.textContent = state.nextIds.length ? state.nextIds.map(labelFor).join(" → ") : "-";
   }
 
-  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : state.topic === "trie" ? state.trieMode === "search" ? "読んだ文字" : "挿入済み" : state.topic === "bplus" ? state.bplusMode === "search" ? "検索値" : "挿入済み" : "記録";
+  els.outputLabel.textContent = state.topic === "expression" ? "表記" : state.topic === "heap" ? "ヒープ配列" : state.topic === "avl" ? "挿入済み" : state.topic === "trie" ? state.trieMode === "search" ? "読んだ文字" : "挿入済み" : state.topic === "bplus" ? state.bplusMode === "search" ? "検索値" : "挿入済み" : state.topic === "huffman" ? "頻度 / 符号" : "記録";
   els.outputList.innerHTML = "";
-  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus"
+  const items = state.topic === "expression" || state.topic === "heap" || state.topic === "avl" || state.topic === "trie" || state.topic === "bplus" || state.topic === "huffman"
     ? state.output
     : state.output.map(labelFor);
 
@@ -1683,6 +1936,11 @@ function bindEvents() {
 
   els.bplusSearchInput.addEventListener("input", () => {
     state.bplusSearchInput = els.bplusSearchInput.value;
+    reset(false);
+  });
+
+  els.huffmanInput.addEventListener("input", () => {
+    state.huffmanInput = els.huffmanInput.value;
     reset(false);
   });
 
@@ -1890,6 +2148,63 @@ function renderInfoModal() {
     return;
   }
 
+  if (state.topic === "huffman") {
+    els.infoModalKicker.textContent = "ハフマン木";
+    els.infoModalTitle.textContent = "頻度から、短い符号と長い符号を決める";
+    els.infoModalBody.innerHTML = `
+      <section class="info-lead">
+        <p>ハフマン木は、よく出る文字に短いビット列を、あまり出ない文字に長いビット列を割り当てるための木です。圧縮の基本として使われる考え方です。</p>
+      </section>
+      <section>
+        <h3>最初に頻度を数える</h3>
+        <p>文字列の中で、各文字が何回出たかを数えます。例えば <code>a</code> が多いなら、<code>a</code> は短い符号になりやすくなります。空白は画面では <code>空白</code> と表示します。</p>
+        <div class="info-diagram" aria-label="頻度表の例">
+          <pre>wakayama
+a: 4
+w: 1
+k: 1
+y: 1
+m: 1</pre>
+        </div>
+      </section>
+      <section>
+        <h3>最小の2つを結合する</h3>
+        <p>頻度が小さいものから2つ選び、合計頻度を持つ親ノードにまとめます。その親をまた候補へ戻し、候補が1つになるまで繰り返します。</p>
+        <div class="info-diagram" aria-label="結合の例">
+          <pre>[w:1] [k:1] [y:1] [m:1] [a:4]
+  w:1 + k:1 -> 2
+  y:1 + m:1 -> 2
+  2 + 2 -> 4
+  4 + a:4 -> root:8</pre>
+        </div>
+      </section>
+      <section>
+        <h3>0 と 1 を枝に割り当てる</h3>
+        <p>完成した木で、左へ進む枝を <code>0</code>、右へ進む枝を <code>1</code> とします。根から文字の葉までたどったビット列が、その文字の符号です。</p>
+        <div class="info-diagram" aria-label="符号の読み方">
+          <pre>      root
+     /    \\
+   0/      \\1
+  a        node
+          /    \\
+        0/      \\1
+        m        k
+
+a = 0, m = 10, k = 11</pre>
+        </div>
+      </section>
+      <section>
+        <h3>なぜ区切りなしで読めるか</h3>
+        <p>ハフマン符号は、ある文字の符号が別の文字の符号の先頭にならないように作られます。これを接頭語がない、または prefix-free と呼びます。だから <code>01011</code> のようにつながっていても、木をたどれば文字ごとに復元できます。</p>
+      </section>
+      <section>
+        <h3>この画面で見る場所</h3>
+        <p>まず頻度表が出ます。次に「優先度キュー」から最小頻度の2つが選ばれ、親ノードが作られます。最後のステップでは、各文字の符号表と合計ビット数を表示します。</p>
+      </section>
+    `;
+    return;
+  }
+
   els.infoModalKicker.textContent = "走査順と記法";
   els.infoModalTitle.textContent = "前置・中置・後置記法";
   els.infoModalBody.innerHTML = `
@@ -1925,6 +2240,7 @@ function collectElements() {
     "bplusModeSelect",
     "bplusInput",
     "bplusSearchInput",
+    "huffmanInput",
     "speedSlider",
     "speedValue",
     "startButton",
