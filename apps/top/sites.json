@@ -99,6 +99,17 @@
     "wip": false
   },
   {
+    "key": "tech-zoo",
+    "title": "技術観測所",
+    "icon": "🔬",
+    "description": "Wappalyzerに見つけてもらうための、小さなWeb技術の展示室。",
+    "url": "/tech-zoo",
+    "category": "education",
+    "tags": ["Web技術", "観測", "Wappalyzer", "PWA"],
+    "added": "2026-06-26",
+    "wip": false
+  },
+  {
     "key": "citrus-tree",
     "title": "柑橘交配ツリー",
     "icon": "🍊",
