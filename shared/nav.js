@@ -44,7 +44,15 @@
     });
   }
 
+  function initFooterYear() {
+    var el = document.getElementById("footerYear");
+    if (el) {
+      el.textContent = String(new Date().getFullYear());
+    }
+  }
+
   onReady(initGlobalNav);
+  onReady(initFooterYear);
   window.onReady = onReady;
   window.initGlobalNav = initGlobalNav;
 })();

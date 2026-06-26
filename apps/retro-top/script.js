@@ -185,8 +185,17 @@ function initCounter() {
   }
 }
 
+function initFooterYear() {
+  const el = document.getElementById("footerYear");
+
+  if (el) {
+    el.textContent = String(new Date().getFullYear());
+  }
+}
+
 async function initRetroTop() {
   initCounter();
+  initFooterYear();
 
   try {
     const sites = await loadSites();
