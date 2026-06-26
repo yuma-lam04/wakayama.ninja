@@ -21,8 +21,23 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://wakayama.ninja/mikan-calc</loc>
+    <lastmod>2026-04-15</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wakayama.ninja/sort</loc>
+    <lastmod>2026-04-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://wakayama.ninja/quiz</loc>
     <lastmod>2026-04-25</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://wakayama.ninja/citrus-tree</loc>
+    <lastmod>2026-04-26</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -31,13 +46,13 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://wakayama.ninja/mikan-calc</loc>
-    <lastmod>2026-04-15</lastmod>
+    <loc>https://wakayama.ninja/waterfall</loc>
+    <lastmod>2026-05-02</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://wakayama.ninja/sort</loc>
-    <lastmod>2026-04-24</lastmod>
+    <loc>https://wakayama.ninja/roulette</loc>
+    <lastmod>2026-05-04</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -53,21 +68,6 @@
   <url>
     <loc>https://wakayama.ninja/tech-zoo</loc>
     <lastmod>2026-06-26</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://wakayama.ninja/citrus-tree</loc>
-    <lastmod>2026-04-26</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://wakayama.ninja/waterfall</loc>
-    <lastmod>2026-05-02</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://wakayama.ninja/roulette</loc>
-    <lastmod>2026-05-04</lastmod>
     <changefreq>monthly</changefreq>
   </url>
 </urlset>

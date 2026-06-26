@@ -33,28 +33,6 @@
     "wip": false
   },
   {
-    "key": "quiz",
-    "title": "和歌山クイズ",
-    "icon": "🧠",
-    "description": "和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。",
-    "url": "/quiz",
-    "category": "education",
-    "tags": ["和歌山", "クイズ", "知識"],
-    "added": "2026-04-25",
-    "wip": false
-  },
-  {
-    "key": "flashcards",
-    "title": "資格単語帳",
-    "icon": "🃏",
-    "description": "資格勉強用の単語帳。復習管理とAIによるカード生成をブラウザ内で行えます。",
-    "url": "/flashcards",
-    "category": "education",
-    "tags": ["資格", "単語帳", "学習", "AI"],
-    "added": "2026-05-02",
-    "wip": false
-  },
-  {
     "key": "mikan-calc",
     "title": "みかん電卓",
     "icon": "🧮",
@@ -74,6 +52,61 @@
     "category": "education",
     "tags": ["和歌山", "ソート", "可視化"],
     "added": "2026-04-24",
+    "wip": false
+  },
+  {
+    "key": "quiz",
+    "title": "和歌山クイズ",
+    "icon": "🧠",
+    "description": "和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。",
+    "url": "/quiz",
+    "category": "education",
+    "tags": ["和歌山", "クイズ", "知識"],
+    "added": "2026-04-25",
+    "wip": false
+  },
+  {
+    "key": "citrus-tree",
+    "title": "柑橘交配ツリー",
+    "icon": "🍊",
+    "description": "みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できる",
+    "url": "/citrus-tree",
+    "category": "joke",
+    "tags": ["柑橘", "みかん", "品種", "交配", "系統図"],
+    "added": "2026-04-26",
+    "wip": false
+  },
+  {
+    "key": "flashcards",
+    "title": "資格単語帳",
+    "icon": "🃏",
+    "description": "資格勉強用の単語帳。復習管理とAIによるカード生成をブラウザ内で行えます。",
+    "url": "/flashcards",
+    "category": "education",
+    "tags": ["資格", "単語帳", "学習", "AI"],
+    "added": "2026-05-02",
+    "wip": false
+  },
+  {
+    "key": "waterfall",
+    "title": "那智の滝 VR",
+    "icon": "🏔️",
+    "description": "落差133mの那智の滝を実寸スケールでVR体験",
+    "url": "/waterfall",
+    "category": "vr",
+    "tags": ["VR", "那智の滝", "和歌山", "WebXR"],
+    "added": "2026-05-02",
+    "wip": false
+  },
+  {
+    "key": "roulette",
+    "title": "みかんルーレット",
+    "icon": "🍊",
+    "description": "みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。",
+    "url": "/roulette",
+    "category": "joke",
+    "tags": ["ルーレット", "みかん", "ランダム"],
+    "added": "2026-05-04",
     "wip": false
   },
   {
@@ -107,39 +140,6 @@
     "category": "education",
     "tags": ["Web技術", "観測", "Wappalyzer", "PWA"],
     "added": "2026-06-26",
-    "wip": false
-  },
-  {
-    "key": "citrus-tree",
-    "title": "柑橘交配ツリー",
-    "icon": "🍊",
-    "description": "みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できる",
-    "url": "/citrus-tree",
-    "category": "joke",
-    "tags": ["柑橘", "みかん", "品種", "交配", "系統図"],
-    "added": "2026-04-26",
-    "wip": false
-  },
-  {
-    "key": "waterfall",
-    "title": "那智の滝 VR",
-    "icon": "🏔️",
-    "description": "落差133mの那智の滝を実寸スケールでVR体験",
-    "url": "/waterfall",
-    "category": "vr",
-    "tags": ["VR", "那智の滝", "和歌山", "WebXR"],
-    "added": "2026-05-02",
-    "wip": false
-  },
-  {
-    "key": "roulette",
-    "title": "みかんルーレット",
-    "icon": "🍊",
-    "description": "みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。",
-    "url": "/roulette",
-    "category": "joke",
-    "tags": ["ルーレット", "みかん", "ランダム"],
-    "added": "2026-05-04",
     "wip": false
   }
 ]
