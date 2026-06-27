@@ -84,7 +84,7 @@
       <section class="maze-panel" id="mazePanel" aria-label="迷路">
         <div class="panel-heading">
           <div>
-            <h2>迷路</h2>
+            <h2 class="section-title">迷路</h2>
             <p id="mazeNote">BFSは距離順に広がり、DFSは外れ道にも深く入り込みます。</p>
           </div>
           <div class="maze-legend" aria-label="凡例">
@@ -101,7 +101,7 @@
       <section class="sudoku-panel hidden" id="sudokuPanel" aria-label="数独">
         <div class="panel-heading">
           <div>
-            <h2>数独</h2>
+            <h2 class="section-title">数独</h2>
             <p>DFSで仮置きし、矛盾したら戻るバックトラッキングを見ます。</p>
           </div>
           <div class="maze-legend" aria-label="数独の凡例">
@@ -119,7 +119,7 @@
         <div class="panel-heading">
           <div>
             <span class="panel-title-row">
-              <h2>ナイト探索</h2>
+              <h2 class="section-title">ナイト探索</h2>
               <button class="info-button" type="button" data-info="knight" aria-label="ナイト探索の説明を開く">?</button>
             </span>
             <p>チェスのナイトが動けるマスをたどり、目標までの探索を見ます。</p>
@@ -139,7 +139,7 @@
         <div class="panel-heading">
           <div>
             <span class="panel-title-row">
-              <h2>木構造探索</h2>
+              <h2 class="section-title">木構造探索</h2>
               <button class="info-button" type="button" data-info="tree" aria-label="木構造探索の説明を開く">?</button>
             </span>
             <p>柑橘の系統樹風のデータから、指定した名前を探します。</p>
@@ -159,7 +159,7 @@
       <section class="island-panel hidden" id="islandPanel" aria-label="島の数">
         <div class="panel-heading">
           <div>
-            <h2>島の数</h2>
+            <h2 class="section-title">島の数</h2>
             <p>BFSは島を面で広げ、DFSは細い陸地を深くたどります。</p>
           </div>
           <div class="maze-legend" aria-label="島の数の凡例">
@@ -177,7 +177,7 @@
 
       <aside class="side-panel" aria-label="探索状態">
         <section class="control-panel">
-          <h2>操作</h2>
+          <h2 class="section-title">操作</h2>
           <label class="select-field subject-field">
             <span>題材</span>
             <select id="subjectSelect">
@@ -271,7 +271,7 @@
         <section class="structure-panel">
           <div class="panel-heading compact">
             <div>
-              <h2 id="structureTitle">Queue</h2>
+              <h2 id="structureTitle" class="section-title">Queue</h2>
               <p id="structureNote">先に入ったセルから取り出します。</p>
             </div>
           </div>
@@ -279,7 +279,7 @@
         </section>
 
         <section class="status-panel">
-          <h2>状態</h2>
+          <h2 class="section-title">状態</h2>
           <dl class="stat-grid">
             <div>
               <dt id="currentLabel">現在</dt>
