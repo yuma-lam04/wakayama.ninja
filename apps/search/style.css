@@ -640,10 +640,10 @@ main {
   border-radius: 4px;
   background: var(--wa-orange-pale);
   color: var(--wa-orange-dark);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  line-height: 1.25;
-  padding: 0.18rem 0.45rem;
+  line-height: 1.2;
+  padding: 0.1rem 0.4rem;
 }
 
 .structure-list li.is-next {
