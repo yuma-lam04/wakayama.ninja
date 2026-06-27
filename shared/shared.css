@@ -26,6 +26,10 @@
   --wa-gray-light: #E5E7EB;
   --wa-bg: #F7F5F0;
   --wa-white: #FFFFFF;
+
+  --wa-text-body: 0.95rem;
+  --wa-text-meta: 0.85rem;
+  --wa-leading-body: 1.8;
 }
 
 /* ========== Base ========== */
@@ -92,9 +96,13 @@ main {
 }
 
 .btn-primary {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
   margin: 0 auto;
-  padding: 0.9rem 2.5rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 2.5rem;
   background-color: var(--wa-orange);
   color: var(--wa-white);
   border: none;
@@ -108,6 +116,42 @@ main {
 
 .btn-primary:hover {
   background-color: var(--wa-orange-dark);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.6rem;
+  background: var(--wa-white);
+  color: var(--wa-orange-dark);
+  border: 1px solid var(--wa-orange);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--wa-orange-pale);
+}
+
+/* ========== Typography helpers ========== */
+
+.lead {
+  font-size: var(--wa-text-body);
+  color: var(--wa-ink-light);
+  line-height: var(--wa-leading-body);
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--wa-ink);
 }
 
 /* ========== Info Button ( ? ) ========== */
