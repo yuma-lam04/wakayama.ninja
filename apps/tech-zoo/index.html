@@ -120,7 +120,7 @@
 
     <section class="tech-grid" id="techGrid" aria-label="技術展示一覧">
       <article class="tech-card" data-category="ui" data-tech="Bootstrap">
-        <h2><i class="fa-brands fa-bootstrap" aria-hidden="true"></i> Bootstrap</h2>
+        <h2 class="section-title"><i class="fa-brands fa-bootstrap" aria-hidden="true"></i> Bootstrap</h2>
         <p>ボタン群と折りたたみコンポーネントの例です。</p>
         <details class="bootstrap-details">
           <summary>展示メモ</summary>
@@ -129,7 +129,7 @@
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="Alpine.js">
-        <h2>Alpine.js</h2>
+        <h2 class="section-title">Alpine.js</h2>
         <div class="counter-demo" x-data="{ count: 1 }">
           <button class="mini-button" type="button" x-on:click="count++">数値を更新</button>
           <span x-text="count + ' 回'"></span>
@@ -137,47 +137,47 @@
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="htmx">
-        <h2>htmx</h2>
+        <h2 class="section-title">htmx</h2>
         <p id="htmxTarget">属性でHTML断片を読み込みます。</p>
         <button class="mini-button" type="button" hx-get="snippet.html" hx-target="#htmxTarget" hx-swap="innerHTML">小さく差し替え</button>
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="jQuery">
-        <h2>jQuery</h2>
+        <h2 class="section-title">jQuery</h2>
         <p class="jquery-status">未実行</p>
         <button class="mini-button jquery-button" type="button">テキスト更新</button>
       </article>
 
       <article class="tech-card wide" data-category="ui" data-tech="Prism.js">
-        <h2>Prism.js</h2>
+        <h2 class="section-title">Prism.js</h2>
         <pre class="code-sample"><code class="language-js">const site = "wakayama.ninja";
 console.log(site);</code></pre>
       </article>
 
       <article class="tech-card" data-category="data" data-tech="Day.js">
-        <h2>Day.js</h2>
+        <h2 class="section-title">Day.js</h2>
         <p id="dayjsDemo">日付を整形します。</p>
       </article>
 
       <article class="tech-card" data-category="browser" data-tech="Axios">
-        <h2>Axios</h2>
+        <h2 class="section-title">Axios</h2>
         <p id="axiosDemo">HTML断片を取得します。</p>
       </article>
 
       <article class="tech-card" data-category="data" data-tech="Fuse.js">
-        <h2>Fuse.js</h2>
+        <h2 class="section-title">Fuse.js</h2>
         <p id="fuseDemo">検索結果を表示します。</p>
       </article>
 
       <article class="tech-card" data-category="browser" data-tech="Clipboard.js">
-        <h2>Clipboard.js</h2>
+        <h2 class="section-title">Clipboard.js</h2>
         <p id="copyText">tech-zoo</p>
         <button class="mini-button" id="copyButton" type="button" data-clipboard-target="#copyText">コピー</button>
         <p class="copy-status" id="copyStatus">待機中</p>
       </article>
 
       <article class="tech-card wide" data-category="data" data-tech="Mermaid">
-        <h2>Mermaid</h2>
+        <h2 class="section-title">Mermaid</h2>
         <pre class="mermaid">
 flowchart LR
   A[HTML] --> B[Library]
@@ -186,37 +186,37 @@ flowchart LR
       </article>
 
       <article class="tech-card wide" data-category="data" data-tech="Chart.js">
-        <h2>Chart.js</h2>
+        <h2 class="section-title">Chart.js</h2>
         <canvas id="chartDemo" aria-label="技術検出数の棒グラフ"></canvas>
       </article>
 
       <article class="tech-card wide" data-category="data" data-tech="ECharts">
-        <h2>ECharts</h2>
+        <h2 class="section-title">ECharts</h2>
         <div id="echartsDemo" aria-label="EChartsの棒グラフ"></div>
       </article>
 
       <article class="tech-card wide" data-category="data" data-tech="D3.js">
-        <h2>D3.js</h2>
+        <h2 class="section-title">D3.js</h2>
         <svg id="d3Demo" role="img" aria-label="小さな棒グラフ"></svg>
       </article>
 
       <article class="tech-card" data-category="data" data-tech="Lodash">
-        <h2>Lodash</h2>
+        <h2 class="section-title">Lodash</h2>
         <p id="lodashDemo">候補を整列中です。</p>
       </article>
 
       <article class="tech-card wide" data-category="browser" data-tech="Leaflet">
-        <h2>Leaflet</h2>
+        <h2 class="section-title">Leaflet</h2>
         <div id="mapDemo" aria-label="和歌山市周辺の地図"></div>
       </article>
 
       <article class="tech-card wide" data-category="browser" data-tech="Three.js">
-        <h2>Three.js</h2>
+        <h2 class="section-title">Three.js</h2>
         <canvas id="threeDemo" aria-label="小さな3Dみかん"></canvas>
       </article>
 
       <article class="tech-card wide" data-category="ui" data-tech="Swiper">
-        <h2>Swiper</h2>
+        <h2 class="section-title">Swiper</h2>
         <div class="swiper" id="swiperDemo">
           <div class="swiper-wrapper">
             <div class="swiper-slide">UI</div>
@@ -228,12 +228,12 @@ flowchart LR
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="GLightbox">
-        <h2>GLightbox</h2>
+        <h2 class="section-title">GLightbox</h2>
         <a class="mini-button glightbox" href="/shared/og-image.png" data-gallery="tech-zoo">画像を開く</a>
       </article>
 
       <article class="tech-card" data-category="ui" data-tech="GSAP">
-        <h2>GSAP</h2>
+        <h2 class="section-title">GSAP</h2>
         <div class="pulse-row">
           <span class="pulse-dot" id="gsapDot" aria-hidden="true"></span>
           <p>単純なループアニメーションの例です。</p>
@@ -241,13 +241,13 @@ flowchart LR
       </article>
 
       <article class="tech-card" data-category="browser" data-tech="PWA">
-        <h2>PWA</h2>
+        <h2 class="section-title">PWA</h2>
         <p>Web App Manifest と Service Worker の登録状態です。</p>
         <p class="status-pill" id="pwaStatus">確認中</p>
       </article>
 
       <article class="tech-card" data-category="browser" data-tech="JSON-LD / Open Graph">
-        <h2>JSON-LD / Open Graph</h2>
+        <h2 class="section-title">JSON-LD / Open Graph</h2>
         <p>検索エンジンやSNS向けのメタデータを埋め込んでいます。</p>
       </article>
     </section>

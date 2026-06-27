@@ -107,8 +107,6 @@ main {
   gap: 0.5rem;
   justify-content: space-between;
   margin: 0;
-  color: var(--wa-ink);
-  font-size: 1.05rem;
 }
 
 .tech-title-text {
