@@ -164,25 +164,6 @@ main {
   margin: 0;
 }
 
-.action-button {
-  appearance: none;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
-  background: var(--wa-white);
-  color: var(--wa-ink);
-  font: inherit;
-  font-weight: 700;
-  padding: 0.85rem 1.2rem;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.action-button:hover:not(:disabled) {
-  border-color: var(--wa-orange);
-  color: var(--wa-orange-dark);
-}
-
-.action-button:disabled,
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: default;
@@ -602,7 +583,7 @@ main {
   }
 
   .action-row .btn-primary,
-  .action-button {
+  .action-row .btn-ghost {
     width: 100%;
   }
 

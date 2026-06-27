@@ -165,25 +165,6 @@
   min-width: 6.4rem;
 }
 
-.action-button {
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
-  background: var(--wa-white);
-  color: var(--wa-ink);
-  font: inherit;
-  font-weight: 700;
-  padding: 0.65rem 1rem;
-  cursor: pointer;
-}
-
-.action-button:hover {
-  border-color: var(--wa-orange);
-}
-
-.action-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
 
 .lab-grid {
   display: grid;

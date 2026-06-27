@@ -139,6 +139,33 @@ main {
   background: var(--wa-orange-pale);
 }
 
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.2rem;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--wa-orange);
+  color: var(--wa-orange-dark);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ========== Typography helpers ========== */
 
 .lead {
