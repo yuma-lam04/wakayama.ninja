@@ -23,8 +23,6 @@ body {
 }
 
 .lead {
-  font-size: 1rem;
-  color: var(--wa-ink-light);
   margin-bottom: 0.5rem;
   text-align: center;
 }

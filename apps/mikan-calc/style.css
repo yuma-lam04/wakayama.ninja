@@ -45,10 +45,7 @@ main {
   margin-bottom: 0.25rem;
 }
 
-.calc-subtitle {
-  color: var(--wa-ink-light);
-  font-size: 0.85rem;
-  line-height: 1.7;
+.lead {
   margin-bottom: 1.5rem;
 }
 

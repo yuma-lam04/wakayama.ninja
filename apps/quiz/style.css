@@ -30,8 +30,6 @@ body {
 .hero-note {
   max-width: 34rem;
   margin: 0.9rem auto 0;
-  color: var(--wa-ink-light);
-  font-size: 0.94rem;
 }
 
 .screen-heading {
