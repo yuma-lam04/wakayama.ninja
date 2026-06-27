@@ -1701,6 +1701,7 @@ function renderBoard() {
   const graph = state.graph || state.baseTree;
   if (!graph) {
     els.treeBoard.innerHTML = "";
+    delete els.treeBoard.dataset.canvasMode;
     return;
   }
   els.treeBoard.classList.toggle("is-trie", state.topic === "trie");
@@ -1717,10 +1718,9 @@ function renderBoard() {
   }
 
   const edgeLabels = [];
-  const edgeMarkup = graph.nodes.flatMap((node) => node.children.map((childId) => {
+  const edgeData = graph.nodes.flatMap((node) => node.children.map((childId) => {
     const child = graph.nodeMap.get(childId);
     const isPath = pathSet.has(node.id) && pathSet.has(childId);
-    const line = `<line class="tree-edge${isPath ? " is-path" : ""}" x1="${node.x}" y1="${node.y}" x2="${child.x}" y2="${child.y}" />`;
     if ((state.topic === "trie" || state.topic === "huffman") && child.edgeLabel) {
       edgeLabels.push({
         label: child.edgeLabel,
@@ -1729,8 +1729,15 @@ function renderBoard() {
         y: (node.y + child.y) / 2,
       });
     }
-    return line;
-  })).join("");
+    return {
+      id: `${node.id}->${childId}`,
+      isPath,
+      x1: node.x,
+      y1: node.y,
+      x2: child.x,
+      y2: child.y,
+    };
+  }));
 
   const edgeLabelMarkup = edgeLabels.map((label) => (
     `<span class="tree-edge-label${label.isPath ? " is-path" : ""}" style="--x:${label.x};--y:${label.y}">${escapeHtml(label.label)}</span>`
@@ -1791,17 +1798,75 @@ function renderBoard() {
   }).join("");
 
   const leafLinkMarkup = leafLinks.length ? `<svg class="leaf-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leafLinks.join("")}</svg>` : "";
-  const boardContent = `<svg class="tree-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edgeMarkup}</svg>${leafLinkMarkup}${edgeLabelMarkup}${nodeMarkup}`;
-  els.treeBoard.innerHTML = usesWideCanvas
-    ? `<div class="tree-canvas">${boardContent}</div>`
-    : boardContent;
+  const overlayContent = `${leafLinkMarkup}${edgeLabelMarkup}${nodeMarkup}`;
+
+  const { edgesSvg, overlay } = ensureBoardLayers(usesWideCanvas);
+  updateEdges(edgesSvg, edgeData);
+  overlay.innerHTML = overlayContent;
   window.requestAnimationFrame(() => {
-    els.treeBoard.querySelectorAll(".tree-node.is-moving").forEach((node) => {
+    overlay.querySelectorAll(".tree-node.is-moving").forEach((node) => {
       node.style.setProperty("--move-x", "0px");
       node.style.setProperty("--move-y", "0px");
     });
   });
   state.lastRenderPositions = nextRenderPositions;
+}
+
+function ensureBoardLayers(usesWideCanvas) {
+  const wantedMode = usesWideCanvas ? "wide" : "normal";
+  if (els.treeBoard.dataset.canvasMode !== wantedMode) {
+    els.treeBoard.innerHTML = "";
+    els.treeBoard.dataset.canvasMode = wantedMode;
+
+    const parent = usesWideCanvas
+      ? els.treeBoard.appendChild(Object.assign(document.createElement("div"), { className: "tree-canvas" }))
+      : els.treeBoard;
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "tree-edges");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    parent.appendChild(svg);
+
+    const overlay = document.createElement("div");
+    overlay.className = "tree-overlay";
+    parent.appendChild(overlay);
+  }
+
+  const parent = usesWideCanvas
+    ? els.treeBoard.querySelector(":scope > .tree-canvas")
+    : els.treeBoard;
+  return {
+    edgesSvg: parent.querySelector(":scope > svg.tree-edges"),
+    overlay: parent.querySelector(":scope > .tree-overlay"),
+  };
+}
+
+function updateEdges(svg, edgeData) {
+  const wanted = new Map(edgeData.map((edge) => [edge.id, edge]));
+  const existing = new Map();
+  svg.querySelectorAll("line[data-edge-id]").forEach((line) => {
+    existing.set(line.getAttribute("data-edge-id"), line);
+  });
+
+  existing.forEach((line, id) => {
+    if (!wanted.has(id)) line.remove();
+  });
+
+  wanted.forEach((edge, id) => {
+    let line = existing.get(id);
+    if (!line) {
+      line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("data-edge-id", id);
+      svg.appendChild(line);
+    }
+    line.setAttribute("class", `tree-edge${edge.isPath ? " is-path" : ""}`);
+    line.setAttribute("x1", edge.x1);
+    line.setAttribute("y1", edge.y1);
+    line.setAttribute("x2", edge.x2);
+    line.setAttribute("y2", edge.y2);
+  });
 }
 
 function renderStatus() {

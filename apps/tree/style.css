@@ -329,6 +329,16 @@
   pointer-events: none;
 }
 
+.tree-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tree-overlay > * {
+  pointer-events: auto;
+}
+
 .leaf-links {
   position: absolute;
   inset: 0;
@@ -340,6 +350,11 @@
 .tree-edge {
   stroke: rgba(74, 124, 89, 0.36);
   stroke-width: 1.35;
+  transition: x1 900ms cubic-bezier(0.34, 1.4, 0.55, 1),
+              y1 900ms cubic-bezier(0.34, 1.4, 0.55, 1),
+              x2 900ms cubic-bezier(0.34, 1.4, 0.55, 1),
+              y2 900ms cubic-bezier(0.34, 1.4, 0.55, 1),
+              stroke 200ms ease;
 }
 
 .tree-edge.is-path {
