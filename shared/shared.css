@@ -110,6 +110,52 @@ main {
   background-color: var(--wa-orange-dark);
 }
 
+/* ========== Info Button ( ? ) ========== */
+
+.info-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 999px;
+  background: var(--wa-orange-pale);
+  color: var(--wa-orange-dark);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.info-button:hover {
+  border-color: var(--wa-orange);
+  background: var(--wa-white);
+}
+
+/* ========== Modal Close ( ✕ ) ========== */
+
+.info-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--wa-ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.info-modal-close:hover {
+  color: var(--wa-orange-dark);
+}
+
 /* ========== Global Nav (Hamburger) ========== */
 
 .global-nav {
@@ -162,11 +208,13 @@ main {
   z-index: 1005;
   pointer-events: none;
   visibility: hidden;
+  transition: visibility 0s linear 0.2s;
 }
 
 .nav-overlay.is-open {
   pointer-events: auto;
   visibility: visible;
+  transition-delay: 0s;
 }
 
 .nav-overlay::before {

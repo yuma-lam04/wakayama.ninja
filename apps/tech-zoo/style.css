@@ -118,28 +118,6 @@ main {
   min-width: 0;
 }
 
-.info-button {
-  display: inline-grid;
-  place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  flex: 0 0 auto;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 999px;
-  background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.info-button:hover {
-  border-color: var(--wa-orange);
-  background: var(--wa-white);
-}
-
 .tech-card p {
   margin: 0;
   color: var(--wa-ink-light);
@@ -339,21 +317,6 @@ main {
   border-bottom: 1px solid var(--wa-gray-light);
   background: var(--wa-white);
   padding: 1.25rem 3.8rem 1rem 1.25rem;
-}
-
-.info-modal-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 999px;
-  background: var(--wa-white);
-  color: var(--wa-ink);
-  cursor: pointer;
 }
 
 .info-modal-kicker {

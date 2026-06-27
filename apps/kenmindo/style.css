@@ -16,7 +16,7 @@ body {
 .title {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--wa-orange-dark);
+  color: var(--wa-ink);
   margin-bottom: 1.5rem;
   text-align: center;
 }
