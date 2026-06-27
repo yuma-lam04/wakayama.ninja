@@ -2,7 +2,7 @@
 name: wakayama-ninja-ui
 description: >
   Design system and repo-specific frontend guide for wakayama.ninja — a collection of small,
-  Wakayama-themed web apps and fun sites, some static and some backed by a FastAPI server.
+  Wakayama-themed static web apps and fun sites.
   Use this skill whenever the user asks to create or edit HTML/CSS/JS for the wakayama.ninja
   domain, or mentions "wakayama.ninja", "和歌山サイト", or asks for a Wakayama-themed UI.
   This skill defines the shared visual language, layout rules, common navigation/footer behavior,
@@ -14,13 +14,13 @@ description: >
 
 Design system and implementation guide for `wakayama.ninja`.
 
-This project is a collection of small, Wakayama-themed web apps. Most are purely static; some (like `/quiz`) communicate with a FastAPI backend. Each app can have its own personality, but all apps should feel like part of the same family through shared color, typography, spacing, navigation, and footer patterns.
+This project is a collection of small, Wakayama-themed static web apps. Each app can have its own personality, but all apps should feel like part of the same family through shared color, typography, spacing, navigation, and footer patterns.
 
 The goal is not to create a rigid corporate design system. The goal is to make the site collection feel intentional, personal, playful, and maintainable as more subsites are added.
 
 ## Project Context
 
-`wakayama.ninja` is built as a lightweight site collection hosted on a single DigitalOcean Droplet with nginx.
+`wakayama.ninja` is built as a lightweight static site collection. It is currently deployed from `apps/` and `shared/`, and should remain easy to move to static hosting such as Cloudflare Pages or GitHub Pages.
 
 Current repo structure:
 
@@ -37,7 +37,6 @@ Current repo structure:
 - Shared HTML fragments live in `_partials/`
 - Common navigation and footer are injected into pages via `tools/build-partials.js`
 - The top page card list is generated from `apps/top/sites.json`
-- Some sites (e.g. `/quiz`) communicate with a FastAPI backend via `/api/quiz/*`
 - Some sites (e.g. `/flashcards`) call external APIs directly from the browser (BYOK pattern)
 - Some sites (e.g. `/waterfall`) use third-party 3D/XR libraries (A-Frame) loaded from CDN
 
@@ -45,7 +44,7 @@ Important:
 - The actual top page source lives in `apps/top/`
 - Public `/` is handled by nginx as a redirect to `/top`
 - Do not create a separate `/` page unless the user explicitly wants to change that deployment behavior
-- `/api/quiz/*` requests are reverse-proxied to the FastAPI server — static file serving and API coexist on the same domain
+- The old `/quiz` FastAPI app is archived under `archive/quiz/` and is not part of the current public static site.
 
 Do not assume a framework, bundler, or component system. Prefer plain HTML/CSS/JS that fits the existing repo style.
 
@@ -281,7 +280,6 @@ This is a reference structure only. In the repo, the real source of truth is `_p
         <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
         <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
         <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
-        <li data-key="quiz"><a href="/quiz">和歌山クイズ</a></li>
         <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
         <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
         <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
@@ -307,7 +305,6 @@ This is a reference structure only. In the repo, the real source of truth is `_p
       <li><a href="/panda">パンダチェッカー</a></li>
       <li><a href="/fortune">今日の和歌山おみくじ</a></li>
       <li><a href="/kenmindo">和歌山県民度診断</a></li>
-      <li><a href="/quiz">和歌山クイズ</a></li>
       <li><a href="/flashcards">資格単語帳</a></li>
       <li><a href="/mikan-calc">みかん電卓</a></li>
       <li><a href="/sort">和歌山ソート</a></li>
@@ -333,17 +330,17 @@ Current set:
 - `/panda`
 - `/fortune`
 - `/kenmindo`
-- `/quiz`
 - `/flashcards`
 - `/mikan-calc`
 - `/sort`
 - `/citrus-tree`
 - `/waterfall`
 
-These links are maintained in:
+These navigation links are maintained in:
 
 - `_partials/nav.html`
-- `_partials/footer.html`
+
+The footer is intentionally minimal and only links back to the top page plus the brand line.
 
 Only add a site here when it is appropriate to expose in persistent cross-site navigation.
 
@@ -377,7 +374,6 @@ When adding a new subsite, follow this order:
 5. Run validation: `node tools/validate-sites.js`
 6. If the site should be globally navigable, also add it to:
    - `_partials/nav.html` (with `data-key="<site>"`)
-   - `_partials/footer.html`
 7. Run `node tools/build-partials.js` and verify output
 8. `git checkout apps/ shared/404.html` to revert expanded files before committing
 
@@ -408,30 +404,6 @@ Rules:
 - Do not write your own `DOMContentLoaded` listener — use `onReady()` from `nav.js`
 - Keep JS minimal and focused on the page's purpose
 - No frameworks unless the user explicitly asks
-
-### API Communication Pattern
-
-For subsites that communicate with the FastAPI backend (e.g. `/quiz`):
-
-```js
-const API_BASE = "/api/quiz";
-
-async function apiFetch(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `API error: ${res.status}`);
-  }
-  return res.json();
-}
-```
-
-- API base URL is always a relative path (same domain, reverse-proxied by nginx)
-- No localhost URLs or environment-specific branching needed
-- Error handling via toast/inline message, not `alert()`
 
 ### External API (BYOK) Pattern
 
@@ -517,13 +489,12 @@ It is not OK for them to feel random or visually disconnected from the rest of t
 - `tools/build-sitemap.js` generates `apps/sitemap.xml` from `sites.json`
 - `tools/check-js.js` runs syntax checks on JS files
 - `tools/create-site.js` scaffolds new subsites with correct boilerplate
-- `tools/run-api-tests.js` helper for running API tests
 - `tools/site-metadata.js` utility to extract metadata from `sites.json`
 - `tools/validate-sites.js` validates `sites.json` structure and consistency
 - `apps/top/sites.json` is the source of truth for top-page card entries
 - The repo stores source HTML with markers, not permanently expanded HTML
 - If local build expands files, avoid treating expanded output as the long-term source of truth
-- `api/` contains the FastAPI backend (quiz API) — not part of the static site rsync deployment
+- `archive/quiz/` contains the former FastAPI quiz implementation and is not part of the public static site.
 
 ## Pre-Delivery Checklist
 
@@ -543,5 +514,5 @@ Before finalizing frontend work for `wakayama.ninja`, verify:
 - [ ] Includes structured data (JSON-LD) in `<head>`
 - [ ] Uses shared nav/footer partial markers correctly
 - [ ] Updates `apps/top/sites.json` when a new card should appear
-- [ ] Updates `_partials/nav.html` and `_partials/footer.html` only when a site should be globally navigable
+- [ ] Updates `_partials/nav.html` only when a site should be globally navigable
 - [ ] If a new card category is introduced, adds `.card-meta-chip--{category}` to `shared.css` and updates `validate-sites.js`

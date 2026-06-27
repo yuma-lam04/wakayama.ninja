@@ -2,7 +2,7 @@
 
 和歌山関係の小さなWebサイトやアプリを置いていくリポジトリ。
 
-静的なサブサイトを中心に、必要なところだけFastAPIバックエンドを併用しています。
+静的なサブサイトを中心に構成しています。
 
 ## サイト
 
@@ -12,14 +12,15 @@
 | [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
 | [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日替わりの和歌山おみくじ |
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問で和歌山県民度を判定 |
-| [/quiz](https://wakayama.ninja/quiz) | 和歌山クイズ | FastAPI連携の本格クイズ |
 | [/flashcards](https://wakayama.ninja/flashcards) | 資格単語帳 | ブラウザ内で使う資格勉強用単語帳 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが降ってくる電卓 |
 | [/sort](https://wakayama.ninja/sort) | 和歌山ソート | ソートアルゴリズム可視化 |
 | [/search](https://wakayama.ninja/search) | 和歌山探索 | BFS/DFSの探索ビジュアライザ |
+| [/tree](https://wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・平衡化を動かして眺める教材 |
 | [/citrus-tree](https://wakayama.ninja/citrus-tree) | 柑橘交配ツリー | 柑橘品種の交配関係グラフ |
 | [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
+| [/tech-zoo](https://wakayama.ninja/tech-zoo) | 技術観測所 | Wappalyzerに見つけてもらうための小さなWeb技術展示室 |
 
 `https://wakayama.ninja/` は nginx で `/top` にリダイレクトしています。
 
@@ -32,9 +33,8 @@ wakayama.ninja/
 ├── shared/                         # 共通CSS・JS・画像・404
 ├── tools/                          # partial展開、sitemap生成、site作成、metadata検証
 ├── apps/                           # 静的サブサイト
-├── api/                            # FastAPIバックエンド（quiz）
+├── archive/                        # 現在は公開しない退避済みサイト・API
 ├── docs/                           # 公開・開発用ドキュメント
-├── tests/                          # API/seedテスト
 └── README.md
 ```
 
@@ -46,13 +46,6 @@ wakayama.ninja/
 node tools/validate-sites.js
 node tools/build-partials.js
 node tools/build-sitemap.js
-```
-
-APIテスト用の依存関係は本番依存と分けています。
-
-```powershell
-python -m pip install -r api/requirements-dev.txt
-python -m pytest tests
 ```
 
 ローカル確認はリポジトリルートでサーバーを立てます。
@@ -72,13 +65,17 @@ python -m http.server 8000
 3. `apps/` を `/var/www/html/` に rsync
 4. `shared/` を `/var/www/html/shared/` に rsync
 
-API (`api/`) はこの静的サイト用rsyncとは別管理です。
+現在の公開対象は静的ファイルだけです。
 
 ## 開発メモ
 
 - `apps/top/sites.json` がトップページカードのソースです
-- `_partials/nav.html` と `_partials/footer.html` が常設リンクのソースです
+- `_partials/nav.html` が常設ナビゲーションリンクのソースです
+- `_partials/footer.html` は複雑化を避けるため、トップページへのリンクとブランド表示だけにしています
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
-- 新しいサイトを公開するときは `sites.json`、必要に応じて nav/footer、`apps/sitemap.xml` を同期します
+- 新しいサイトを公開するときは `sites.json`、必要に応じて nav、`apps/sitemap.xml` を同期します
+- `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
+- `mikan-factory` は未公開の作業中サイトです
+- 旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避しています
 - `mikan-calc` は背景 canvas のスクロール挙動を保つため、footer を置かない例外です
 - Codex向けの詳細な構成・運用メモは、このリポジトリ外のローカル作業用コンテキストに分離しています

@@ -6,7 +6,11 @@
     "description": "アドベンチャーワールドのパンダ、今何頭いるか確認できます。",
     "url": "/panda",
     "category": "joke",
-    "tags": ["和歌山", "動物", "アドベンチャーワールド"],
+    "tags": [
+      "和歌山",
+      "動物",
+      "アドベンチャーワールド"
+    ],
     "added": "2026-03-29",
     "wip": false
   },
@@ -17,7 +21,11 @@
     "description": "毎日変わる和歌山テイストのおみくじ。結果をシェアしよう。",
     "url": "/fortune",
     "category": "joke",
-    "tags": ["和歌山", "占い", "毎日更新"],
+    "tags": [
+      "和歌山",
+      "占い",
+      "毎日更新"
+    ],
     "added": "2026-04-02",
     "wip": false
   },
@@ -28,7 +36,11 @@
     "description": "10問で和歌山県民度を診断します。あなたはどれくらい和歌山県民？",
     "url": "/kenmindo",
     "category": "joke",
-    "tags": ["和歌山", "診断", "県民度"],
+    "tags": [
+      "和歌山",
+      "診断",
+      "県民度"
+    ],
     "added": "2026-04-10",
     "wip": false
   },
@@ -39,7 +51,11 @@
     "description": "計算するとみかんが降ってくる電卓。和歌山県民の必需品。",
     "url": "/mikan-calc",
     "category": "joke",
-    "tags": ["和歌山", "みかん", "電卓"],
+    "tags": [
+      "和歌山",
+      "みかん",
+      "電卓"
+    ],
     "added": "2026-04-15",
     "wip": false
   },
@@ -50,19 +66,12 @@
     "description": "みかんと山を並べ替えて眺めるだけのページ",
     "url": "/sort",
     "category": "education",
-    "tags": ["和歌山", "ソート", "可視化"],
+    "tags": [
+      "和歌山",
+      "ソート",
+      "可視化"
+    ],
     "added": "2026-04-24",
-    "wip": false
-  },
-  {
-    "key": "quiz",
-    "title": "和歌山クイズ",
-    "icon": "🧠",
-    "description": "和歌山県の知識を試す本格クイズ。9ジャンル×4難易度、エンドレスモードも。",
-    "url": "/quiz",
-    "category": "education",
-    "tags": ["和歌山", "クイズ", "知識"],
-    "added": "2026-04-25",
     "wip": false
   },
   {
@@ -72,7 +81,13 @@
     "description": "みかんの家系図。柑橘品種の交配関係をインタラクティブに探索できる",
     "url": "/citrus-tree",
     "category": "joke",
-    "tags": ["柑橘", "みかん", "品種", "交配", "系統図"],
+    "tags": [
+      "柑橘",
+      "みかん",
+      "品種",
+      "交配",
+      "系統図"
+    ],
     "added": "2026-04-26",
     "wip": false
   },
@@ -83,7 +98,12 @@
     "description": "資格勉強用の単語帳。復習管理とAIによるカード生成をブラウザ内で行えます。",
     "url": "/flashcards",
     "category": "education",
-    "tags": ["資格", "単語帳", "学習", "AI"],
+    "tags": [
+      "資格",
+      "単語帳",
+      "学習",
+      "AI"
+    ],
     "added": "2026-05-02",
     "wip": false
   },
@@ -94,7 +114,12 @@
     "description": "落差133mの那智の滝を実寸スケールでVR体験",
     "url": "/waterfall",
     "category": "vr",
-    "tags": ["VR", "那智の滝", "和歌山", "WebXR"],
+    "tags": [
+      "VR",
+      "那智の滝",
+      "和歌山",
+      "WebXR"
+    ],
     "added": "2026-05-02",
     "wip": false
   },
@@ -105,7 +130,11 @@
     "description": "みかんの断面が回る汎用ルーレット。項目と比率を自由に設定できます。",
     "url": "/roulette",
     "category": "joke",
-    "tags": ["ルーレット", "みかん", "ランダム"],
+    "tags": [
+      "ルーレット",
+      "みかん",
+      "ランダム"
+    ],
     "added": "2026-05-04",
     "wip": false
   },
@@ -116,7 +145,13 @@
     "description": "迷路、数独、ナイト移動、木構造でBFSとDFSの違いを見比べる探索ビジュアライザ。",
     "url": "/search",
     "category": "education",
-    "tags": ["探索", "BFS", "DFS", "可視化", "木構造"],
+    "tags": [
+      "探索",
+      "BFS",
+      "DFS",
+      "可視化",
+      "木構造"
+    ],
     "added": "2026-05-25",
     "wip": false
   },
@@ -127,7 +162,13 @@
     "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
     "url": "/tree",
     "category": "education",
-    "tags": ["木構造", "探索", "走査", "式木", "ヒープ"],
+    "tags": [
+      "木構造",
+      "探索",
+      "走査",
+      "式木",
+      "ヒープ"
+    ],
     "added": "2026-05-27",
     "wip": false
   },
@@ -138,7 +179,12 @@
     "description": "Wappalyzerに見つけてもらうための、小さなWeb技術の展示室。",
     "url": "/tech-zoo",
     "category": "education",
-    "tags": ["Web技術", "観測", "Wappalyzer", "PWA"],
+    "tags": [
+      "Web技術",
+      "観測",
+      "Wappalyzer",
+      "PWA"
+    ],
     "added": "2026-06-26",
     "wip": false
   }

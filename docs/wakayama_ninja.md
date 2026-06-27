@@ -2,6 +2,8 @@
 
 和歌山関係のウェブサイトやアプリをデプロイしていくリポジトリ。AI エージェント（Claude / Codex）向けのコンテキストファイル。
 
+2026-06 時点で、公開対象は静的サイトのみ。旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避済み。静的ホスティングへ移行しやすい構成を優先する。
+
 ## 木構造
 
 ```
@@ -28,7 +30,6 @@ wakayama.ninja/
 │   ├── build-sitemap.js         # sitemap.xml 自動生成スクリプト
 │   ├── check-js.js              # JSファイルの構文チェックスクリプト
 │   ├── create-site.js           # 新サブサイトのひな形を生成するスクリプト
-│   ├── run-api-tests.js         # APIテスト実行ヘルパー
 │   ├── site-metadata.js         # sites.json からメタ情報を取得するユーティリティ
 │   └── validate-sites.js        # apps/top/sites.json の形式検証スクリプト
 ├── apps/                        # 各サブサイト(rsync時にパスから剥がれる)
@@ -43,11 +44,6 @@ wakayama.ninja/
 │   │   ├── quiz-data.js
 │   │   ├── script.js
 │   │   └── style.css
-│   ├── quiz/                    # /quiz    和歌山クイズ（FastAPI連携）
-│   │   ├── index.html           # SPA的構成(7画面をsectionで切替)
-│   │   ├── script.js            # 画面遷移・API通信・状態管理
-│   │   ├── style.css
-│   │   └── images/              # クイズ用画像(nginx直配信)
 │   ├── flashcards/              # /flashcards 資格単語帳
 │   │   ├── index.html           # SPA構成(5画面をタブで切替)
 │   │   ├── script.js            # SM-2復習アルゴリズム・AI生成・IndexedDB管理
@@ -72,38 +68,13 @@ wakayama.ninja/
 │   ├── BingSiteAuth.xml         # Bing サイト認証ファイル
 │   ├── robots.txt
 │   └── sitemap.xml              # build-sitemap.js で自動生成
-├── api/                         # FastAPIバックエンド(和歌山クイズ用)
-│   ├── main.py                  # FastAPIアプリケーション本体
-│   ├── config.py                # 設定値(DBパス等)
-│   ├── database.py              # SQLAlchemy ORM定義・DB初期化
-│   ├── requirements.txt         # Python依存パッケージ
-│   ├── requirements-dev.txt     # テスト用依存パッケージ(httpx等)
-│   ├── __init__.py
-│   ├── routers/
-│   │   ├── __init__.py
-│   │   └── quiz.py              # /api/quiz/* 全エンドポイント
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   └── quiz.py              # Pydantic リクエスト/レスポンスモデル
-│   ├── services/
-│   │   ├── __init__.py
-│   │   └── quiz.py              # ビジネスロジック(出題・採点・セッション管理)
-│   └── seed/
-│       ├── seed.py              # 問題データ投入スクリプト(.json/.jsonc対応)
-│       ├── sample.json          # サンプル問題データ
-│       ├── templates/
-│       │   └── questions.template.jsonc  # 大量追加用ひな形
-│       └── batches/             # 投入用問題ファイル置き場
-├── data/                        # ランタイムデータ(gitignore対象)
-│   └── quiz.db                  # SQLiteデータベース
-├── tests/
-│   ├── test_quiz_api.py         # APIエンドポイントのテスト
-│   └── test_quiz_seed.py        # seed.pyのテスト
+├── archive/
+│   └── quiz/                    # 旧 /quiz と FastAPI バックエンドの退避先
 ├── docs/
 │   ├── implemented/             # 実装済みの各アプリ仕様書
 │   └── planned/                 # 実装前の各アプリ仕様書
 ├── AGENTS.md                    # Codex向けエントリポイント(コンテキストファイル参照先)
-├── package.json                 # devDependencies: @playwright/test
+├── package.json                 # 静的検証・ビルド用 npm scripts
 └── README.md
 ```
 
@@ -111,37 +82,18 @@ wakayama.ninja/
 
 ## インフラ
 
-- VPS: Digital Ocean Droplet basic $6/mo (1GB / 1CPU / 25GB SSD)、リージョン Singapore
-- OS: Ubuntu 24.04.3 LTS
-- Webサーバー: nginx 1.24.0
-- TLS証明書: certbot
+- 現在は Digital Ocean Droplet + nginx で静的ファイルを配信
+- GitHub Education 特典終了に備え、Cloudflare Pages や GitHub Pages などの静的ホスティングへ移行しやすい構成にする
 - ドメイン: Name.com で取得
-- 静的サイト配信: `/var/www/html/`
-- APIサーバー: uvicorn (systemd デーモン)、nginx からリバースプロキシ
-- ルート(`https://wakayama.ninja`)から `/top` へ301リダイレクトを nginx で実装済み
-- 存在しないURLは `shared/404.html` を表示(nginx `error_page` 設定)
+- ルート(`https://wakayama.ninja`)は `/top` 相当のトップページへ誘導する運用
+- 存在しないURLは `shared/404.html` を表示する想定
 
 ### nginx 構成
 
 ```
 /              → 301リダイレクト → /top
 /top, /panda, /fortune, ...  → 静的ファイル配信 (/var/www/html/)
-/api/quiz/*    → リバースプロキシ → uvicorn (127.0.0.1:8000)
 ```
-
-静的サイトとAPIが同一ドメインで共存する構成。`/api/quiz/` が先にマッチするので静的配信と競合しない。
-
-### FastAPI デプロイ構成(VPS上)
-
-```
-/opt/wakayama-quiz/
-├── api/        # APIコード
-├── venv/       # Python仮想環境
-└── data/
-    └── quiz.db # SQLiteデータベース
-```
-
-systemd ユニット `/etc/systemd/system/wakayama-quiz.service` で uvicorn をデーモン化。環境変数 `QUIZ_DB_PATH` でDBパスを指定。
 
 ## デプロイの流れ
 
@@ -155,10 +107,6 @@ systemd ユニット `/etc/systemd/system/wakayama-quiz.service` で uvicorn を
 4. `shared/` を `/var/www/html/shared/` に rsync
 
 リポジトリにコミットされとるのは「マーカー入りのスッキリしたHTML」、サーバーに置かれとるのは「展開済みHTML」っていう住み分け。ローカルでビルドすると `apps/*/index.html` と `shared/404.html` が展開済みに書き換わるから、そのままコミットせんよう注意。動作確認したら `git checkout apps/ shared/404.html` で戻す。
-
-### APIサーバー
-
-API(`api/`配下)はGitHub Actionsのrsync対象外。VPSへの配置は手動(もしくは別途デプロイ手順を用意)。DBは `data/quiz.db` にランタイム生成される。
 
 ## Partials システム
 
@@ -302,85 +250,17 @@ OGPタグはサイトごとに `og:title`, `og:description`, `og:url` を個別�
 - **citrus-tree** (`/citrus-tree`): 柑橘品種の交配関係をネットワーク図で可視化。Cytoscape.js + dagre レイアウト使用。品種データは `citrus-data.js` に分離。品種検索、カテゴリフィルター、品種詳細パネル（情報・画像タブ）、凡例・出典パネル付き
 - **waterfall** (`/waterfall`): 那智の滝（落差133m・幅13m）を実寸スケールで体験できるWebXRページ。A-Frame 1.6.0で3Dシーンを構築し、VRヘッドセット（Meta Quest 3想定）で没入体験、デスクトップではマウスドラッグで見回し可能。外部3Dモデル不使用、プリミティブとアニメーションのみで滝・岩壁・滝壺を表現。環境音（waterfall.mp3）対応だがファイル欠損時もエラーにならない設計。移動・インタラクションなし、「ただ滝があるだけ」の静かにボケるトーン
 
-### API連携サイト
+### アーカイブ済みサイト
 
-- **quiz** (`/quiz`): 和歌山県の知識を問う本格クイズ。9ジャンル×4難易度。ジャンル別・和歌山ツアー・エンドレスの3モード。エンドレスモードにはニックネーム制ランキング機能あり。フロントはSPA的な単一HTML構成（7画面をsectionで切替）、バックエンド(FastAPI)と `fetch` で通信。正解データはサーバー側で管理し、クライアントには正解を送信しない。詳細仕様は別ドキュメント参照
-
-## 和歌山クイズ (バックエンド)
-
-### 技術スタック
-
-| 項目 | 選定 |
-|------|------|
-| フレームワーク | FastAPI |
-| Python | 3.12+ |
-| DB | SQLite (`data/quiz.db`) |
-| ORM | SQLAlchemy 2.0 (sync) |
-| バリデーション | Pydantic v2 |
-| サーバー | uvicorn (systemd) |
-| リバースプロキシ | nginx |
-
-### APIエンドポイント
-
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | /api/quiz/genres | ジャンル一覧(問題数情報付き) |
-| POST | /api/quiz/start | セッション開始 |
-| GET | /api/quiz/question | 次の問題取得 |
-| POST | /api/quiz/answer | 回答送信・正誤判定 |
-| GET | /api/quiz/result | セッション結果取得 |
-| POST | /api/quiz/ranking | エンドレスのランキング登録 |
-| GET | /api/quiz/ranking | ランキング取得 |
-
-### DBテーブル
-
-- **questions** — 問題マスタ(genre, difficulty, type, text, choices, answer, accepted, explanation 等)
-- **sessions** — クイズセッション(UUID, mode, question_ids, score, status 等)
-- **session_answers** — セッション内の各回答記録
-- **rankings** — エンドレスモードのランキング(session_id でユニーク制約)
-
-### ジャンル
-
-geography, history, gourmet, dialect, tourism, people, nature, culture, mikan, wadai の10種。`mikan` は現在非公開予約枠。
-
-### 難易度
-
-easy(初級), normal(中級), hard(上級), expert(超上級)
-
-### 問題投入
-
-JSONまたはJSONC形式のファイルを `seed.py` でDBに投入する。テンプレートは `api/seed/templates/`、バッチファイルは `api/seed/batches/` に配置。`--dry-run` で事前検証可能。重複チェック(`genre + text`)付き。
-
-```powershell
-python api/seed/seed.py api/seed/batches/geography-easy-20260425.jsonc --dry-run
-python api/seed/seed.py api/seed/batches/geography-easy-20260425.jsonc
-```
-
-詳細は `docs/implemented/quiz/authoring.md` を参照。
-
-### 関連ドキュメント
-
-クイズの詳細仕様は以下の別ドキュメントに記載:
-
-- `docs/implemented/quiz/requirements.md` — 要件定義(モード・ジャンル・出題フロー等)
-- `docs/implemented/quiz/backend.md` — バックエンド技術仕様(API詳細・DB設計・ロジック)
-- `docs/implemented/quiz/frontend.md` — フロントエンド技術仕様(画面構成・CSS設計・JS設計)
-- `docs/implemented/quiz/authoring.md` — 問題追加ガイド
+- **quiz** (`/quiz`): 旧 FastAPI 連携の和歌山クイズ。現在は公開対象から外し、`archive/quiz/` にフロントエンド・API・テスト・仕様書を退避している。将来ホームラボやサーバー対応ホストで再公開する場合は `archive/quiz/README.md` の復元手順を参照する。
 
 ## テスト
 
-### API テスト
+### 静的検証
 
 ```powershell
-python -m pytest tests/test_quiz_api.py
-python -m pytest tests/test_quiz_seed.py
+npm run verify
 ```
-
-テスト用DBは一時ディレクトリに作成され、テスト終了後に削除される。`api/requirements-dev.txt` にテスト用依存(httpx等)を定義。
-
-### E2E テスト (Playwright)
-
-`package.json` に `@playwright/test` が devDependencies として入っている。
 
 ## 開発時のローカル確認
 
@@ -393,15 +273,6 @@ python -m http.server 8000
 ```
 
 ブラウザは `http://localhost:8000/apps/<site>/` でアクセス。ファイル直開き(`file:///`)はアカン。スタイル更新後に反映されんかったらスーパーリロード(`Ctrl+Shift+R`)。
-
-### APIサーバー(ローカル)
-
-```powershell
-cd api
-uvicorn main:app --reload --port 8000
-```
-
-`quiz` のフロントからAPI通信する場合は、フロントもuvicorn経由かnginx経由で配信するか、CORS設定を追加する必要がある。
 
 ## トーン・デザイン
 
@@ -427,7 +298,7 @@ uvicorn main:app --reload --port 8000
 - AI(Claude/Codex)は原則pushしない。生成したファイルはユーザーがレビューしてからコミット
 - 機密情報(SSH鍵、APIキー等)は GitHub Secrets で管理。リポジトリには含めない
 - 新機能はfeatureブランチで開発、確認後main にマージ
-- 静的サイトとAPIサーバーの二層構成。新しいAPI機能が必要な場合は `api/` 配下に追加
+- 現在の公開対象は静的サイトのみ。サーバーサイドが必要な機能は `archive/` などで公開対象から切り分けて扱う
 
 ## 必要に応じて使うツール
 
