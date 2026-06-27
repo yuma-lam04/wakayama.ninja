@@ -240,12 +240,14 @@ function openTechInfo(tech) {
 
   body.append(summary, detail);
   modal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
 }
 
 function closeTechInfo() {
   const modal = document.getElementById("techInfoModal");
   if (modal) {
     modal.classList.add("hidden");
+    document.body.classList.remove("modal-open");
   }
 }
 

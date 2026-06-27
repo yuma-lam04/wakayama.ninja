@@ -2127,11 +2127,13 @@ function showInfoModal(type) {
   els.infoModalTitle.textContent = content.title;
   els.infoModalBody.innerHTML = content.body;
   els.infoModal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
   els.infoModalClose.focus();
 }
 
 function hideInfoModal() {
   els.infoModal.classList.add("hidden");
+  document.body.classList.remove("modal-open");
 }
 
 function initPage() {

@@ -66,6 +66,10 @@ main {
   display: none !important;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 /* ========== Shared Layout ========== */
 
 .site-header {

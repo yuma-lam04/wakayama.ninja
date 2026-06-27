@@ -2070,10 +2070,12 @@ function updateExpressionInput(insertText, action) {
 function openInfoModal() {
   renderInfoModal();
   els.infoModal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
 }
 
 function closeInfoModal() {
   els.infoModal.classList.add("hidden");
+  document.body.classList.remove("modal-open");
 }
 
 function renderInfoModal() {
