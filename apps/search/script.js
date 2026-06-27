@@ -996,25 +996,6 @@ function resetSearch(createNewMaze = false) {
     return;
   }
 
-  if (state.subject === "tree") {
-    const list = state.algorithm === "bfs" ? state.tree.frontier : [...state.tree.frontier].reverse();
-    list.slice(0, 28).forEach((id) => {
-      const node = state.tree.nodeMap.get(id);
-      const item = document.createElement("li");
-      item.textContent = node ? node.label : id;
-      els.structureList.appendChild(item);
-    });
-
-    if (!list.length) {
-      state.tree.recent.forEach((node) => {
-        const item = document.createElement("li");
-        item.textContent = node.label;
-        els.structureList.appendChild(item);
-      });
-    }
-    return;
-  }
-
   if (state.subject === "island") {
     const nextIndex = createNewMaze && state.island ? state.island.scenarioIndex + 1 : state.island?.scenarioIndex || 0;
     state.island = createIslandState(nextIndex);
