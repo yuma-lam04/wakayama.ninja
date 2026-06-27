@@ -1762,9 +1762,13 @@ function renderBoard() {
     if (node.meta?.huffman && node.meta.isLeaf) classes.push("is-leaf");
     if (node.meta?.huffman && node.meta.inQueue) classes.push("is-queued");
     if (previous && (Math.abs(moveX) > 2 || Math.abs(moveY) > 2)) classes.push("is-moving");
+    if (!previous) classes.push("is-new");
     if (node.id === graph.rootId) classes.push("is-root");
     if (state.topic === "search" && node.id === state.targetId) classes.push("is-target");
-    if (nextSet.has(node.id)) classes.push("is-next");
+    if (nextSet.has(node.id)) {
+      classes.push("is-next");
+      if (state.topic === "avl") classes.push("is-pivot");
+    }
     if (visitedSet.has(node.id)) classes.push("is-visited");
     if (pathSet.has(node.id)) classes.push("is-path");
     if (node.id === state.currentId) classes.push("is-current");
