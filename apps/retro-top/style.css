@@ -148,6 +148,12 @@ body {
   color: #008000;
 }
 
+.retro-sync {
+  color: #800000;
+  background: #fff;
+  border: 1px inset #fff;
+}
+
 .retro-top-links a:last-child {
   border-right: 0;
 }
@@ -364,6 +370,11 @@ body {
 .retro-banner--edu {
   color: #fff;
   background: #006400;
+}
+
+.retro-banner--tech {
+  color: #fff;
+  background: #800080;
 }
 
 .retro-guestbook {

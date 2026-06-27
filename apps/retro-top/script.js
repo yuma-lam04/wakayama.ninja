@@ -7,6 +7,16 @@ const CATEGORY_LABELS = {
 const SITE_DATA_PATHS = ["../top/sites.json", "/top/sites.json", "/apps/top/sites.json"];
 const COUNTER_KEY = "wakayamaRetroTopCounter";
 const COUNTER_BASE_KEY = "wakayamaRetroTopCounterBase";
+const RETRO_ARCHIVE_NEWS = [
+  {
+    date: "2026-06-27",
+    text: "和歌山クイズを公開対象から外し、倉庫へ移動しました。",
+  },
+  {
+    date: "2026-06-27",
+    text: "旧式トップページを現在の公開状態に同期しました。",
+  },
+];
 
 function onReady(callback) {
   if (document.readyState === "loading") {
@@ -103,11 +113,34 @@ function renderNews(sites) {
     .sort((a, b) => String(b.added).localeCompare(String(a.added)))
     .slice(0, 5);
 
-  news.innerHTML = latest
-    .map((site) => {
-      return `<li>${escapeHtml(formatDate(site.added))} ${escapeHtml(site.title)} をリンク集に掲載しました。</li>`;
+  const siteNews = latest.map((site) => ({
+    date: site.added,
+    text: `${site.title} をリンク集に掲載しました。`,
+  }));
+
+  news.innerHTML = [...RETRO_ARCHIVE_NEWS, ...siteNews]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 7)
+    .map((item) => {
+      return `<li>${escapeHtml(formatDate(item.date))} ${escapeHtml(item.text)}</li>`;
     })
     .join("");
+}
+
+function renderStatus(sites) {
+  const status = document.getElementById("retroStatus");
+
+  if (!status) {
+    return;
+  }
+
+  const latestDate = sites
+    .map((site) => site.added)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+
+  status.textContent = `公開リンク ${sites.length}件 / 最終追加 ${formatDate(latestDate)} / 旧クイズは倉庫に退避済み`;
 }
 
 function initCategoryMenu(sites) {
@@ -201,12 +234,18 @@ async function initRetroTop() {
     const sites = await loadSites();
     renderSites(sites, "all");
     renderNews(sites);
+    renderStatus(sites);
     initCategoryMenu(sites);
   } catch (error) {
     const list = document.getElementById("retroSiteList");
+    const status = document.getElementById("retroStatus");
 
     if (list) {
       list.innerHTML = `<tr><td colspan="4">リンク集の読み込みに失敗しました。</td></tr>`;
+    }
+
+    if (status) {
+      status.textContent = "リンク集の同期に失敗しました。通常トップをご確認ください。";
     }
 
     console.error(error);
