@@ -163,8 +163,8 @@
       {
         selector: "node",
         style: {
-          "width": 46,
-          "height": 46,
+          "width": 38,
+          "height": 38,
           "shape": "ellipse",
           "background-color": "#FFB84D",
           "border-width": 2,
@@ -175,14 +175,14 @@
           "font-weight": 700,
           "color": "#1A1A1A",
           "text-wrap": "wrap",
-          "text-max-width": 78,
+          "text-max-width": 60,
           "text-valign": "bottom",
           "text-halign": "center",
-          "text-margin-y": 7,
+          "text-margin-y": 6,
           "overlay-opacity": 0
         }
       },
-      { selector: ".type-ancestor", style: { "width": 54, "height": 54, "background-color": "#4A7C59", "color": "#1A1A1A" } },
+      { selector: ".type-ancestor", style: { "width": 46, "height": 46, "background-color": "#4A7C59", "color": "#1A1A1A" } },
       { selector: ".type-mandarin", style: { "background-color": "#FF9900" } },
       { selector: ".type-orange", style: { "background-color": "#CC7A00", "color": "#1A1A1A" } },
       { selector: ".type-tangor", style: { "background-color": "#FFB84D" } },
@@ -195,8 +195,8 @@
       {
         selector: ".is-virtual",
         style: {
-          "width": 36,
-          "height": 36,
+          "width": 28,
+          "height": 28,
           "background-color": "#FFFFFF",
           "border-color": "#6B7280",
           "border-style": "dashed",
@@ -261,10 +261,10 @@
       return {
         name: "dagre",
         rankDir: "TB",
-        nodeSep: 58,
-        edgeSep: 24,
-        rankSep: 142,
-        padding: 64,
+        nodeSep: 36,
+        edgeSep: 14,
+        rankSep: 88,
+        padding: 40,
         animate: false
       };
     }
@@ -501,7 +501,8 @@
     if (animate) {
       state.cy.animate(viewport, { duration: 320 });
     } else {
-      state.cy.fit(state.cy.elements(), 60);
+      state.cy.zoom(0.7);
+      state.cy.center(node);
     }
   }
 
