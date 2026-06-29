@@ -1,0 +1,46 @@
+[
+  {
+    "key": "pipeline",
+    "title": "CPUパイプライン",
+    "icon": "CPU",
+    "description": "F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める準備中の可視化です。",
+    "url": "#",
+    "category": "hardware",
+    "tags": ["パイプライン", "ハザード", "CPU"],
+    "added": null,
+    "wip": true
+  },
+  {
+    "key": "cache",
+    "title": "キャッシュ方式",
+    "icon": "L1",
+    "description": "タグ、インデックス、オフセット、ヒット/ミスをアドレス列で追う準備中の可視化です。",
+    "url": "#",
+    "category": "memory",
+    "tags": ["キャッシュ", "タグ", "局所性"],
+    "added": null,
+    "wip": true
+  },
+  {
+    "key": "virtual-memory",
+    "title": "仮想記憶",
+    "icon": "VM",
+    "description": "仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る予定です。",
+    "url": "#",
+    "category": "memory",
+    "tags": ["仮想記憶", "ページング", "TLB"],
+    "added": null,
+    "wip": true
+  },
+  {
+    "key": "scheduling",
+    "title": "プロセススケジューリング",
+    "icon": "RR",
+    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較する準備中の可視化です。",
+    "url": "#",
+    "category": "os",
+    "tags": ["OS", "プロセス", "スケジューリング"],
+    "added": null,
+    "wip": true
+  }
+]

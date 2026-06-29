@@ -34,6 +34,14 @@ const { getCategoryLabel, loadSites, ROOT, SITES_JSON } = require("./site-metada
 
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
+const LABS_DIR = path.join(ROOT, "labs");
+const LABS_JSON = path.join(LABS_DIR, "sites.json");
+
+const LAB_CATEGORY_LABELS = {
+  hardware: "ハードウェア",
+  memory: "記憶",
+  os: "OS",
+};
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
@@ -51,6 +59,7 @@ for (const file of fs.readdirSync(PARTIALS_DIR)) {
 
 // sites.json を読み込んでキャッシュ(トップページ用)
 const sites = loadSitesSafely();
+const labs = loadJsonSafely(LABS_JSON, []);
 
 /**
  * HTMLエスケープ(テキストノード・属性値共通で使える簡易版)
@@ -78,9 +87,22 @@ function loadSitesSafely() {
   }
 }
 
-function renderCardMeta(site) {
+function loadJsonSafely(filePath, fallback) {
+  if (!fs.existsSync(filePath)) {
+    return fallback;
+  }
+
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch (e) {
+    console.warn(`  [warn] json parse error: ${path.relative(ROOT, filePath)}: ${e.message}`);
+    return fallback;
+  }
+}
+
+function renderCardMeta(site, getLabel = getCategoryLabel) {
   const metaParts = [];
-  const categoryLabel = getCategoryLabel(site.category);
+  const categoryLabel = getLabel(site.category);
 
   if (categoryLabel) {
     metaParts.push(
@@ -108,7 +130,7 @@ function applyActive(html, activeKey) {
 /**
  * sites.json の1エントリからカードHTMLを生成する。
  */
-function renderCard(site) {
+function renderCard(site, getLabel = getCategoryLabel) {
   const classes = ["site-card"];
   if (site.wip) classes.push("site-card--wip");
 
@@ -129,7 +151,7 @@ function renderCard(site) {
   const wipBadge = site.wip
     ? '<span class="wip-badge">準備中</span>'
     : "";
-  const metaHtml = renderCardMeta(site);
+  const metaHtml = renderCardMeta(site, getLabel);
 
   return [
     `      <a ${hrefAttr} class="${classes.join(" ")}" ${dataAttrs}${disabledAttrs}>`,
@@ -147,7 +169,11 @@ function renderCard(site) {
  * SITES:cards マーカーに流し込むHTMLを生成する。
  */
 function renderSitesCards() {
-  return sites.map(renderCard).join("\n\n");
+  return sites.map((site) => renderCard(site)).join("\n\n");
+}
+
+function renderLabsCards() {
+  return labs.map((site) => renderCard(site, (category) => LAB_CATEGORY_LABELS[category] || category)).join("\n\n");
 }
 
 /**
@@ -165,7 +191,7 @@ function transform(content) {
     // active=KEY のKEYはハイフンも許可(mikan-calcなど)
     const activeMatch = attrs.match(/active=([\w-]+)/);
     const activeKey = activeMatch ? activeMatch[1] : null;
-    const body = name === "nav" ? applyActive(partial, activeKey) : partial;
+    const body = name.toLowerCase().endsWith("nav") ? applyActive(partial, activeKey) : partial;
     const attrStr = attrs.trim() ? ` ${attrs.trim()}` : "";
     return `<!-- PARTIAL:${name}${attrStr} -->\n${body}\n<!-- /PARTIAL:${name} -->`;
   });
@@ -175,6 +201,13 @@ function transform(content) {
   result = result.replace(sitesRe, () => {
     const body = renderSitesCards();
     return `<!-- SITES:cards -->\n${body}\n      <!-- /SITES:cards -->`;
+  });
+
+  // <!-- LABS:cards --> ... <!-- /LABS:cards -->
+  const labsRe = /<!--\s*LABS:cards\s*-->[\s\S]*?<!--\s*\/LABS:cards\s*-->/g;
+  result = result.replace(labsRe, () => {
+    const body = renderLabsCards();
+    return `<!-- LABS:cards -->\n${body}\n      <!-- /LABS:cards -->`;
   });
 
   return result;
@@ -215,12 +248,18 @@ function processDir(dir) {
 
 // エントリポイント
 const arg = process.argv[2];
-const target = arg ? path.resolve(ROOT, arg) : APPS_DIR;
+const targets = arg
+  ? [path.resolve(ROOT, arg)]
+  : [APPS_DIR, LABS_DIR].filter((dir) => fs.existsSync(dir));
 
-console.log(`build-partials: ${path.relative(ROOT, target) || "."}`);
+console.log(`build-partials: ${targets.map((target) => path.relative(ROOT, target) || ".").join(", ")}`);
 console.log(`partials loaded: ${Object.keys(partials).join(", ")}`);
 console.log(`sites loaded: ${sites.length} entries`);
-processDir(target);
+console.log(`labs loaded: ${labs.length} entries`);
+
+for (const target of targets) {
+  processDir(target);
+}
 
 // 引数なし(=apps/全体処理)の時だけ、EXTRA_FILES も処理する。
 // 個別ディレクトリ指定時は範囲外扱い。

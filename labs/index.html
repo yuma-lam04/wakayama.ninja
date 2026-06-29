@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>labs.wakayama.ninja</title>
+  <meta name="description" content="情報系の授業内容を、触って眺められる小さな実験場です。">
+  <meta property="og:title" content="labs.wakayama.ninja">
+  <meta property="og:description" content="情報系の授業内容を、触って眺められる小さな実験場です。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "labs.wakayama.ninja",
+    "description": "情報系の授業内容を、触って眺められる小さな実験場です。",
+    "url": "https://labs.wakayama.ninja/"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=top -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top" class="nav-active"><a href="/">labs トップ</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main>
+    <header class="site-header labs-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">labs.wakayama.ninja</h1>
+      <p class="site-tagline">情報系の授業内容を、触って眺められる小さな実験場です。</p>
+    </header>
+
+    <div class="site-filter" aria-label="カテゴリ絞り込み">
+      <label for="categoryFilter">カテゴリ</label>
+      <select id="categoryFilter" class="site-filter-select">
+        <option value="all">すべて</option>
+        <option value="hardware">ハードウェア</option>
+        <option value="memory">記憶</option>
+        <option value="os">OS</option>
+      </select>
+    </div>
+
+    <section class="sites" aria-label="実験一覧">
+      <!-- LABS:cards -->
+      <a href="#" class="site-card site-card--wip" data-key="pipeline" data-category="hardware" data-tags="パイプライン,ハザード,CPU" data-added="" aria-disabled="true" onclick="return false;">
+        <span class="card-icon">CPU</span>
+        <div class="card-body">
+          <h2 class="card-title">CPUパイプライン<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める準備中の可視化です。</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--hardware">ハードウェア</span></div>
+        </div>
+      </a>
+
+      <a href="#" class="site-card site-card--wip" data-key="cache" data-category="memory" data-tags="キャッシュ,タグ,局所性" data-added="" aria-disabled="true" onclick="return false;">
+        <span class="card-icon">L1</span>
+        <div class="card-body">
+          <h2 class="card-title">キャッシュ方式<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">タグ、インデックス、オフセット、ヒット/ミスをアドレス列で追う準備中の可視化です。</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></div>
+        </div>
+      </a>
+
+      <a href="#" class="site-card site-card--wip" data-key="virtual-memory" data-category="memory" data-tags="仮想記憶,ページング,TLB" data-added="" aria-disabled="true" onclick="return false;">
+        <span class="card-icon">VM</span>
+        <div class="card-body">
+          <h2 class="card-title">仮想記憶<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る予定です。</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></div>
+        </div>
+      </a>
+
+      <a href="#" class="site-card site-card--wip" data-key="scheduling" data-category="os" data-tags="OS,プロセス,スケジューリング" data-added="" aria-disabled="true" onclick="return false;">
+        <span class="card-icon">RR</span>
+        <div class="card-body">
+          <h2 class="card-title">プロセススケジューリング<span class="wip-badge">準備中</span></h2>
+          <p class="card-desc">FCFS、Round Robin、SRTを同じプロセス列で比較する準備中の可視化です。</p>
+          <div class="card-meta"><span class="card-meta-chip card-meta-chip--os">OS</span></div>
+        </div>
+      </a>
+      <!-- /LABS:cards -->
+    </section>
+
+    <section class="about" aria-label="このサイトについて">
+      <h2 class="about-heading">授業内容を置いていく場所</h2>
+      <p class="about-text">
+        計算機システム・OSの資料に出てくる概念を、1テーマずつ触れる形にしていきます。
+        まずはパイプライン、キャッシュ、仮想記憶、スケジューリングから準備します。
+      </p>
+      <p class="about-retro"><a href="https://wakayama.ninja/top">wakayama.ninja へ戻る</a></p>
+    </section>
+  </main>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

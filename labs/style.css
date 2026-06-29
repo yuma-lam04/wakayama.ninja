@@ -1,0 +1,114 @@
+.labs-header {
+  padding-top: 1rem;
+}
+
+.labs-header .site-label {
+  margin-bottom: 0.35rem;
+}
+
+.site-tagline {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.site-filter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  margin: -1rem 0 1.25rem;
+}
+
+.site-filter label {
+  color: var(--wa-ink-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.site-filter-select {
+  min-width: 8rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background-color: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.site-filter-select:focus {
+  outline: 2px solid var(--wa-orange-light);
+  outline-offset: 2px;
+  border-color: var(--wa-orange);
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  min-width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 8px;
+  background: var(--wa-orange-pale);
+  color: var(--wa-orange-dark);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.card-meta-chip--hardware {
+  background: var(--wa-orange-pale);
+  color: var(--wa-orange-dark);
+}
+
+.card-meta-chip--memory {
+  background: var(--wa-sea-light);
+  color: var(--wa-sea);
+}
+
+.card-meta-chip--os {
+  background: var(--wa-green-light);
+  color: var(--wa-green);
+}
+
+.about {
+  margin-bottom: 2rem;
+}
+
+.about-heading {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.about-text {
+  color: var(--wa-ink-light);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.about-retro {
+  margin: 0.75rem 0 0;
+  color: var(--wa-gray);
+  font-size: 0.85rem;
+}
+
+.about-retro a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.about-retro a:hover {
+  color: var(--wa-ink-light);
+}
+
+@media (max-width: 520px) {
+  .site-filter {
+    justify-content: stretch;
+  }
+
+  .site-filter-select {
+    flex: 1;
+  }
+}
