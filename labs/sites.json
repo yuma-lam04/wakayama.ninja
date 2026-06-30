@@ -88,6 +88,17 @@
     "wip": false
   },
   {
+    "key": "knapsack",
+    "title": "ナップサック問題",
+    "icon": "DP",
+    "description": "容量の上限を守りながら価値を最大にする動的計画法の流れを見る可視化です。",
+    "url": "/knapsack",
+    "category": "algorithm",
+    "tags": ["動的計画法", "DP", "最適化"],
+    "added": "2026-06-30",
+    "wip": false
+  },
+  {
     "key": "dijkstra",
     "title": "ダイクストラ法",
     "icon": "PATH",
