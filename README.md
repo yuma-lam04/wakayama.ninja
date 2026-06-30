@@ -34,7 +34,6 @@ wakayama.ninja/
 ├── tools/                          # partial展開、sitemap生成、site作成、metadata検証
 ├── apps/                           # 静的サブサイト
 ├── archive/                        # 現在は公開しない退避済みサイト・API
-├── docs/                           # 公開・開発用ドキュメント
 └── README.md
 ```
 
@@ -77,5 +76,6 @@ python -m http.server 8000
 - `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
 - `mikan-factory` は未公開の作業中サイトです
 - 旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避しています
+- ローカル用の `docs/` は Git 管理外です
 - `mikan-calc` は背景 canvas のスクロール挙動を保つため、footer を置かない例外です
 - Codex向けの詳細な構成・運用メモは、このリポジトリ外のローカル作業用コンテキストに分離しています

@@ -1,7 +1,12 @@
-/data/
-/Codex/
+# Local Codex / agent context
 /AGENTS.md
+/.claude/
+/docs/
+
+# Node tooling
 /node_modules/
+
+# Python tooling and caches
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -9,5 +14,4 @@ pytest-cache-files-*/
 .codex-python-deps/
 .test-tmp/
 .venv/
-.venv-api/
 vendor_py/
