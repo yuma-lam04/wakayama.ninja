@@ -22,7 +22,7 @@
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
 | [/tech-zoo](https://wakayama.ninja/tech-zoo) | 技術観測所 | Wappalyzerに見つけてもらうための小さなWeb技術展示室 |
 
-`https://wakayama.ninja/` がトップページです。旧 `/top` は互換用に同じトップを表示します。
+`https://wakayama.ninja/` がトップページです。旧 `/top` はドメイン直下へ転送します。
 
 ## 構成
 
