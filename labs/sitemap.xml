@@ -29,4 +29,19 @@
     <lastmod>2026-06-30</lastmod>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/hash-table</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/dijkstra</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/string-matching</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

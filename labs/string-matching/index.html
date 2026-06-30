@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文字列照合 | labs.wakayama.ninja</title>
+  <meta name="description" content="KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。">
+  <meta property="og:title" content="文字列照合 | labs.wakayama.ninja">
+  <meta property="og:description" content="失敗関数と不一致文字規則で、パターンをどれだけずらすかを追います。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/string-matching">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/string-matching">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "文字列照合",
+    "description": "KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。",
+    "url": "https://labs.wakayama.ninja/string-matching",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=string-matching -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="pipeline"><a href="/pipeline">CPUパイプライン</a></li>
+        <li data-key="datapath"><a href="/datapath">データパス</a></li>
+        <li data-key="cache"><a href="/cache">キャッシュ方式</a></li>
+        <li data-key="virtual-memory"><a href="/virtual-memory">仮想記憶</a></li>
+        <li data-key="scheduling"><a href="/scheduling">プロセススケジューリング</a></li>
+        <li data-key="hash-table"><a href="/hash-table">ハッシュテーブル</a></li>
+        <li data-key="dijkstra"><a href="/dijkstra">ダイクストラ法</a></li>
+        <li data-key="string-matching" class="nav-active"><a href="/string-matching">文字列照合</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main class="match-main">
+    <header class="site-header match-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">文字列照合</h1>
+      <p class="site-tagline">一致情報や不一致文字を使って、無駄な比較を飛ばす様子を眺めます。</p>
+    </header>
+
+    <section class="overview-panel" aria-label="文字列照合について">
+      <div class="panel-title-row">
+        <h2 class="section-title">文字列照合とは</h2>
+        <button class="info-button" type="button" data-info="overview" aria-label="文字列照合の説明を開く">?</button>
+      </div>
+      <p>テキストの中から、探したいパターンがどこに現れるかを調べます。単純に1文字ずつずらす方法に対して、KMP法やBM法は失敗した比較の情報を使って大きくずらします。</p>
+      <div class="strings-box">
+        <span>テキスト <strong>BABABBBABAABA</strong></span>
+        <span>パターン <strong>BABAAB</strong></span>
+      </div>
+    </section>
+
+    <section class="control-panel" aria-label="操作">
+      <div class="mode-group" role="group" aria-label="照合方法">
+        <button class="mode-button is-active" type="button" data-mode="kmp">KMP法</button>
+        <button class="mode-button" type="button" data-mode="bm">BM法</button>
+      </div>
+      <div class="step-controls" aria-label="再生操作">
+        <button class="btn-ghost" id="resetButton" type="button">リセット</button>
+        <button class="btn-secondary" id="stepButton" type="button">1比較進める</button>
+        <button class="btn-primary" id="playButton" type="button">再生</button>
+      </div>
+    </section>
+
+    <section class="match-layout">
+      <div class="visual-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">比較</h2>
+        </div>
+        <div class="match-board" id="matchBoard" aria-live="polite"></div>
+      </div>
+
+      <aside class="status-panel" aria-label="現在の状態">
+        <div class="step-readout">
+          <span>比較回数</span>
+          <strong id="compareValue">0</strong>
+        </div>
+        <p class="status-text" id="statusText"></p>
+        <dl class="metrics">
+          <div>
+            <dt>ずらし位置</dt>
+            <dd id="shiftValue">0</dd>
+          </div>
+          <div>
+            <dt>パターン位置</dt>
+            <dd id="patternIndexValue">0</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="table-panel" aria-label="補助表">
+      <div class="panel-title-row">
+        <h2 class="section-title" id="helperTitle">失敗関数</h2>
+      </div>
+      <div class="helper-table" id="helperTable"></div>
+    </section>
+
+    <section class="notes-panel" aria-label="眺め方">
+      <h2 class="section-title">眺め方</h2>
+      <p><span class="inline-token">KMP</span> は、パターンの先頭と末尾がどれだけ重なっているかを使って戻り先を決めます。</p>
+      <p><span class="inline-token">BM</span> は、右から比較し、不一致になったテキスト側の文字を使って大きくずらします。</p>
+    </section>
+
+    <section class="log-panel" aria-label="実行ログ">
+      <div class="panel-title-row">
+        <h2 class="section-title">実行ログ</h2>
+      </div>
+      <ol class="event-log" id="eventLog"></ol>
+    </section>
+  </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">文字列照合</p>
+        <h2 id="infoModalTitle">説明</h2>
+      </header>
+      <div class="info-modal-body" id="infoModalBody"></div>
+    </section>
+  </div>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

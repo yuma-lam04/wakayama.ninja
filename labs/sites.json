@@ -55,6 +55,17 @@
     "wip": false
   },
   {
+    "key": "hash-table",
+    "title": "ハッシュテーブル",
+    "icon": "HASH",
+    "description": "キーからハッシュ値を計算し、衝突をチェーン法と線形探索で処理する流れを見る可視化です。",
+    "url": "/hash-table",
+    "category": "data-structure",
+    "tags": ["ハッシュ", "衝突", "連結リスト"],
+    "added": "2026-06-30",
+    "wip": false
+  },
+  {
     "key": "sort",
     "title": "和歌山ソート",
     "icon": "SORT",
@@ -63,6 +74,28 @@
     "category": "algorithm",
     "tags": ["ソート", "アルゴリズム", "可視化"],
     "added": "2026-04-24",
+    "wip": false
+  },
+  {
+    "key": "dijkstra",
+    "title": "ダイクストラ法",
+    "icon": "PATH",
+    "description": "重み付きグラフで、確定済み集合と仮距離を更新しながら最短路を求める可視化です。",
+    "url": "/dijkstra",
+    "category": "algorithm",
+    "tags": ["グラフ", "最短路", "ダイクストラ"],
+    "added": "2026-06-30",
+    "wip": false
+  },
+  {
+    "key": "string-matching",
+    "title": "文字列照合",
+    "icon": "TEXT",
+    "description": "KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。",
+    "url": "/string-matching",
+    "category": "algorithm",
+    "tags": ["KMP", "BM", "文字列"],
+    "added": "2026-06-30",
     "wip": false
   },
   {
