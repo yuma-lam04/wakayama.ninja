@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仮想記憶 | labs.wakayama.ninja</title>
+  <meta name="description" content="仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを眺める可視化です。">
+  <meta property="og:title" content="仮想記憶 | labs.wakayama.ninja">
+  <meta property="og:description" content="ページ番号、オフセット、TLB、ページフォルトを初学者向けに動かして眺めます。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/virtual-memory">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/virtual-memory">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "仮想記憶",
+    "description": "仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを眺める可視化です。",
+    "url": "https://labs.wakayama.ninja/virtual-memory",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=virtual-memory -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="pipeline"><a href="/pipeline">CPUパイプライン</a></li>
+        <li data-key="datapath"><a href="/datapath">データパス</a></li>
+        <li data-key="cache"><a href="/cache">キャッシュ方式</a></li>
+        <li data-key="virtual-memory" class="nav-active"><a href="/virtual-memory">仮想記憶</a></li>
+        <li data-key="scheduling"><a href="/scheduling">プロセススケジューリング</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main class="vm-main">
+    <header class="site-header vm-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">仮想記憶</h1>
+      <p class="site-tagline">仮想アドレスをページ番号とオフセットに分け、TLB、ページテーブル、物理フレームを順番に見ます。</p>
+    </header>
+
+    <section class="concept-strip" aria-label="見るポイント">
+      <article class="concept-card">
+        <div class="concept-card-head">
+          <span class="concept-token token-vpn">VPN</span>
+          <button class="info-button" type="button" data-info="vpn" aria-label="仮想ページ番号の説明を開く">?</button>
+        </div>
+        <h2>仮想ページ番号</h2>
+        <p>仮想アドレスが属するページを表します。</p>
+      </article>
+      <article class="concept-card">
+        <div class="concept-card-head">
+          <span class="concept-token token-tlb">TLB</span>
+          <button class="info-button" type="button" data-info="tlb" aria-label="TLBの説明を開く">?</button>
+        </div>
+        <h2>TLB</h2>
+        <p>最近使ったページ変換を覚えておく小さな表です。</p>
+      </article>
+      <article class="concept-card">
+        <div class="concept-card-head">
+          <span class="concept-token token-frame">PFN</span>
+          <button class="info-button" type="button" data-info="frame" aria-label="物理フレームの説明を開く">?</button>
+        </div>
+        <h2>物理フレーム</h2>
+        <p>実メモリ側でページを置く固定サイズの場所です。</p>
+      </article>
+    </section>
+
+    <section class="control-panel" aria-label="操作">
+      <div class="sequence-group" role="group" aria-label="アクセス列">
+        <button class="mode-button is-active" type="button" data-sequence="basic">基本の流れ</button>
+        <button class="mode-button" type="button" data-sequence="tlb">TLBヒット</button>
+        <button class="mode-button" type="button" data-sequence="fault">ページフォルト</button>
+      </div>
+
+      <div class="step-controls" aria-label="再生操作">
+        <button class="btn-ghost" id="resetButton" type="button">リセット</button>
+        <button class="btn-secondary" id="stepButton" type="button">1アクセス進める</button>
+        <button class="btn-primary" id="playButton" type="button">再生</button>
+      </div>
+    </section>
+
+    <section class="address-panel" aria-label="アクセス列">
+      <div class="panel-title-row">
+        <h2 class="section-title">アクセス列</h2>
+        <button class="info-button" type="button" data-info="sequence" aria-label="アクセス列の説明を開く">?</button>
+      </div>
+      <div class="address-track" id="addressTrack" aria-live="polite"></div>
+    </section>
+
+    <section class="vm-layout">
+      <div class="translate-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">アドレス変換</h2>
+          <button class="info-button" type="button" data-info="translate" aria-label="アドレス変換の説明を開く">?</button>
+        </div>
+
+        <div class="current-address">
+          <span>現在の仮想アドレス</span>
+          <strong id="addressValue">0</strong>
+        </div>
+
+        <div class="formula-grid">
+          <article class="formula-card">
+            <span>virtualPage</span>
+            <strong id="vpnValue">0</strong>
+            <code>floor(address / 4)</code>
+          </article>
+          <article class="formula-card">
+            <span>offset</span>
+            <strong id="offsetValue">0</strong>
+            <code>address % 4</code>
+          </article>
+          <article class="formula-card">
+            <span>physicalFrame</span>
+            <strong id="pfnValue">-</strong>
+            <code>TLB or page table</code>
+          </article>
+          <article class="formula-card">
+            <span>physicalAddress</span>
+            <strong id="physicalValue">-</strong>
+            <code>frame * 4 + offset</code>
+          </article>
+        </div>
+
+        <p class="decision-text" id="decisionText"></p>
+      </div>
+
+      <aside class="status-panel" aria-label="成績">
+        <div class="result-readout" id="resultReadout">
+          <span>結果</span>
+          <strong id="resultValue">FAULT</strong>
+        </div>
+        <dl class="metrics">
+          <div>
+            <dt>TLBヒット</dt>
+            <dd id="tlbHitValue">0</dd>
+          </div>
+          <div>
+            <dt>ページフォルト</dt>
+            <dd id="faultValue">0</dd>
+          </div>
+          <div>
+            <dt>アクセス</dt>
+            <dd id="accessValue">0</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="tables-grid" aria-label="変換表">
+      <div class="table-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">TLB</h2>
+          <button class="info-button" type="button" data-info="tlb-table" aria-label="TLB表の説明を開く">?</button>
+        </div>
+        <div class="mini-table" id="tlbTable" aria-live="polite"></div>
+      </div>
+
+      <div class="table-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">ページテーブル</h2>
+          <button class="info-button" type="button" data-info="page-table" aria-label="ページテーブルの説明を開く">?</button>
+        </div>
+        <div class="mini-table page-table" id="pageTable" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="frame-panel" aria-label="物理フレーム">
+      <div class="panel-title-row">
+        <h2 class="section-title">物理フレーム</h2>
+        <button class="info-button" type="button" data-info="frames" aria-label="物理フレーム表の説明を開く">?</button>
+      </div>
+      <div class="frame-grid" id="frameGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="notes-panel" aria-label="眺め方">
+      <h2 class="section-title">眺め方</h2>
+      <p>仮想アドレスは <span class="inline-token">virtualPage</span> と <span class="inline-token">offset</span> に分かれます。</p>
+      <p>TLBに変換があれば速く物理フレームへ進めます。TLBになければページテーブルを見て、そこにもなければページフォルトです。</p>
+    </section>
+
+    <section class="log-panel" aria-label="アクセスログ">
+      <div class="panel-title-row">
+        <h2 class="section-title">アクセスログ</h2>
+        <button class="info-button" type="button" data-info="log" aria-label="アクセスログの説明を開く">?</button>
+      </div>
+      <ol class="access-log" id="accessLog"></ol>
+    </section>
+  </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">仮想記憶</p>
+        <h2 id="infoModalTitle">説明</h2>
+      </header>
+      <div class="info-modal-body" id="infoModalBody"></div>
+    </section>
+  </div>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
