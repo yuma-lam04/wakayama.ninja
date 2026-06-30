@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPUパイプライン | labs.wakayama.ninja</title>
+  <meta name="description" content="命令フェッチ、デコード、実行、書き戻しを、サイクルごとの表で眺めるCPUパイプライン可視化です。">
+  <meta property="og:title" content="CPUパイプライン | labs.wakayama.ninja">
+  <meta property="og:description" content="F/D/E/W、ハザード、フォワーディング、分岐予測を、初学者向けに動かして眺めます。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/pipeline">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/pipeline">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "CPUパイプライン",
+    "description": "命令フェッチ、デコード、実行、書き戻しを、サイクルごとの表で眺めるCPUパイプライン可視化です。",
+    "url": "https://labs.wakayama.ninja/pipeline",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=pipeline -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="pipeline" class="nav-active"><a href="/pipeline">CPUパイプライン</a></li>
+        <li data-key="datapath"><a href="/datapath">データパス</a></li>
+        <li data-key="cache"><a href="/cache">キャッシュ方式</a></li>
+        <li data-key="virtual-memory"><a href="/virtual-memory">仮想記憶</a></li>
+        <li data-key="scheduling"><a href="/scheduling">プロセススケジューリング</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main class="pipeline-main">
+    <header class="site-header pipeline-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">CPUパイプライン</h1>
+      <p class="site-tagline">命令が少しずつ重なって進む様子を、サイクルごとの表で眺めます。</p>
+    </header>
+
+    <section class="stage-strip" aria-label="4つのステージ">
+      <article class="stage-card">
+        <div class="stage-card-head">
+          <span class="stage-token stage-fetch">F</span>
+          <button class="info-button" type="button" data-info="fetch" aria-label="フェッチの説明を開く">?</button>
+        </div>
+        <h2>フェッチ</h2>
+        <p>次に実行する命令を命令メモリから取ってきます。</p>
+      </article>
+      <article class="stage-card">
+        <div class="stage-card-head">
+          <span class="stage-token stage-decode">D</span>
+          <button class="info-button" type="button" data-info="decode" aria-label="デコードの説明を開く">?</button>
+        </div>
+        <h2>デコード</h2>
+        <p>命令の意味を読み、必要なレジスタを見ます。</p>
+      </article>
+      <article class="stage-card">
+        <div class="stage-card-head">
+          <span class="stage-token stage-execute">E</span>
+          <button class="info-button" type="button" data-info="execute" aria-label="実行の説明を開く">?</button>
+        </div>
+        <h2>実行</h2>
+        <p>ALUで計算したり、分岐の判定をしたりします。</p>
+      </article>
+      <article class="stage-card">
+        <div class="stage-card-head">
+          <span class="stage-token stage-write">W</span>
+          <button class="info-button" type="button" data-info="writeback" aria-label="書き戻しの説明を開く">?</button>
+        </div>
+        <h2>書き戻し</h2>
+        <p>計算結果をレジスタへ反映します。</p>
+      </article>
+    </section>
+
+    <section class="control-panel" aria-label="操作">
+      <div class="mode-group" role="group" aria-label="表示する例">
+        <button class="mode-button is-active" type="button" data-scenario="normal">通常</button>
+        <button class="mode-button" type="button" data-scenario="data">データ依存</button>
+        <button class="mode-button" type="button" data-scenario="branch">分岐</button>
+      </div>
+
+      <div class="toggle-row hidden" id="forwardingRow">
+        <label class="toggle-label" for="forwardingToggle">
+          <input id="forwardingToggle" type="checkbox" checked>
+          <span>フォワーディング</span>
+        </label>
+        <button class="info-button" type="button" data-info="forwarding" aria-label="フォワーディングの説明を開く">?</button>
+      </div>
+
+      <div class="step-controls" aria-label="再生操作">
+        <button class="btn-ghost" id="resetButton" type="button">リセット</button>
+        <button class="btn-secondary" id="stepButton" type="button">1サイクル進める</button>
+        <button class="btn-primary" id="playButton" type="button">再生</button>
+      </div>
+    </section>
+
+    <section class="pipeline-layout">
+      <div class="timeline-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">サイクル表</h2>
+          <button class="info-button" type="button" data-info="timeline" aria-label="サイクル表の説明を開く">?</button>
+        </div>
+        <div class="timeline-wrap" id="timelineWrap" aria-live="polite"></div>
+      </div>
+
+      <aside class="status-panel" aria-label="今の状態">
+        <div class="clock-readout">
+          <span>サイクル</span>
+          <strong id="cycleValue">1</strong>
+        </div>
+        <p class="status-text" id="statusText"></p>
+        <dl class="metrics">
+          <div>
+            <dt>完了</dt>
+            <dd id="completeValue">0</dd>
+          </div>
+          <div>
+            <dt>停止</dt>
+            <dd id="stallValue">0</dd>
+          </div>
+          <div>
+            <dt>破棄</dt>
+            <dd id="flushValue">0</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="notes-panel" aria-label="眺め方">
+      <h2 class="section-title">眺め方</h2>
+      <p>横に進むほど時間が進みます。1つの命令は <span class="inline-token">F</span> から <span class="inline-token">W</span> まで進みますが、別の命令も後ろから同時に流れ込んできます。</p>
+      <p>止まっているマスや破棄されたマスが出たら、パイプラインが理想通りに流れていない合図です。</p>
+    </section>
+  </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">CPUパイプライン</p>
+        <h2 id="infoModalTitle">説明</h2>
+      </header>
+      <div class="info-modal-body" id="infoModalBody"></div>
+    </section>
+  </div>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
