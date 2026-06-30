@@ -14,9 +14,9 @@
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問で和歌山県民度を判定 |
 | [/flashcards](https://wakayama.ninja/flashcards) | 資格単語帳 | ブラウザ内で使う資格勉強用単語帳 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが降ってくる電卓 |
-| [/sort](https://wakayama.ninja/sort) | 和歌山ソート | ソートアルゴリズム可視化 |
-| [/search](https://wakayama.ninja/search) | 和歌山探索 | BFS/DFSの探索ビジュアライザ |
-| [/tree](https://wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・平衡化を動かして眺める教材 |
+| [labs:/sort](https://labs.wakayama.ninja/sort) | 和歌山ソート | ソートアルゴリズム可視化 |
+| [labs:/search](https://labs.wakayama.ninja/search) | 和歌山探索 | BFS/DFSの探索ビジュアライザ |
+| [labs:/tree](https://labs.wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・平衡化を動かして眺める教材 |
 | [/citrus-tree](https://wakayama.ninja/citrus-tree) | 柑橘交配ツリー | 柑橘品種の交配関係グラフ |
 | [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
@@ -33,11 +33,12 @@ wakayama.ninja/
 ├── shared/                         # 共通CSS・JS・画像・404
 ├── tools/                          # partial展開、sitemap生成、site作成、metadata検証
 ├── apps/                           # 静的サブサイト
+├── labs/                           # labs.wakayama.ninja 用の学習・可視化サイト
 ├── archive/                        # 現在は公開しない退避済みサイト・API
 └── README.md
 ```
 
-各サブサイトは原則 `apps/<site>/index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。
+各サブサイトは原則 `apps/<site>/index.html` または `labs/<site>/index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。
 
 ## よく使うコマンド
 
@@ -53,7 +54,7 @@ node tools/build-sitemap.js
 python -m http.server 8000
 ```
 
-ブラウザでは `http://localhost:8000/apps/<site>/` を開きます。
+ブラウザでは `http://localhost:8000/apps/<site>/` または `http://localhost:8000/labs/<site>/` を開きます。
 
 ## デプロイ
 
@@ -63,16 +64,21 @@ python -m http.server 8000
 2. `node tools/build-sitemap.js`
 3. `apps/` を `/var/www/html/` に rsync
 4. `shared/` を `/var/www/html/shared/` に rsync
+5. `labs/` を `/var/www/labs/` に rsync
+6. `shared/` を `/var/www/labs/shared/` に rsync
 
 現在の公開対象は静的ファイルだけです。
 
 ## 開発メモ
 
 - `apps/top/sites.json` がトップページカードのソースです
+- `labs/sites.json` が labs トップページカードのソースです
 - `_partials/nav.html` が常設ナビゲーションリンクのソースです
+- `_partials/labsNav.html` が labs 側ナビゲーションリンクのソースです
 - `_partials/footer.html` は複雑化を避けるため、トップページへのリンクとブランド表示だけにしています
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
-- 新しいサイトを公開するときは `sites.json`、必要に応じて nav、`apps/sitemap.xml` を同期します
+- 新しいサイトを公開するときは該当する `sites.json`、必要に応じて nav、`apps/sitemap.xml` / `labs/sitemap.xml` を同期します
+- 旧 `/sort`、`/search`、`/tree` は labs 側へ移行済みで、`apps/` 側にはリダイレクト用の受け皿だけを残しています
 - `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
 - `mikan-factory` は未公開の作業中サイトです
 - 旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避しています

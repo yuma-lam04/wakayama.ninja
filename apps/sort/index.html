@@ -3,236 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>和歌山ソート | wakayama.ninja</title>
-  <meta name="description" content="みかんと山を並べ替える、和歌山独自のソート可視化サイトです。">
-  <meta property="og:title" content="和歌山ソート">
-  <meta property="og:description" content="みかんと山を並べ替える、和歌山独自のソート可視化サイトです">
-  <meta property="og:url" content="https://wakayama.ninja/sort">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
-  <link rel="canonical" href="https://wakayama.ninja/sort">
+  <title>和歌山ソートは labs.wakayama.ninja に移動しました | wakayama.ninja</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="和歌山ソートは labs.wakayama.ninja へ移動しました。">
+  <meta http-equiv="refresh" content="0; url=https://labs.wakayama.ninja/sort">
+  <link rel="canonical" href="https://labs.wakayama.ninja/sort">
   <link rel="icon" href="/shared/favicon.png" type="image/png">
-  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
-  <meta name="theme-color" content="#FF9900">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "和歌山ソート",
-    "description": "みかんと山を並べ替える、和歌山独自のソート可視化サイトです。",
-    "url": "https://wakayama.ninja/sort",
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "wakayama.ninja",
-      "url": "https://wakayama.ninja/top"
-    }
-  }
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260523-heap-links">
 </head>
 <body>
-<!-- PARTIAL:nav active=sort -->
-<nav class="global-nav" id="globalNav">
-  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
-    <span class="nav-toggle-line"></span>
-    <span class="nav-toggle-line"></span>
-    <span class="nav-toggle-line"></span>
-  </button>
-  <div class="nav-overlay" id="navOverlay">
-    <div class="nav-panel">
-      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
-      <ul class="nav-links">
-        <li data-key="top"><a href="/">トップ</a></li>
-        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
-        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
-        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
-        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
-        <li data-key="sort" class="nav-active"><a href="/sort">和歌山ソート</a></li>
-        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
-        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
-        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
-        <li data-key="roulette"><a href="/roulette">みかんルーレット</a></li>
-        <li data-key="search"><a href="/search">和歌山探索</a></li>
-        <li data-key="tree"><a href="/tree">和歌山ツリー</a></li>
-        <li data-key="tech-zoo"><a href="/tech-zoo">技術観測所</a></li>
-      </ul>
-    </div>
-  </div>
-</nav>
-<!-- /PARTIAL:nav -->
-
   <main>
     <header class="site-header">
-<!-- PARTIAL:brand -->
-<p class="site-label">wakayama.ninja</p>
-<!-- /PARTIAL:brand -->
-      <h1>和歌山ソート</h1>
-      <p class="subtitle">みかんと山が並んでいくのを眺めるだけのページです。</p>
+      <p class="site-label">wakayama.ninja</p>
+      <h1 class="site-title">和歌山ソートは移動しました</h1>
+      <p class="site-tagline"><a href="https://labs.wakayama.ninja/sort">labs.wakayama.ninja/sort</a> へ移動します。</p>
     </header>
-
-    <section class="algorithm-card" aria-label="アルゴリズム説明">
-      <div class="algorithm-card-heading">
-        <h2 id="algorithmTitle" class="section-title">バブルソート</h2>
-        <p id="algorithmSummary">隣どうしを順番に見比べながら、入れ替えを繰り返して整えていく基本的なソートです。</p>
-      </div>
-      <dl class="algorithm-meta">
-        <div class="algorithm-meta-item">
-          <dt>平均計算量</dt>
-          <dd id="algorithmAverage">O(n^2)</dd>
-        </div>
-        <div class="algorithm-meta-item">
-          <dt>最悪計算量</dt>
-          <dd id="algorithmWorst">O(n^2)</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="sort-panel" aria-label="ソート設定">
-      <div class="control-grid">
-        <label class="field">
-          <span class="field-label">アルゴリズム</span>
-          <select id="algorithmSelect">
-            <option value="bubble">バブルソート</option>
-            <option value="cocktail">カクテルソート</option>
-            <option value="selection">選択ソート</option>
-            <option value="insertion">挿入ソート</option>
-            <option value="gnome">ノームソート</option>
-            <option value="shell">シェルソート</option>
-            <option value="merge">マージソート</option>
-            <option value="quick">クイックソート</option>
-            <option value="heap">ヒープソート</option>
-            <option value="bogo">ボゴソート</option>
-          </select>
-        </label>
-
-        <fieldset class="field field-mode">
-          <legend class="field-label">モード</legend>
-          <div class="mode-toggle" role="radiogroup" aria-label="モード切替">
-            <label class="mode-option">
-              <input type="radio" name="mode" value="mikan" checked>
-              <span>みかん</span>
-            </label>
-            <label class="mode-option">
-              <input type="radio" name="mode" value="mountain">
-              <span>山</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field field-mode">
-          <legend class="field-label">並び順</legend>
-          <div class="mode-toggle mode-toggle-order" role="radiogroup" aria-label="並び順切替">
-            <label class="mode-option">
-              <input type="radio" name="order" value="desc" checked>
-              <span>降順</span>
-            </label>
-            <label class="mode-option">
-              <input type="radio" name="order" value="asc">
-              <span>昇順</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <label class="field" id="sizeField">
-          <span class="field-label">
-            要素数
-            <strong id="sizeValue">24</strong>
-          </span>
-          <input id="sizeSlider" type="range" min="5" max="50" value="24">
-        </label>
-
-        <label class="field">
-          <span class="field-label">
-            速度
-            <strong id="speedValue">40</strong>
-          </span>
-          <input id="speedSlider" type="range" min="1" max="100" value="40">
-        </label>
-      </div>
-
-      <div class="action-row">
-        <button class="btn-primary" id="startButton" type="button">開始</button>
-        <button class="btn-ghost" id="pauseButton" type="button">一時停止</button>
-        <button class="btn-ghost" id="shuffleButton" type="button">並び直す</button>
-        <button class="btn-ghost" id="resetButton" type="button">元の並びに戻す</button>
-      </div>
-
-      <p class="warning-banner hidden" id="bogoWarning" role="status" aria-live="polite">
-        このアルゴリズムは運任せです。要素数が多いと終わりません。
-      </p>
-    </section>
-
-    <section class="status-grid" aria-label="ソート状況">
-      <article class="status-card">
-        <p class="status-label">比較回数</p>
-        <p class="status-value" id="compareCount">0</p>
-      </article>
-      <article class="status-card">
-        <p class="status-label">入れ替え回数</p>
-        <p class="status-value" id="swapCount">0</p>
-      </article>
-      <article class="status-card">
-        <p class="status-label">状態</p>
-        <p class="status-text" id="statusText">待機中</p>
-      </article>
-    </section>
-
-    <section class="chart-card">
-      <div class="chart-heading">
-        <div>
-          <h2 class="section-title">並べ替えのようす</h2>
-          <p id="chartNote">大きいものほど左へ移動します。</p>
-        </div>
-        <div class="legend" aria-label="凡例">
-          <span class="legend-item"><i class="legend-swatch"></i>通常</span>
-          <span class="legend-item"><i class="legend-swatch is-compare"></i>比較中</span>
-          <span class="legend-item"><i class="legend-swatch is-swap"></i>入れ替え中</span>
-          <span class="legend-item"><i class="legend-swatch is-sorted"></i>確定済み</span>
-          <span class="legend-item"><i class="legend-swatch is-pivot"></i>ピボット</span>
-        </div>
-      </div>
-
-      <div class="chart-shell">
-        <div class="chart-grid" aria-hidden="true">
-          <span>100%</span>
-          <span>75%</span>
-          <span>50%</span>
-          <span>25%</span>
-        </div>
-        <div class="chart-bars" id="chartBars" aria-live="polite"></div>
-      </div>
-
-      <section class="heap-panel hidden" id="heapPanel" aria-label="ヒープ木">
-        <div class="heap-heading">
-          <div>
-            <h3>ヒープ木</h3>
-            <p id="heapNote">配列の親子関係を木で表示します。</p>
-          </div>
-        </div>
-        <div class="heap-tree" id="heapTree" aria-live="polite"></div>
-      </section>
-    </section>
   </main>
-
-<!-- PARTIAL:footer -->
-<footer class="global-footer">
-  <div class="footer-inner">
-    <p class="footer-top"><a href="/">トップへ</a></p>
-    <p class="footer-brand">© <span id="footerYear">2026</span> wakayama.ninja</p>
-  </div>
-</footer>
-<!-- /PARTIAL:footer -->
-  <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260523-heap-links" defer></script>
+  <script>
+    window.location.replace("https://labs.wakayama.ninja/sort");
+  </script>
 </body>
 </html>

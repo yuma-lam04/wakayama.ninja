@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和歌山ツリー | labs.wakayama.ninja</title>
+  <meta name="description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
+  <meta property="og:title" content="和歌山ツリー">
+  <meta property="og:description" content="木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/tree">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/tree">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "和歌山ツリー",
+    "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
+    "url": "https://labs.wakayama.ninja/tree",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css?v=20260526-tree-lab-17">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=tree -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="pipeline"><a href="/pipeline">CPUパイプライン</a></li>
+        <li data-key="datapath"><a href="/datapath">データパス</a></li>
+        <li data-key="cache"><a href="/cache">キャッシュ方式</a></li>
+        <li data-key="virtual-memory"><a href="/virtual-memory">仮想記憶</a></li>
+        <li data-key="scheduling"><a href="/scheduling">プロセススケジューリング</a></li>
+        <li data-key="hash-table"><a href="/hash-table">ハッシュテーブル</a></li>
+        <li data-key="tree" class="nav-active"><a href="/tree">和歌山ツリー</a></li>
+        <li data-key="search"><a href="/search">和歌山探索</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="dijkstra"><a href="/dijkstra">ダイクストラ法</a></li>
+        <li data-key="string-matching"><a href="/string-matching">文字列照合</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main class="tree-main">
+    <header class="site-header tree-header">
+<p class="site-label">labs.wakayama.ninja</p>
+      <h1>和歌山ツリー</h1>
+      <p class="subtitle">木構造を「探す」「読む」「式にする」「優先度で整える」ための小さな教材です。</p>
+    </header>
+
+    <section class="lesson-card" aria-label="教材の説明">
+      <div>
+        <p class="lesson-kicker" id="lessonKicker">木探索</p>
+        <h2 id="lessonTitle">二分探索木で数字を探す</h2>
+      </div>
+      <div class="lesson-copy">
+        <p id="lessonSummary">根から大小を比較して、探す値が小さければ左、大きければ右へ進みます。</p>
+        <button class="info-button hidden" id="notationInfoButton" type="button" aria-label="前置・中置・後置記法の説明を開く">?</button>
+      </div>
+    </section>
+
+    <section class="control-panel" id="controlPanel" aria-label="操作">
+      <div class="control-grid">
+        <label class="field">
+          <span class="field-label">題材</span>
+          <select id="topicSelect">
+            <option value="search">木探索</option>
+            <option value="traversal">走査順</option>
+            <option value="expression">式木</option>
+            <option value="heap">ヒープ</option>
+            <option value="avl">AVL木</option>
+            <option value="trie">トライ木</option>
+            <option value="bplus">B+木</option>
+            <option value="huffman">ハフマン木</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="treeSize">
+          <span class="field-label">木の大きさ</span>
+          <select id="treeSizeSelect">
+            <option value="small">小</option>
+            <option value="medium" selected>中</option>
+            <option value="large">大</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="target">
+          <span class="field-label">探す数字</span>
+          <select id="targetSelect"></select>
+        </label>
+
+        <label class="field" data-control="order">
+          <span class="field-label">走査順</span>
+          <select id="orderSelect">
+            <option value="preorder">行きがけ順</option>
+            <option value="inorder">通りがけ順</option>
+            <option value="postorder">帰りがけ順</option>
+          </select>
+        </label>
+
+        <label class="field" data-control="expression">
+          <span class="field-label">式プリセット</span>
+          <select id="expressionSelect">
+            <option value="mikan">(3 + 5) * 2</option>
+            <option value="price">(12 - 4) / 2 + 7</option>
+            <option value="blend">8 + 6 * (5 - 2)</option>
+            <option value="custom">自分で入力</option>
+          </select>
+        </label>
+
+        <label class="field field-expression-input" data-control="expressionInput">
+          <span class="field-label">入力する式</span>
+          <input id="expressionInput" type="text" value="(3 + 5) * 2" inputmode="text">
+          <span class="expression-tools" data-control="expressionTools" aria-label="式入力補助">
+            <button class="tool-button" type="button" data-insert="+">+</button>
+            <button class="tool-button" type="button" data-insert="-">-</button>
+            <button class="tool-button" type="button" data-insert="*">*</button>
+            <button class="tool-button" type="button" data-insert="/">/</button>
+            <button class="tool-button" type="button" data-insert="(">(</button>
+            <button class="tool-button" type="button" data-insert=")">)</button>
+            <button class="tool-button" type="button" data-action="backspace">消す</button>
+            <button class="tool-button" type="button" data-action="clear">全消し</button>
+          </span>
+        </label>
+
+        <label class="field" data-control="heapType">
+          <span class="field-label">ヒープ</span>
+          <select id="heapTypeSelect">
+            <option value="max">最大ヒープ</option>
+            <option value="min">最小ヒープ</option>
+          </select>
+        </label>
+
+        <label class="field field-wide" data-control="heapInput">
+          <span class="field-label">追加する値</span>
+          <input id="heapInput" type="text" value="42, 17, 68, 9, 31, 55, 24, 73, 12, 61" inputmode="numeric">
+        </label>
+
+        <label class="field" data-control="trieMode">
+          <span class="field-label">トライ木</span>
+          <select id="trieModeSelect">
+            <option value="insert">挿入を見る</option>
+            <option value="search">検索を見る</option>
+          </select>
+        </label>
+
+        <label class="field field-wide" data-control="trieWords">
+          <span class="field-label">単語リスト</span>
+          <input id="trieWordsInput" type="text" value="mikan, miko, minabe, ume, umeda" inputmode="text">
+        </label>
+
+        <label class="field" data-control="trieSearch">
+          <span class="field-label">探す単語</span>
+          <input id="trieSearchInput" type="text" value="mikan" inputmode="text">
+        </label>
+
+        <label class="field" data-control="bplusMode">
+          <span class="field-label">B+木</span>
+          <select id="bplusModeSelect">
+            <option value="insert">挿入を見る</option>
+            <option value="search">検索を見る</option>
+          </select>
+        </label>
+
+        <label class="field field-wide" data-control="bplusInput">
+          <span class="field-label">追加する値</span>
+          <input id="bplusInput" type="text" value="10, 20, 5, 6, 12, 30, 7, 17, 25, 40" inputmode="numeric">
+        </label>
+
+        <label class="field" data-control="bplusSearch">
+          <span class="field-label">探す値</span>
+          <input id="bplusSearchInput" type="text" value="17" inputmode="numeric">
+        </label>
+
+        <label class="field field-wide" data-control="huffmanInput">
+          <span class="field-label">符号化する文字列</span>
+          <input id="huffmanInput" type="text" value="wakayama mikan" inputmode="text">
+        </label>
+
+        <label class="field" data-control="speed">
+          <span class="field-label">速度 <strong id="speedValue">45</strong></span>
+          <input id="speedSlider" type="range" min="10" max="100" value="45">
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="startButton" type="button">開始</button>
+        <button class="btn-ghost" id="stepButton" type="button">一つ進む</button>
+        <button class="btn-ghost" id="backButton" type="button">一つ戻る</button>
+        <button class="btn-ghost" id="resetButton" type="button">リセット</button>
+        <button class="btn-ghost" id="generateButton" type="button">木を生成</button>
+      </div>
+    </section>
+
+    <section class="lab-grid">
+      <section class="board-card" aria-label="木構造の表示">
+        <div class="board-heading">
+          <div>
+            <h2 id="boardTitle">二分探索木</h2>
+            <p id="boardNote">比較しながら、左か右へ進む経路を表示します。</p>
+          </div>
+          <div class="legend" aria-label="凡例">
+            <span><i class="swatch is-current"></i>現在</span>
+            <span><i class="swatch is-visited"></i>訪問済み</span>
+            <span><i class="swatch is-next"></i>待機</span>
+            <span><i class="swatch is-path"></i>経路</span>
+          </div>
+        </div>
+
+        <div class="tree-board" id="treeBoard" aria-live="polite"></div>
+      </section>
+
+      <aside class="side-panel" aria-label="状態">
+        <article class="status-card">
+          <p class="status-label">状態</p>
+          <p class="status-value" id="statusText">待機中</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label">手数</p>
+          <p class="status-value" id="stepCount">0</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label" id="queueLabel">待機列</p>
+          <p class="status-value compact" id="queueText">-</p>
+        </article>
+        <article class="status-card">
+          <p class="status-label" id="outputLabel">記録</p>
+          <ol class="visit-list" id="outputList"></ol>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">走査順と記法</p>
+        <h2 id="infoModalTitle">前置・中置・後置記法</h2>
+      </header>
+      <div class="info-modal-body" id="infoModalBody">
+        <section>
+          <h3>前置記法</h3>
+          <p>親を先に記録します。式木では演算子が先に来るため、例えば <code>* + 3 5 2</code> のようになります。</p>
+        </section>
+        <section>
+          <h3>中置記法</h3>
+          <p>左の子、親、右の子の順に記録します。普段の数式に近い形ですが、括弧がないと意味が曖昧になることがあります。</p>
+        </section>
+        <section>
+          <h3>後置記法</h3>
+          <p>子を先に記録して、親を最後に置きます。逆ポーランド記法としても使われ、計算機で扱いやすい表し方です。</p>
+        </section>
+      </div>
+    </section>
+  </div>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js?v=20260526-tree-lab-17" defer></script>
+</body>
+</html>

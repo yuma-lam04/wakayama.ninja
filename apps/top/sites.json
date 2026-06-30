@@ -64,7 +64,7 @@
     "title": "和歌山ソート",
     "icon": "📊",
     "description": "みかんと山を並べ替えて眺めるだけのページ",
-    "url": "/sort",
+    "url": "https://labs.wakayama.ninja/sort",
     "category": "education",
     "tags": [
       "和歌山",
@@ -143,7 +143,7 @@
     "title": "和歌山探索",
     "icon": "🔎",
     "description": "迷路、数独、ナイト移動、木構造でBFSとDFSの違いを見比べる探索ビジュアライザ。",
-    "url": "/search",
+    "url": "https://labs.wakayama.ninja/search",
     "category": "education",
     "tags": [
       "探索",
@@ -160,7 +160,7 @@
     "title": "和歌山ツリー",
     "icon": "🌳",
     "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
-    "url": "/tree",
+    "url": "https://labs.wakayama.ninja/tree",
     "category": "education",
     "tags": [
       "木構造",

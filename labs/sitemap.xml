@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://labs.wakayama.ninja/</loc>
+    <lastmod>2026-06-30</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
@@ -25,13 +26,23 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://labs.wakayama.ninja/scheduling</loc>
-    <lastmod>2026-06-30</lastmod>
+    <loc>https://labs.wakayama.ninja/tree</loc>
+    <lastmod>2026-05-27</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/search</loc>
+    <lastmod>2026-05-25</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://labs.wakayama.ninja/hash-table</loc>
     <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/sort</loc>
+    <lastmod>2026-04-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -41,6 +52,11 @@
   </url>
   <url>
     <loc>https://labs.wakayama.ninja/string-matching</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/scheduling</loc>
     <lastmod>2026-06-30</lastmod>
     <changefreq>monthly</changefreq>
   </url>
