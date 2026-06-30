@@ -38,6 +38,8 @@ const LABS_DIR = path.join(ROOT, "labs");
 const LABS_JSON = path.join(LABS_DIR, "sites.json");
 
 const LAB_CATEGORY_LABELS = {
+  algorithm: "アルゴリズム",
+  "data-structure": "データ構造",
   hardware: "ハードウェア",
   memory: "記憶",
   os: "OS",

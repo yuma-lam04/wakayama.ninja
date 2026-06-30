@@ -3,44 +3,77 @@
     "key": "pipeline",
     "title": "CPUパイプライン",
     "icon": "CPU",
-    "description": "F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める準備中の可視化です。",
-    "url": "#",
+    "description": "F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める可視化です。",
+    "url": "/pipeline",
     "category": "hardware",
     "tags": ["パイプライン", "ハザード", "CPU"],
-    "added": null,
-    "wip": true
+    "added": "2026-06-29",
+    "wip": false
+  },
+  {
+    "key": "datapath",
+    "title": "データパス",
+    "icon": "ALU",
+    "description": "レジスタ、ALU、メモリ、制御信号が1命令の中でどうつながるかを追う可視化です。",
+    "url": "/datapath",
+    "category": "hardware",
+    "tags": ["レジスタ", "ALU", "データパス"],
+    "added": "2026-06-30",
+    "wip": false
   },
   {
     "key": "cache",
     "title": "キャッシュ方式",
     "icon": "L1",
-    "description": "タグ、インデックス、オフセット、ヒット/ミスをアドレス列で追う準備中の可視化です。",
-    "url": "#",
+    "description": "ダイレクトマッピング方式で、タグ、インデックス、オフセット、ヒット/ミスを追う可視化です。",
+    "url": "/cache",
     "category": "memory",
     "tags": ["キャッシュ", "タグ", "局所性"],
-    "added": null,
-    "wip": true
+    "added": "2026-06-29",
+    "wip": false
   },
   {
     "key": "virtual-memory",
     "title": "仮想記憶",
     "icon": "VM",
-    "description": "仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る予定です。",
-    "url": "#",
+    "description": "仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る可視化です。",
+    "url": "/virtual-memory",
     "category": "memory",
     "tags": ["仮想記憶", "ページング", "TLB"],
-    "added": null,
-    "wip": true
+    "added": "2026-06-30",
+    "wip": false
+  },
+  {
+    "key": "tree",
+    "title": "和歌山ツリー",
+    "icon": "TREE",
+    "description": "木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。",
+    "url": "https://wakayama.ninja/tree",
+    "category": "data-structure",
+    "tags": ["木構造", "探索", "走査", "ヒープ"],
+    "added": "2026-05-27",
+    "wip": false
+  },
+  {
+    "key": "sort",
+    "title": "和歌山ソート",
+    "icon": "SORT",
+    "description": "配列が入れ替わっていく様子を、複数のソート手法で見比べる可視化です。",
+    "url": "https://wakayama.ninja/sort",
+    "category": "algorithm",
+    "tags": ["ソート", "アルゴリズム", "可視化"],
+    "added": "2026-04-24",
+    "wip": false
   },
   {
     "key": "scheduling",
     "title": "プロセススケジューリング",
     "icon": "RR",
-    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較する準備中の可視化です。",
-    "url": "#",
+    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較する可視化です。",
+    "url": "/scheduling",
     "category": "os",
     "tags": ["OS", "プロセス", "スケジューリング"],
-    "added": null,
-    "wip": true
+    "added": "2026-06-30",
+    "wip": false
   }
 ]

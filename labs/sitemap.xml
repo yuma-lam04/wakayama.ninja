@@ -4,4 +4,29 @@
     <loc>https://labs.wakayama.ninja/</loc>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/pipeline</loc>
+    <lastmod>2026-06-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/datapath</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/cache</loc>
+    <lastmod>2026-06-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/virtual-memory</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://labs.wakayama.ninja/scheduling</loc>
+    <lastmod>2026-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
