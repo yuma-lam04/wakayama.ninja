@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プロセススケジューリング | labs.wakayama.ninja</title>
+  <meta name="description" content="FCFS、Round Robin、SRTを同じプロセス列で比較するスケジューリング可視化です。">
+  <meta property="og:title" content="プロセススケジューリング | labs.wakayama.ninja">
+  <meta property="og:description" content="CPU、待ち行列、ガントチャートを見ながら、スケジューリング方式の違いを眺めます。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/scheduling">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/scheduling">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "プロセススケジューリング",
+    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較するスケジューリング可視化です。",
+    "url": "https://labs.wakayama.ninja/scheduling",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=scheduling -->
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="pipeline"><a href="/pipeline">CPUパイプライン</a></li>
+        <li data-key="datapath"><a href="/datapath">データパス</a></li>
+        <li data-key="cache"><a href="/cache">キャッシュ方式</a></li>
+        <li data-key="virtual-memory"><a href="/virtual-memory">仮想記憶</a></li>
+        <li data-key="scheduling" class="nav-active"><a href="/scheduling">プロセススケジューリング</a></li>
+        <li data-key="main"><a href="https://wakayama.ninja/top">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main class="schedule-main">
+    <header class="site-header schedule-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">プロセススケジューリング</h1>
+      <p class="site-tagline">同じプロセス列を、FCFS、Round Robin、SRTで実行したときのCPU割り当てを比べます。</p>
+    </header>
+
+    <section class="overview-panel" aria-label="プロセススケジューリングについて">
+      <div class="panel-title-row">
+        <h2 class="section-title">プロセススケジューリングとは</h2>
+        <button class="info-button" type="button" data-info="overview" aria-label="プロセススケジューリングの説明を開く">?</button>
+      </div>
+      <p>複数のプロセスがCPUを使いたいとき、OSは「次にどれを動かすか」を決めます。同じ到着時刻と実行時間でも、方式によって待ち時間、完了順、CPUの切り替わり方が変わります。</p>
+      <div class="overview-terms">
+        <span><strong>到着</strong> 実行可能になる時刻</span>
+        <span><strong>実行</strong> 必要なCPU時間</span>
+        <span><strong>待ち</strong> CPUを待った時間</span>
+      </div>
+    </section>
+
+    <section class="control-panel" aria-label="操作">
+      <div class="mode-group" role="group" aria-label="スケジューリング方式">
+        <button class="mode-button is-active" type="button" data-mode="fcfs">FCFS</button>
+        <button class="mode-button" type="button" data-mode="rr">Round Robin</button>
+        <button class="mode-button" type="button" data-mode="srt">SRT</button>
+      </div>
+
+      <div class="step-controls" aria-label="再生操作">
+        <button class="btn-ghost" id="resetButton" type="button">リセット</button>
+        <button class="btn-secondary" id="stepButton" type="button">1時刻進める</button>
+        <button class="btn-primary" id="playButton" type="button">再生</button>
+      </div>
+    </section>
+
+    <section class="process-panel" aria-label="プロセス一覧">
+      <div class="panel-title-row">
+        <h2 class="section-title">プロセス列</h2>
+      </div>
+      <div class="process-grid" id="processGrid"></div>
+    </section>
+
+    <section class="schedule-layout">
+      <div class="timeline-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">ガントチャート</h2>
+        </div>
+        <div class="gantt-wrap" id="ganttWrap" aria-live="polite"></div>
+      </div>
+
+      <aside class="status-panel" aria-label="今の状態">
+        <div class="time-readout">
+          <span>時刻</span>
+          <strong id="timeValue">0</strong>
+        </div>
+        <p class="status-text" id="statusText"></p>
+        <dl class="metrics">
+          <div>
+            <dt>完了</dt>
+            <dd id="completeValue">0</dd>
+          </div>
+          <div>
+            <dt>平均待ち</dt>
+            <dd id="waitValue">-</dd>
+          </div>
+          <div>
+            <dt>平均TAT</dt>
+            <dd id="turnaroundValue">-</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="runtime-grid" aria-label="実行状態">
+      <div class="runtime-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">CPU</h2>
+        </div>
+        <div class="cpu-slot" id="cpuSlot"></div>
+      </div>
+
+      <div class="runtime-panel">
+        <div class="panel-title-row">
+          <h2 class="section-title">待ち行列</h2>
+        </div>
+        <div class="ready-queue" id="readyQueue"></div>
+      </div>
+    </section>
+
+    <section class="table-panel" aria-label="プロセス表">
+      <div class="panel-title-row">
+        <h2 class="section-title">残り時間</h2>
+      </div>
+      <div class="process-table" id="processTable" aria-live="polite"></div>
+    </section>
+
+    <section class="notes-panel" aria-label="眺め方">
+      <h2 class="section-title">眺め方</h2>
+      <p><span class="inline-token">FCFS</span> は先に来たプロセスを最後まで動かします。</p>
+      <p><span class="inline-token">Round Robin</span> は時間片2で交代します。<span class="inline-token">SRT</span> は残り時間が短いプロセスを優先します。</p>
+    </section>
+
+    <section class="log-panel" aria-label="実行ログ">
+      <div class="panel-title-row">
+        <h2 class="section-title">実行ログ</h2>
+      </div>
+      <ol class="event-log" id="eventLog"></ol>
+    </section>
+  </main>
+
+  <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal-backdrop" id="infoModalBackdrop"></div>
+    <section class="info-modal-panel">
+      <header class="info-modal-header">
+        <button class="info-modal-close" id="infoModalClose" type="button" aria-label="説明を閉じる">×</button>
+        <p class="info-modal-kicker" id="infoModalKicker">プロセススケジューリング</p>
+        <h2 id="infoModalTitle">説明</h2>
+      </header>
+      <div class="info-modal-body" id="infoModalBody"></div>
+    </section>
+  </div>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
