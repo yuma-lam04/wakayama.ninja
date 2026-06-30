@@ -26,32 +26,32 @@ const INFO_CONTENT = {
   tag: {
     kicker: "Tag",
     title: "同じ行に来た別ブロックを見分ける",
-    body: `<p>タグは、キャッシュ行に入っているメモリブロックが「本当に今ほしいブロックか」を確かめる番号です。</p><p>ダイレクトマッピングでは同じ <code>index</code> のブロックが同じ行に来るので、<code>tag</code> が一致するかを見ます。</p>`,
+    body: `<p>タグは、キャッシュ行に入っているメモリブロックが「本当に今ほしいブロックか」を確かめる番号です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">indexで行を見る</span><span class="info-flow-arrow">→</span><span class="info-flow-step">tagを比べる</span><span class="info-flow-arrow">→</span><span class="info-flow-step">一致ならヒット</span></div></div><p>同じ <code>index</code> に来るブロックは、キャッシュ上では同じ行を取り合います。そこで <code>tag</code> が一致するかを見て、「同じ行だけど別物」を見分けます。</p>`,
   },
   index: {
     kicker: "Index",
     title: "見るキャッシュ行を決める",
-    body: `<p>インデックスは、キャッシュ表のどの行を見るかを決めます。ここでは4行なので <code>0</code> から <code>3</code> までです。</p><p><code>blockNumber % 4</code> で求めます。</p>`,
+    body: `<p>インデックスは、キャッシュ表のどの行を見るかを決めます。ここでは4行なので <code>0</code> から <code>3</code> までです。</p><p><code>blockNumber % 4</code> で求めます。つまり、ブロック番号が4違うものは同じ行に来ます。</p><p class="info-note">例: block 0 と block 4 はどちらも index 0 です。ここで衝突が起きます。</p>`,
   },
   offset: {
     kicker: "Offset",
     title: "ブロック内の位置",
-    body: `<p>オフセットは、ブロックの中の何バイト目を読むかを表します。ここではブロックサイズが4なので、値は <code>0</code> から <code>3</code> です。</p><p>キャッシュにあるかどうかの判定では主に <code>tag</code> と <code>index</code> を見ます。</p>`,
+    body: `<p>オフセットは、ブロックの中の何バイト目を読むかを表します。ここではブロックサイズが4なので、値は <code>0</code> から <code>3</code> です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">address 9</span><span class="info-flow-arrow">→</span><span class="info-flow-step">block 2</span><span class="info-flow-step">offset 1</span></div></div><p>キャッシュにあるかどうかの判定では主に <code>tag</code> と <code>index</code> を見ます。ヒットしたあと、ブロック内のどの位置を読むかにオフセットを使います。</p>`,
   },
   direct: {
     kicker: "Direct mapped cache",
     title: "入れる行が1か所に決まる方式",
-    body: `<p>ダイレクトマッピングでは、あるメモリブロックが入れるキャッシュ行は1か所だけです。</p><p>計算は <code>blockNumber = floor(address / blockSize)</code>、<code>index = blockNumber % lineCount</code>、<code>tag = floor(blockNumber / lineCount)</code> です。</p>`,
+    body: `<p>ダイレクトマッピングでは、あるメモリブロックが入れるキャッシュ行は1か所だけです。探す場所がすぐ決まるので単純ですが、同じ行を使うブロック同士は互いに追い出し合います。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">address</span><span class="info-flow-arrow">→</span><span class="info-flow-step">blockNumber</span><span class="info-flow-arrow">→</span><span class="info-flow-step">index</span><span class="info-flow-step">tag</span></div><p><code>blockNumber = floor(address / blockSize)</code><br><code>index = blockNumber % lineCount</code><br><code>tag = floor(blockNumber / lineCount)</code></p></div>`,
   },
   sequence: {
     kicker: "アクセス列",
     title: "左から順にメモリを読む",
-    body: `<p>アクセス列は、CPUが読むメモリアドレスの並びです。1アクセス進めるたびに、今のアドレスを分解してキャッシュ表を更新します。</p><p>近い場所を繰り返し読むとヒットしやすく、同じ行に別のタグが来るとミスしやすくなります。</p>`,
+    body: `<p>アクセス列は、CPUが読むメモリアドレスの並びです。1アクセス進めるたびに、今のアドレスを <code>tag</code>、<code>index</code>、<code>offset</code> に分解してキャッシュ表を更新します。</p><div class="info-grid"><div class="info-mini-card"><strong>近い場所を読む</strong><p>同じブロック内に収まればヒットが増えます。これが空間的局所性です。</p></div><div class="info-mini-card"><strong>同じ場所を繰り返す</strong><p>直前に使ったブロックが残っていればヒットします。これが時間的局所性です。</p></div></div>`,
   },
   table: {
     kicker: "Cache table",
     title: "valid、tag、block を見る",
-    body: `<p><code>valid</code> はその行に有効なデータがあるか、<code>tag</code> は入っているブロックのタグ、<code>block</code> はどのメモリブロックを持っているかです。</p><p>今見ている行だけが強調表示されます。</p>`,
+    body: `<p><code>valid</code> はその行に有効なデータがあるか、<code>tag</code> は入っているブロックのタグ、<code>block</code> はどのメモリブロックを持っているかです。</p><ul><li><code>valid = 0</code>: まだ何も入っていないのでミス</li><li><code>valid = 1</code> で tag一致: ヒット</li><li><code>valid = 1</code> で tag不一致: 別ブロックなのでミスして入れ替え</li></ul><p>今見ている行だけが強調表示されます。</p>`,
   },
   log: {
     kicker: "ログ",

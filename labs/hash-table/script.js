@@ -5,7 +5,7 @@ const INFO_CONTENT = {
   overview: {
     kicker: "ハッシュテーブル",
     title: "キーから表の位置を計算する",
-    body: `<p>ハッシュテーブルは、キーをハッシュ関数で整数に変換し、その値を配列の位置として使います。</p><p>位置が直接決まるので探索は速くなりますが、別のキーが同じ位置に来る衝突をどう扱うかが重要です。</p>`,
+    body: `<p>ハッシュテーブルは、キーをハッシュ関数で整数に変換し、その値を配列の位置として使います。配列を先頭から順に探すのではなく、キーから置き場所を直接計算するのが狙いです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">キー</span><span class="info-flow-arrow">→</span><span class="info-flow-step">文字コード合計</span><span class="info-flow-arrow">→</span><span class="info-flow-step">mod 7</span><span class="info-flow-arrow">→</span><span class="info-flow-step">表の位置</span></div><p>例: <code>mikan</code> は文字コード合計が <code>368</code> なので、<code>368 mod 7 = 4</code> となり、位置4を見ます。</p></div><div class="info-grid"><div class="info-mini-card"><strong>チェーン法</strong><p>同じ位置に来たキーを、その場所の小さなリストにつなぎます。</p></div><div class="info-mini-card"><strong>線形探索</strong><p>ぶつかったら右隣、さらに右隣へ進み、空いている位置を探します。</p></div></div><p class="info-note">大事なのは、ハッシュ値が同じになること自体は失敗ではない点です。衝突をどう処理するかまで含めてハッシュ表です。</p>`,
   },
 };
 

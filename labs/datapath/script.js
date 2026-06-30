@@ -20,7 +20,7 @@ const INFO_CONTENT = {
   overview: {
     kicker: "値の通り道",
     title: "図は部品名ではなく、値の通り道として見る",
-    body: `<p>レジスタ、ALU、メモリが並んだ図は、部品を覚えるだけだと読みにくくなります。</p><p>命令ごとに「どの値を読むか」「ALUで何をするか」「メモリを使うか」「どこへ書き戻すか」を順に追うと、制御信号の意味も見えやすくなります。</p>`,
+    body: `<p>レジスタ、ALU、メモリが並んだ図は、部品名を覚えるだけだと読みにくくなります。まずは「値がどこから出て、どこを通って、どこへ戻るか」を追います。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">レジスタを読む</span><span class="info-flow-arrow">→</span><span class="info-flow-step">ALUで計算</span><span class="info-flow-arrow">→</span><span class="info-flow-step">必要ならメモリ</span><span class="info-flow-arrow">→</span><span class="info-flow-step">書き戻し</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>ADD/SUB</strong><p>レジスタから2つの値を読み、ALUで計算し、結果をレジスタへ戻します。</p></div><div class="info-mini-card"><strong>LOAD/STORE</strong><p>ALUはメモリアドレスを作ります。LOADは読んだ値を戻し、STOREはメモリへ書いて終わります。</p></div></div><p class="info-note">制御信号は、値の通り道にあるスイッチを切り替える合図だと見ると読みやすくなります。</p>`,
   },
 };
 

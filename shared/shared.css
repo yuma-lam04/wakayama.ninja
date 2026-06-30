@@ -231,6 +231,124 @@ body.modal-open {
   color: var(--wa-orange-dark);
 }
 
+/* ========== Shared Info Modal Content ========== */
+
+body .info-modal .info-modal-panel {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: min(44rem, calc(100vh - 2rem));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+body .info-modal .info-modal-header {
+  padding: 1.35rem 1.45rem 0.75rem;
+}
+
+body .info-modal .info-modal-body {
+  max-height: min(32rem, calc(100vh - 10rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.45rem 1.45rem;
+  line-height: 1.85;
+}
+
+body .info-modal .info-modal-body p,
+body .info-modal .info-modal-body ul,
+body .info-modal .info-modal-body ol {
+  margin: 0;
+}
+
+body .info-modal .info-modal-body h3 {
+  margin: 0.2rem 0 0;
+  color: var(--wa-ink);
+  font-size: 1rem;
+}
+
+body .info-modal .info-modal-body ul,
+body .info-modal .info-modal-body ol {
+  padding-left: 1.25rem;
+}
+
+body .info-modal .info-modal-body li + li {
+  margin-top: 0.25rem;
+}
+
+body .info-modal .info-diagram {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background: var(--wa-bg);
+}
+
+body .info-modal .info-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+body .info-modal .info-flow-step {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.2rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+body .info-modal .info-flow-arrow {
+  color: var(--wa-gray);
+  font-weight: 700;
+}
+
+body .info-modal .info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+body .info-modal .info-mini-card {
+  padding: 0.75rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 8px;
+  background: var(--wa-white);
+}
+
+body .info-modal .info-mini-card strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--wa-ink);
+}
+
+body .info-modal .info-note {
+  padding: 0.75rem 0.85rem;
+  border-left: 4px solid var(--wa-orange);
+  border-radius: 6px;
+  background: var(--wa-orange-pale);
+  color: var(--wa-ink-light);
+}
+
+@media (max-width: 640px) {
+  body .info-modal .info-modal-panel {
+    width: min(100%, calc(100vw - 1rem));
+    max-height: calc(100vh - 1rem);
+  }
+
+  body .info-modal .info-modal-body {
+    max-height: calc(100vh - 9rem);
+  }
+
+  body .info-modal .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ========== Global Nav (Hamburger) ========== */
 
 .global-nav {

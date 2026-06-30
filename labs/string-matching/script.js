@@ -5,17 +5,17 @@ const INFO_CONTENT = {
   overview: {
     kicker: "文字列照合",
     title: "失敗した比較を次に生かす",
-    body: `<p>単純な照合では、不一致になるたびにパターンを1文字だけ右へずらします。</p><p>KMP法はパターン内の一致情報、BM法は不一致になったテキスト側の文字を使い、試す必要のない位置を飛ばします。</p>`,
+    body: `<p>文字列照合は、長いテキストの中から、探したいパターンがどこに現れるかを調べる処理です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">テキスト</span><span class="info-flow-arrow">+</span><span class="info-flow-step">パターン</span><span class="info-flow-arrow">→</span><span class="info-flow-step">位置をずらして比較</span><span class="info-flow-arrow">→</span><span class="info-flow-step">一致位置を見つける</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>力任せ法</strong><p>不一致になるたびに1文字だけ右へずらします。分かりやすい反面、同じ比較を繰り返しやすいです。</p></div><div class="info-mini-card"><strong>KMP法</strong><p>パターン内の重なりを使い、戻らなくてよい比較を飛ばします。</p></div><div class="info-mini-card"><strong>BM法</strong><p>右から比較し、不一致になった文字を使って大きくずらします。</p></div></div>`,
   },
   failure: {
     kicker: "KMP法",
     title: "失敗関数",
-    body: `<p>失敗関数は、パターンの先頭と末尾がどれだけ同じ形で重なっているかを記録します。</p><p>途中まで一致したあとに不一致になったとき、最初から比べ直さず、まだ使える一致部分を残して比較を続けます。</p>`,
+    body: `<p>失敗関数は、パターンの先頭と末尾がどれだけ同じ形で重なっているかを記録します。名前は難しいですが、「失敗したあと、パターン側をどこまで戻せばよいか」の表です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">途中まで一致</span><span class="info-flow-arrow">→</span><span class="info-flow-step">不一致</span><span class="info-flow-arrow">→</span><span class="info-flow-step">使える一致部分を残す</span></div><p><code>BABAAB</code> では、先頭の <code>BA</code> と末尾側に現れる <code>BA</code> の重なりを利用できます。</p></div><p>力任せ法ならテキスト側の位置を戻すような比較が増えますが、KMP法ではテキスト側は基本的に前へ進み続けます。</p>`,
   },
   badchar: {
     kicker: "BM法",
     title: "不一致文字表",
-    body: `<p>不一致文字表は、パターン内で各文字が最後に現れる位置を記録します。</p><p>右から比較して不一致になったとき、そのテキスト文字がパターン内のどこにあるかを使って、ずらし幅を決めます。</p>`,
+    body: `<p>不一致文字表は、パターン内で各文字が最後に現れる位置を記録します。BM法は右から比較するので、右側で不一致が起きたときに大きくずらせる可能性があります。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">右から比較</span><span class="info-flow-arrow">→</span><span class="info-flow-step">不一致文字を見る</span><span class="info-flow-arrow">→</span><span class="info-flow-step">表で最後の位置を確認</span><span class="info-flow-arrow">→</span><span class="info-flow-step">ずらす</span></div></div><p>不一致になったテキスト文字がパターン内にない場合、その位置に合わせる必要がないので、より大きく飛ばせます。</p>`,
   },
 };
 

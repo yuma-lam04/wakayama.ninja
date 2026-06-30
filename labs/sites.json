@@ -55,6 +55,17 @@
     "wip": false
   },
   {
+    "key": "search",
+    "title": "和歌山探索",
+    "icon": "FIND",
+    "description": "線形探索、二分探索、迷路探索、木構造探索を同じ操作感で眺める教材です。",
+    "url": "https://wakayama.ninja/search",
+    "category": "algorithm",
+    "tags": ["探索", "BFS", "DFS", "二分探索"],
+    "added": "2026-05-25",
+    "wip": false
+  },
+  {
     "key": "hash-table",
     "title": "ハッシュテーブル",
     "icon": "HASH",
@@ -91,7 +102,7 @@
     "key": "string-matching",
     "title": "文字列照合",
     "icon": "TEXT",
-    "description": "KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。",
+    "description": "力任せ法、KMP法、BM法で、テキストとパターンの比較回数がどう変わるかを見る可視化です。",
     "url": "/string-matching",
     "category": "algorithm",
     "tags": ["KMP", "BM", "文字列"],

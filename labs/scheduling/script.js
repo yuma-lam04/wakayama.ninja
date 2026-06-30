@@ -24,22 +24,22 @@ const INFO_CONTENT = {
   overview: {
     kicker: "Scheduling",
     title: "CPUを渡す順番を決める",
-    body: `<p>プロセススケジューリングは、実行可能なプロセスの中から、次にCPUを使うものを選ぶ仕組みです。</p><p>このページでは同じプロセス列を使い、<code>FCFS</code>、<code>Round Robin</code>、<code>SRT</code> でCPUの渡し方がどう変わるかを見ます。</p>`,
+    body: `<p>プロセススケジューリングは、実行可能なプロセスの中から、次にCPUを使うものを選ぶ仕組みです。CPUが1つなら、同時に走れるプロセスは基本的に1つだけです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">到着</span><span class="info-flow-arrow">→</span><span class="info-flow-step">待ち行列</span><span class="info-flow-arrow">→</span><span class="info-flow-step">CPU</span><span class="info-flow-arrow">→</span><span class="info-flow-step">完了</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>FCFS</strong><p>先に来たものを先に実行します。単純ですが、長い処理が前に来ると後ろが待ちます。</p></div><div class="info-mini-card"><strong>Round Robin</strong><p>時間片ごとに交代します。長い処理の独占を避けやすい方式です。</p></div><div class="info-mini-card"><strong>SRT</strong><p>残り時間が短いものを優先します。平均待ち時間は短くなりやすい一方、長い処理が後回しになりがちです。</p></div></div>`,
   },
   cpu: {
     kicker: "CPU",
     title: "今CPUを使っているプロセス",
-    body: `<p>1つのCPUでは、同時に実行できるプロセスは基本的に1つです。スケジューラは、どのプロセスにCPUを渡すかを決めます。</p>`,
+    body: `<p>1つのCPUでは、同時に実行できるプロセスは基本的に1つです。スケジューラは、待っているプロセスの中から1つを選び、CPUを渡します。</p><p>この可視化では、CPUに入っているプロセスだけがその時刻に残り時間を1つ減らします。</p>`,
   },
   ready: {
     kicker: "Ready queue",
     title: "実行待ちのプロセス",
-    body: `<p>待ち行列には、到着済みで、まだ完了しておらず、CPUを待っているプロセスが入ります。</p><p>方式によって、この列の扱い方が変わります。</p>`,
+    body: `<p>待ち行列には、到着済みで、まだ完了しておらず、CPUを待っているプロセスが入ります。</p><p>FCFSとRound Robinでは列の順番が重要です。SRTでは「残り時間が短いか」を毎時刻見直します。</p><p class="info-note">待ち行列にいる時間が長いほど、そのプロセスの待ち時間は増えます。</p>`,
   },
   gantt: {
     kicker: "Gantt chart",
     title: "CPU割り当てを横に並べる",
-    body: `<p>ガントチャートは、時刻ごとにどのプロセスがCPUを使ったかを見る表です。方式ごとの違いが一番見えやすい場所です。</p>`,
+    body: `<p>ガントチャートは、時刻ごとにどのプロセスがCPUを使ったかを見る表です。方式ごとの違いが一番見えやすい場所です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">横方向</span><span class="info-flow-arrow">=</span><span class="info-flow-step">時刻</span><span class="info-flow-step">色</span><span class="info-flow-arrow">=</span><span class="info-flow-step">プロセス</span></div></div><p>下段の各プロセス行では、実行中・待機中・完了済みの状態を同じ時刻で見比べられます。</p>`,
   },
   processes: {
     kicker: "Process list",

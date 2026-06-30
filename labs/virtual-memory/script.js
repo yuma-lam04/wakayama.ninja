@@ -24,42 +24,42 @@ const INFO_CONTENT = {
   vpn: {
     kicker: "Virtual page number",
     title: "仮想ページを表す番号",
-    body: `<p>仮想アドレスをページサイズで割ると、仮想ページ番号が分かります。ここではページサイズを <code>4</code> にしています。</p><p>同じページ内のアドレスは、同じ仮想ページ番号を持ちます。</p>`,
+    body: `<p>仮想アドレスをページサイズで割ると、仮想ページ番号が分かります。ここではページサイズを <code>4</code> にしています。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">仮想アドレス</span><span class="info-flow-arrow">→</span><span class="info-flow-step">VPN</span><span class="info-flow-step">offset</span></div><p>例: address 9 なら <code>VPN = floor(9 / 4) = 2</code>、<code>offset = 1</code> です。</p></div><p>同じページ内のアドレスは、同じ仮想ページ番号を持ちます。</p>`,
   },
   tlb: {
     kicker: "TLB",
     title: "最近の変換を覚える小さな表",
-    body: `<p>TLBは、仮想ページ番号から物理フレーム番号への変換を少しだけ覚えておく表です。</p><p>TLBに見つかると、ページテーブルまで見に行かずに物理アドレスを作れます。</p>`,
+    body: `<p>TLBは、仮想ページ番号から物理フレーム番号への変換を少しだけ覚えておく表です。ページテーブル全部を見る前の、小さくて速い近道だと考えると分かりやすいです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">VPN</span><span class="info-flow-arrow">→</span><span class="info-flow-step">TLB</span><span class="info-flow-arrow">→</span><span class="info-flow-step">PFN</span></div></div><p>TLBに見つかると、ページテーブルまで見に行かずに物理アドレスを作れます。TLBから消えても、ページテーブルには残っている場合があります。</p>`,
   },
   frame: {
     kicker: "Physical frame",
     title: "実メモリ側の置き場所",
-    body: `<p>物理フレームは、実メモリをページと同じ大きさで区切った場所です。</p><p>ページフォルトが起きると、OSが空きフレームを探すか、古いページを追い出して読み込みます。</p>`,
+    body: `<p>物理フレームは、実メモリをページと同じ大きさで区切った場所です。仮想ページは、必要になったときにどれかの物理フレームへ読み込まれます。</p><p>ページフォルトが起きると、OSが空きフレームを探すか、古いページを追い出して読み込みます。</p><p class="info-note">このページの模型ではフレーム数が少ないので、後半で追い出しが起きやすくなっています。</p>`,
   },
   translate: {
     kicker: "Address translation",
     title: "仮想アドレスから物理アドレスへ",
-    body: `<p>仮想アドレスは <code>virtualPage</code> と <code>offset</code> に分かれます。変換で物理フレーム番号が分かると、<code>physicalFrame * pageSize + offset</code> で物理アドレスになります。</p>`,
+    body: `<p>仮想アドレスは <code>virtualPage</code> と <code>offset</code> に分かれます。変換で物理フレーム番号が分かると、<code>physicalFrame * pageSize + offset</code> で物理アドレスになります。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">仮想アドレス</span><span class="info-flow-arrow">→</span><span class="info-flow-step">VPN + offset</span><span class="info-flow-arrow">→</span><span class="info-flow-step">PFN + offset</span><span class="info-flow-arrow">→</span><span class="info-flow-step">物理アドレス</span></div></div><p>offsetはページ内の位置なので、仮想側でも物理側でもそのまま使います。変わるのはページ番号からフレーム番号への部分です。</p>`,
   },
   sequence: {
     kicker: "アクセス列",
     title: "左から順に仮想アドレスを読む",
-    body: `<p>アクセス列は、CPUが読みたい仮想アドレスの並びです。1アクセスごとに、TLB、ページテーブル、物理フレームの状態が更新されます。</p>`,
+    body: `<p>アクセス列は、CPUが読みたい仮想アドレスの並びです。1アクセスごとに、TLB、ページテーブル、物理フレームの状態が更新されます。</p><ol><li>仮想アドレスをVPNとoffsetに分ける</li><li>TLBを見る</li><li>なければページテーブルを見る</li><li>メモリ上になければページフォルトとして読み込む</li></ol>`,
   },
   "tlb-table": {
     kicker: "TLB table",
     title: "小さいので外れることもある",
-    body: `<p>この模型ではTLBを3枠にしています。新しい変換を入れるときに空きがなければ、古い変換を1つ消します。</p><p>TLBから消えても、ページテーブルには残っている場合があります。</p>`,
+    body: `<p>この模型ではTLBを3枠にしています。新しい変換を入れるときに空きがなければ、古い変換を1つ消します。</p><div class="info-grid"><div class="info-mini-card"><strong>TLBヒット</strong><p>変換がTLBにあり、すぐ物理アドレスを作れます。</p></div><div class="info-mini-card"><strong>TLBミス</strong><p>TLBにはないので、ページテーブルへ確認しに行きます。</p></div></div><p>TLBから消えても、ページテーブルには残っている場合があります。</p>`,
   },
   "page-table": {
     kicker: "Page table",
     title: "仮想ページと物理フレームの対応",
-    body: `<p>ページテーブルは、仮想ページが物理フレームのどこにあるかを記録します。</p><p><code>valid</code> が0なら、そのページは今メモリ上にないのでページフォルトになります。</p>`,
+    body: `<p>ページテーブルは、仮想ページが物理フレームのどこにあるかを記録します。</p><ul><li><code>valid = 1</code>: そのページは物理メモリ上にあり、PFNを使えます。</li><li><code>valid = 0</code>: 今はメモリ上にないので、ページフォルトになります。</li></ul><p>ページフォルトになると、OSがディスク側から必要なページを読み込む、という流れになります。</p>`,
   },
   frames: {
     kicker: "Physical memory",
     title: "フレームにページが入る",
-    body: `<p>物理メモリはフレームに分かれます。この模型では4フレームだけなので、5ページ目を読み込むと古いページを追い出します。</p>`,
+    body: `<p>物理メモリはフレームに分かれます。この模型では4フレームだけなので、5ページ目を読み込むと古いページを追い出します。</p><p>フレームに入っているVPNを見ると、「どの仮想ページが今実メモリ上にいるか」が分かります。</p><p class="info-note">TLB、ページテーブル、フレームは同じものではありません。TLBは近道、ページテーブルは対応表、フレームは実際の置き場所です。</p>`,
   },
   log: {
     kicker: "ログ",

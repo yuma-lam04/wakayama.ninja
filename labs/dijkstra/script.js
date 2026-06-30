@@ -24,7 +24,7 @@ const INFO_CONTENT = {
   overview: {
     kicker: "最短路",
     title: "近い順に確定していく",
-    body: `<p>ダイクストラ法は、未確定の中で始点からの仮距離が最小の頂点を選びます。</p><p>選んだ頂点から出る辺を使って、他の頂点への距離を短くできるか調べます。重みが負でないグラフで使う方法です。</p>`,
+    body: `<p>ダイクストラ法は、始点から各頂点までの最短距離を、近い頂点から順に確定していく方法です。まだ確定していない頂点の中で、仮距離が一番小さいものを選びます。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">始点を0にする</span><span class="info-flow-arrow">→</span><span class="info-flow-step">一番近い未確定を選ぶ</span><span class="info-flow-arrow">→</span><span class="info-flow-step">隣を更新</span><span class="info-flow-arrow">→</span><span class="info-flow-step">確定済みにする</span></div></div><p>選んだ頂点から出る辺を使って、他の頂点への距離を短くできるか調べます。たとえばAからCが2、CからBが1なら、AからBへ直接4で行くより、A→C→Bの3が短いと分かります。</p><p class="info-note">この方法は、辺の重みが負でないグラフで使います。負の辺があると「一度確定した距離はもう短くならない」という前提が崩れます。</p>`,
   },
 };
 

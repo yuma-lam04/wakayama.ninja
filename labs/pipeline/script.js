@@ -11,32 +11,32 @@ const INFO_CONTENT = {
   fetch: {
     kicker: "F: Fetch",
     title: "命令を取ってくる段階",
-    body: `<p>フェッチは、次に実行する命令を命令メモリから取ってくる段階です。ここでは「何をする命令か」はまだ深く考えていません。</p><p>パイプラインでは、ある命令が次の段階へ進むと、後ろの命令をすぐフェッチできます。</p>`,
+    body: `<p>フェッチは、次に実行する命令を命令メモリから取ってくる段階です。ここでは「足し算か、分岐か」といった中身まではまだ深く見ません。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">PC</span><span class="info-flow-arrow">→</span><span class="info-flow-step">命令メモリ</span><span class="info-flow-arrow">→</span><span class="info-flow-step">命令レジスタ</span></div><p>PCは「次に読む命令の番地」です。フェッチが終わると、次のサイクルでは後続命令を読み始められます。</p></div><p>パイプラインで速くなるのは、1命令そのものの所要時間ではなく、複数命令をずらして同時に流せる点です。</p>`,
   },
   decode: {
     kicker: "D: Decode",
     title: "命令の意味を読む段階",
-    body: `<p>デコードでは、命令が足し算なのか、メモリアクセスなのか、分岐なのかを読みます。必要なレジスタもこのあたりで見ます。</p><p>後ろの命令が前の命令の結果を使う場合、この段階から「待つ必要がありそう」と分かってきます。</p>`,
+    body: `<p>デコードでは、命令の種類と、読むレジスタ・書くレジスタを確認します。命令を日本語にすると「R2とR3を読んで、結果をR1へ書く」のような読み方になります。</p><div class="info-grid"><div class="info-mini-card"><strong>読むもの</strong><p>入力に使うレジスタや即値を決めます。</p></div><div class="info-mini-card"><strong>書くもの</strong><p>最後に結果を戻すレジスタを決めます。</p></div></div><p>後ろの命令が前の命令の結果を使う場合、この段階でデータ依存が見えてきます。</p>`,
   },
   execute: {
     kicker: "E: Execute",
     title: "計算や判定をする段階",
-    body: `<p>実行では、ALUで計算したり、分岐するかどうかを判定したりします。</p><p>授業資料のパイプライン図では、この段階の結果を後ろの命令へ直接渡す工夫としてフォワーディングが出てきます。</p>`,
+    body: `<p>実行では、ALUで計算したり、分岐条件を判定したりします。足し算・引き算ならここで結果が作られます。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">入力A</span><span class="info-flow-step">入力B</span><span class="info-flow-arrow">→</span><span class="info-flow-step">ALU</span><span class="info-flow-arrow">→</span><span class="info-flow-step">結果</span></div></div><p>結果がこの段階で作られるなら、後ろの命令へ先に渡せる可能性があります。それがフォワーディングです。</p>`,
   },
   writeback: {
     kicker: "W: Write back",
     title: "結果を書き戻す段階",
-    body: `<p>書き戻しでは、計算結果をレジスタへ保存します。後ろの命令がこの値を必要としている場合、ここまで待つと遅くなります。</p><p>フォワーディングを使うと、書き戻しを待たずに途中の結果を渡せる場合があります。</p>`,
+    body: `<p>書き戻しでは、計算結果やメモリから読んだ値をレジスタへ保存します。ここで初めて、後続命令が通常のレジスタ読み出しでその値を使えるようになります。</p><p>後ろの命令がこの値をすぐ必要としている場合、書き戻しまで待つとパイプラインが止まります。</p><p class="info-note">見るポイント: Wが遅れているほど、依存している後続命令は待たされやすくなります。</p>`,
   },
   forwarding: {
     kicker: "データハザード対策",
     title: "結果を先に横流しする",
-    body: `<p>フォワーディングは、前の命令の計算結果を、レジスタへ書き戻す前に後ろの命令へ渡す仕組みです。</p><p><code>R1 = R2 + R3</code> の直後に <code>R4 = R1 + R5</code> が来ると、後ろの命令は <code>R1</code> を待ちます。フォワーディングがあると、待ち時間を短くできます。</p>`,
+    body: `<p>フォワーディングは、前の命令の計算結果を、レジスタへ書き戻す前に後ろの命令へ渡す仕組みです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">I1: EでR1を作る</span><span class="info-flow-arrow">↘</span><span class="info-flow-step">I2: EでR1を使う</span></div><p><code>R1 = R2 + R3</code> の直後に <code>R4 = R1 + R5</code> が来ると、I2はR1を必要とします。通常のレジスタ読み出しだけならWまで待ちますが、フォワーディングならEの結果を直接使えます。</p></div><p>ただし、すべての依存を消せるわけではありません。ロード命令のように結果が遅く出る命令では停止が残ることがあります。</p>`,
   },
   timeline: {
     kicker: "サイクル表",
     title: "横方向が時間、縦方向が命令",
-    body: `<p>表の横方向はサイクルです。縦方向には命令が並びます。各マスの <code>F</code>、<code>D</code>、<code>E</code>、<code>W</code> は、そのサイクルで命令がどの段階にいるかを表します。</p><p>理想的には斜めにきれいに流れます。停止や破棄が出ると、パイプラインが詰まったり、読み込んだ命令を捨てたりしています。</p>`,
+    body: `<p>表の横方向はサイクル、縦方向は命令です。各マスの <code>F</code>、<code>D</code>、<code>E</code>、<code>W</code> は、そのサイクルで命令がどの段階にいるかを表します。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">斜めに並ぶ</span><span class="info-flow-arrow">=</span><span class="info-flow-step">順調に流れる</span><span class="info-flow-step">停止</span><span class="info-flow-arrow">=</span><span class="info-flow-step">詰まり</span></div></div><p>理想的には斜めにきれいに流れます。停止はデータ待ち、破棄は分岐予測外れなどで、すでに読み始めた命令を使えなくなった状態です。</p>`,
   },
 };
 
