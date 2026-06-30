@@ -163,6 +163,12 @@
   background: #fff9ec;
 }
 
+.bucket-row.is-probe .bucket-index,
+.bucket-row.is-probe .bucket-slot {
+  border-color: #2b7a9e;
+  background: #eef8fb;
+}
+
 .key-chip {
   display: inline-grid;
   place-items: center;
@@ -207,7 +213,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin: 0;
 }
@@ -245,12 +251,19 @@
 .sequence-chip {
   display: inline-grid;
   place-items: center;
+  gap: 0.1rem;
   min-height: 2.2rem;
   padding: 0.25rem 0.7rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
   background: var(--wa-bg);
   color: var(--wa-ink);
+  font-weight: 700;
+}
+
+.sequence-chip small {
+  color: var(--wa-gray);
+  font-size: 0.68rem;
   font-weight: 700;
 }
 

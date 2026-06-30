@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>文字列照合 | labs.wakayama.ninja</title>
-  <meta name="description" content="KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。">
+  <meta name="description" content="力任せ法、KMP法、BM法で、テキストとパターンの比較回数がどう変わるかを見る可視化です。">
   <meta property="og:title" content="文字列照合 | labs.wakayama.ninja">
-  <meta property="og:description" content="失敗関数と不一致文字規則で、パターンをどれだけずらすかを追います。">
+  <meta property="og:description" content="力任せ法、失敗関数、不一致文字規則で、パターンをどれだけずらすかを追います。">
   <meta property="og:url" content="https://labs.wakayama.ninja/string-matching">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
@@ -25,7 +25,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "文字列照合",
-    "description": "KMP法とBM法で、テキストとパターンの比較回数がどう減るかを見る可視化です。",
+    "description": "力任せ法、KMP法、BM法で、テキストとパターンの比較回数がどう変わるかを見る可視化です。",
     "url": "https://labs.wakayama.ninja/string-matching",
     "isPartOf": {
       "@type": "WebSite",
@@ -89,7 +89,8 @@
 
     <section class="control-panel" aria-label="操作">
       <div class="mode-group" role="group" aria-label="照合方法">
-        <button class="mode-button is-active" type="button" data-mode="kmp">KMP法</button>
+        <button class="mode-button is-active" type="button" data-mode="brute">力任せ法</button>
+        <button class="mode-button" type="button" data-mode="kmp">KMP法</button>
         <button class="mode-button" type="button" data-mode="bm">BM法</button>
       </div>
       <div class="step-controls" aria-label="再生操作">
@@ -129,12 +130,14 @@
     <section class="table-panel" aria-label="補助表">
       <div class="panel-title-row">
         <h2 class="section-title" id="helperTitle">失敗関数</h2>
+        <button class="info-button" id="helperInfoButton" type="button" data-info="failure" aria-label="補助表の説明を開く">?</button>
       </div>
       <div class="helper-table" id="helperTable"></div>
     </section>
 
     <section class="notes-panel" aria-label="眺め方">
       <h2 class="section-title">眺め方</h2>
+      <p><span class="inline-token">力任せ法</span> は、不一致になるたびにパターンを1文字だけ右へずらします。</p>
       <p><span class="inline-token">KMP</span> は、パターンの先頭と末尾がどれだけ重なっているかを使って戻り先を決めます。</p>
       <p><span class="inline-token">BM</span> は、右から比較し、不一致になったテキスト側の文字を使って大きくずらします。</p>
     </section>

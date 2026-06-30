@@ -1,11 +1,11 @@
 const NODES = ["A", "B", "C", "D", "E", "F"];
 const POSITIONS = {
-  A: { x: 12, y: 50 },
-  B: { x: 34, y: 26 },
-  C: { x: 34, y: 72 },
-  D: { x: 58, y: 36 },
-  E: { x: 72, y: 72 },
-  F: { x: 90, y: 48 },
+  A: { x: 80, y: 180 },
+  B: { x: 230, y: 80 },
+  C: { x: 230, y: 280 },
+  D: { x: 420, y: 120 },
+  E: { x: 520, y: 280 },
+  F: { x: 650, y: 180 },
 };
 
 const EDGES = [
@@ -106,20 +106,20 @@ function renderGraph(step) {
     const active = step.activeEdges.includes(`${a}-${b}`);
     const mx = (pa.x + pb.x) / 2;
     const my = (pa.y + pb.y) / 2;
-    return `<line class="edge-line${active ? " is-active" : ""}" x1="${pa.x}%" y1="${pa.y}%" x2="${pb.x}%" y2="${pb.y}%"></line><text class="edge-label" x="${mx}%" y="${my}%">${weight}</text>`;
+    return `<line class="edge-line${active ? " is-active" : ""}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"></line><text class="edge-label" x="${mx}" y="${my - 8}">${weight}</text>`;
   }).join("");
 
   const nodeSvg = NODES.map((node) => {
     const pos = POSITIONS[node];
-    const distanceY = Math.min(pos.y + 8, 96);
+    const distanceY = pos.y + 42;
     const classes = ["node-circle"];
     if (step.settled.includes(node)) classes.push("is-settled");
     if (node === step.current) classes.push("is-current");
     if (!step.settled.includes(node) && step.dist[node] !== Infinity) classes.push("is-frontier");
-    return `<g><circle class="${classes.join(" ")}" cx="${pos.x}%" cy="${pos.y}%" r="23"></circle><text class="node-text" x="${pos.x}%" y="${pos.y}%">${node}</text><text class="node-distance" x="${pos.x}%" y="${distanceY}%">${formatDistance(step.dist[node])}</text></g>`;
+    return `<g><circle class="${classes.join(" ")}" cx="${pos.x}" cy="${pos.y}" r="24"></circle><text class="node-text" x="${pos.x}" y="${pos.y}">${node}</text><text class="node-distance" x="${pos.x}" y="${distanceY}">${formatDistance(step.dist[node])}</text></g>`;
   }).join("");
 
-  els.graphWrap.innerHTML = `<svg class="graph-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${edgeSvg}${nodeSvg}</svg>`;
+  els.graphWrap.innerHTML = `<svg class="graph-svg" viewBox="0 0 730 360" preserveAspectRatio="xMidYMid meet">${edgeSvg}${nodeSvg}</svg>`;
 }
 
 function renderDistanceTable(step) {

@@ -95,7 +95,7 @@
       </div>
       <div class="step-controls" aria-label="再生操作">
         <button class="btn-ghost" id="resetButton" type="button">リセット</button>
-        <button class="btn-secondary" id="stepButton" type="button">1キー進める</button>
+        <button class="btn-secondary" id="stepButton" type="button">1ステップ進める</button>
         <button class="btn-primary" id="playButton" type="button">再生</button>
       </div>
     </section>
@@ -111,13 +111,17 @@
       <aside class="status-panel" aria-label="現在のキー">
         <div class="key-readout">
           <span>キー</span>
-          <strong id="keyValue">Kamma</strong>
+          <strong id="keyValue">mikan</strong>
         </div>
         <p class="status-text" id="statusText"></p>
         <dl class="metrics">
           <div>
+            <dt>文字コード合計</dt>
+            <dd id="sumValue">368</dd>
+          </div>
+          <div>
             <dt>ハッシュ値</dt>
-            <dd id="hashValue">3</dd>
+            <dd id="hashValue">4</dd>
           </div>
           <div>
             <dt>比較/探索</dt>

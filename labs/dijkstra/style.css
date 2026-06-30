@@ -147,6 +147,11 @@
   fill: var(--wa-ink);
   font-size: 13px;
   font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--wa-bg);
+  stroke-linejoin: round;
+  stroke-width: 5px;
+  text-anchor: middle;
 }
 
 .node-circle {

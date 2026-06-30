@@ -1,5 +1,5 @@
 const SIZE = 7;
-const KEYS = ["Kamma", "Fujiwara", "Omura", "Komatsu", "Sugama", "Shima", "Aoki"];
+const KEYS = ["mikan", "ume", "kaki", "nashi", "yuzu", "sakura", "koya"];
 
 const INFO_CONTENT = {
   overview: {
@@ -17,90 +17,201 @@ const state = {
 
 const els = {};
 
-function hashKey(key) {
-  return [...key].reduce((sum, char) => sum + char.toUpperCase().charCodeAt(0), 0) % SIZE;
+function codeSum(key) {
+  return [...key].reduce((sum, char) => sum + char.toUpperCase().charCodeAt(0), 0);
 }
 
-function simulate() {
+function hashKey(key) {
+  return codeSum(key) % SIZE;
+}
+
+function cloneTable(table) {
+  return table.map((bucket) => bucket.map((item) => ({ ...item })));
+}
+
+function makeAction({
+  phase,
+  key,
+  keyIndex,
+  table,
+  focus,
+  probeIndex = null,
+  collisions,
+  probes,
+  log,
+}) {
+  return {
+    phase,
+    key,
+    keyIndex,
+    table: cloneTable(table),
+    focus,
+    probeIndex,
+    collisions,
+    probes,
+    sum: codeSum(key),
+    home: hashKey(key),
+    log,
+  };
+}
+
+function buildSteps() {
   const table = Array.from({ length: SIZE }, () => []);
+  const steps = [];
   const logs = [];
   let collisions = 0;
   let probes = 0;
 
-  KEYS.slice(0, state.step + 1).forEach((key) => {
-    const home = hashKey(key);
+  KEYS.forEach((key, keyIndex) => {
+    const sum = codeSum(key);
+    const home = sum % SIZE;
+    logs.push(`${key}: ${sum} mod ${SIZE} = ${home} を計算。`);
+    steps.push(makeAction({
+      phase: "calc",
+      key,
+      keyIndex,
+      table,
+      focus: home,
+      collisions,
+      probes,
+      log: logs.at(-1),
+    }));
+
     if (state.mode === "chain") {
       const collided = table[home].length > 0;
       if (collided) collisions += 1;
-      table[home].push({ key, home, collided });
       logs.push(collided
-        ? `${key}: 位置 ${home} は使用中なので、同じ位置のリストにつなぐ。`
+        ? `${key}: 位置 ${home} は使用中なので、この場所のリストにつなぐ。`
         : `${key}: 位置 ${home} が空なので、そのまま入れる。`);
+      steps.push(makeAction({
+        phase: collided ? "collision" : "check",
+        key,
+        keyIndex,
+        table,
+        focus: home,
+        collisions,
+        probes,
+        log: logs.at(-1),
+      }));
+      table[home].push({ key, home, collided });
+      logs.push(`${key}: 位置 ${home} に登録した。`);
+      steps.push(makeAction({
+        phase: "insert",
+        key,
+        keyIndex,
+        table,
+        focus: home,
+        collisions,
+        probes,
+        log: logs.at(-1),
+      }));
       return;
     }
 
     let index = home;
     let scanned = 0;
     while (table[index].length > 0) {
-      collisions += scanned === 0 ? 1 : 0;
+      if (scanned === 0) collisions += 1;
       probes += 1;
+      logs.push(`${key}: 位置 ${index} は埋まっている。右隣を調べる。`);
+      steps.push(makeAction({
+        phase: "probe",
+        key,
+        keyIndex,
+        table,
+        focus: home,
+        probeIndex: index,
+        collisions,
+        probes,
+        log: logs.at(-1),
+      }));
       scanned += 1;
       index = (index + 1) % SIZE;
     }
-    table[index].push({ key, home, collided: index !== home });
-    logs.push(index === home
+
+    probes += scanned > 0 ? 1 : 0;
+    logs.push(scanned === 0
       ? `${key}: 位置 ${home} が空なので、そのまま入れる。`
-      : `${key}: 位置 ${home} が埋まっているため、${scanned} 個右の位置 ${index} に入れる。`);
+      : `${key}: 位置 ${index} が空。${scanned} 個分ずれてここに入れる。`);
+    steps.push(makeAction({
+      phase: scanned > 0 ? "probe-empty" : "check",
+      key,
+      keyIndex,
+      table,
+      focus: home,
+      probeIndex: index,
+      collisions,
+      probes,
+      log: logs.at(-1),
+    }));
+
+    table[index].push({ key, home, collided: index !== home });
+    logs.push(`${key}: 位置 ${index} に登録した。`);
+    steps.push(makeAction({
+      phase: "insert",
+      key,
+      keyIndex,
+      table,
+      focus: home,
+      probeIndex: index,
+      collisions,
+      probes,
+      log: logs.at(-1),
+    }));
   });
 
-  return { table, logs, collisions, probes };
+  return steps.map((step, index) => ({
+    ...step,
+    logs: logs.slice(0, index + 1),
+  }));
 }
 
-function renderTable(result) {
-  const currentKey = KEYS[state.step];
-  const currentHome = hashKey(currentKey);
-
-  els.bucketTable.innerHTML = result.table.map((bucket, index) => {
-    const rowClass = index === currentHome ? "bucket-row is-current" : "bucket-row";
+function renderTable(step) {
+  els.bucketTable.innerHTML = step.table.map((bucket, index) => {
+    const classes = ["bucket-row"];
+    if (index === step.focus) classes.push("is-current");
+    if (index === step.probeIndex) classes.push("is-probe");
     const content = bucket.length
       ? bucket.map((item) => `<span class="key-chip${item.collided ? " is-collision" : ""}">${item.key}</span>`).join("")
       : `<span class="key-empty">空</span>`;
-    return `<div class="${rowClass}"><div class="bucket-index">${index}</div><div class="bucket-slot">${content}</div></div>`;
+    return `<div class="${classes.join(" ")}"><div class="bucket-index">${index}</div><div class="bucket-slot">${content}</div></div>`;
   }).join("");
 }
 
-function renderSequence() {
+function isKeyInserted(step, key) {
+  return step.table.some((bucket) => bucket.some((item) => item.key === key));
+}
+
+function renderSequence(step) {
   els.keySequence.innerHTML = KEYS.map((key, index) => {
     const classes = ["sequence-chip"];
-    if (index < state.step) classes.push("is-done");
-    if (index === state.step) classes.push("is-current");
-    return `<span class="${classes.join(" ")}">${key}</span>`;
+    if (isKeyInserted(step, key)) classes.push("is-done");
+    if (index === step.keyIndex) classes.push("is-current");
+    return `<span class="${classes.join(" ")}">${key}<small>${codeSum(key)} mod ${SIZE} = ${hashKey(key)}</small></span>`;
   }).join("");
 }
 
-function renderStatus(result) {
-  const key = KEYS[state.step];
-  const home = hashKey(key);
-  els.keyValue.textContent = key;
-  els.hashValue.textContent = String(home);
-  els.probeValue.textContent = String(result.probes);
-  els.collisionValue.textContent = String(result.collisions);
-  els.statusText.textContent = state.mode === "chain"
-    ? `${key} のハッシュ値は ${home} です。衝突した場合は同じ位置にリストとしてつなぎます。`
-    : `${key} のハッシュ値は ${home} です。衝突した場合は右隣へ空きを探します。`;
+function renderStatus(step) {
+  els.keyValue.textContent = step.key;
+  els.sumValue.textContent = String(step.sum);
+  els.hashValue.textContent = String(step.home);
+  els.probeValue.textContent = String(step.probes);
+  els.collisionValue.textContent = String(step.collisions);
+  els.statusText.textContent = step.log;
 }
 
-function renderLog(result) {
-  els.eventLog.innerHTML = result.logs.map((log) => `<li>${log}</li>`).join("");
+function renderLog(step) {
+  els.eventLog.innerHTML = step.logs.map((log) => `<li>${log}</li>`).join("");
 }
 
 function render() {
-  const result = simulate();
-  renderTable(result);
-  renderSequence();
-  renderStatus(result);
-  renderLog(result);
-  els.stepButton.disabled = state.step >= KEYS.length - 1;
+  const steps = buildSteps();
+  const step = steps[state.step] || steps[steps.length - 1];
+  renderTable(step);
+  renderSequence(step);
+  renderStatus(step);
+  renderLog(step);
+  els.stepButton.disabled = state.step >= steps.length - 1;
   els.playButton.textContent = state.timer ? "停止" : "再生";
 }
 
@@ -115,7 +226,8 @@ function setMode(mode) {
 }
 
 function stepForward() {
-  if (state.step < KEYS.length - 1) {
+  const steps = buildSteps();
+  if (state.step < steps.length - 1) {
     state.step += 1;
     render();
   } else {
@@ -137,13 +249,13 @@ function togglePlay() {
   }
 
   state.timer = window.setInterval(() => {
-    if (state.step >= KEYS.length - 1) {
+    if (state.step >= buildSteps().length - 1) {
       stopTimer();
       render();
       return;
     }
     stepForward();
-  }, 950);
+  }, 850);
   render();
 }
 
@@ -169,6 +281,7 @@ function closeInfo() {
 function bind() {
   els.bucketTable = document.getElementById("bucketTable");
   els.keyValue = document.getElementById("keyValue");
+  els.sumValue = document.getElementById("sumValue");
   els.hashValue = document.getElementById("hashValue");
   els.probeValue = document.getElementById("probeValue");
   els.collisionValue = document.getElementById("collisionValue");

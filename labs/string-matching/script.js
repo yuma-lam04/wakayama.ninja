@@ -4,13 +4,23 @@ const PATTERN = "BABAAB";
 const INFO_CONTENT = {
   overview: {
     kicker: "文字列照合",
-    title: "失敗した比較を捨てずに使う",
+    title: "失敗した比較を次に生かす",
     body: `<p>単純な照合では、不一致になるたびにパターンを1文字だけ右へずらします。</p><p>KMP法はパターン内の一致情報、BM法は不一致になったテキスト側の文字を使い、試す必要のない位置を飛ばします。</p>`,
+  },
+  failure: {
+    kicker: "KMP法",
+    title: "失敗関数",
+    body: `<p>失敗関数は、パターンの先頭と末尾がどれだけ同じ形で重なっているかを記録します。</p><p>途中まで一致したあとに不一致になったとき、最初から比べ直さず、まだ使える一致部分を残して比較を続けます。</p>`,
+  },
+  badchar: {
+    kicker: "BM法",
+    title: "不一致文字表",
+    body: `<p>不一致文字表は、パターン内で各文字が最後に現れる位置を記録します。</p><p>右から比較して不一致になったとき、そのテキスト文字がパターン内のどこにあるかを使って、ずらし幅を決めます。</p>`,
   },
 };
 
 const state = {
-  mode: "kmp",
+  mode: "brute",
   step: 0,
   timer: null,
 };
@@ -38,6 +48,55 @@ function buildLastOccurrence() {
   return table;
 }
 
+function finishStep(mode, shift, comparisons, log) {
+  return {
+    mode,
+    shift,
+    textIndex: shift + PATTERN.length - 1,
+    patternIndex: PATTERN.length - 1,
+    comparisons,
+    match: true,
+    found: true,
+    log,
+  };
+}
+
+function simulateBrute() {
+  const steps = [];
+  let comparisons = 0;
+
+  for (let shift = 0; shift <= TEXT.length - PATTERN.length; shift += 1) {
+    let found = true;
+    for (let j = 0; j < PATTERN.length; j += 1) {
+      comparisons += 1;
+      const textIndex = shift + j;
+      const match = TEXT[textIndex] === PATTERN[j];
+      steps.push({
+        mode: "brute",
+        shift,
+        textIndex,
+        patternIndex: j,
+        comparisons,
+        match,
+        found: false,
+        log: match
+          ? `位置 ${shift}: text[${textIndex}] と pattern[${j}] は ${TEXT[textIndex]} で一致。`
+          : `位置 ${shift}: text[${textIndex}] は ${TEXT[textIndex]}、pattern[${j}] は ${PATTERN[j]} で不一致。1文字右へずらす。`,
+      });
+      if (!match) {
+        found = false;
+        break;
+      }
+    }
+    if (found) {
+      steps.push(finishStep("brute", shift, comparisons, `位置 ${shift} でパターン全体が一致。`));
+      break;
+    }
+  }
+
+  return steps;
+}
+
 function simulateKmp() {
   const fail = buildFailure();
   const steps = [];
@@ -56,15 +115,19 @@ function simulateKmp() {
       patternIndex: j,
       comparisons,
       match,
+      found: false,
       log: match
         ? `text[${i}] と pattern[${j}] は ${TEXT[i]} で一致。`
-        : `text[${i}] は ${TEXT[i]}、pattern[${j}] は ${PATTERN[j]} で不一致。`,
+        : `text[${i}] は ${TEXT[i]}、pattern[${j}] は ${PATTERN[j]} で不一致。失敗関数で戻り先を決める。`,
     });
 
     if (match) {
       i += 1;
       j += 1;
-      if (j === PATTERN.length) break;
+      if (j === PATTERN.length) {
+        steps.push(finishStep("kmp", shift, comparisons, `位置 ${shift} でパターン全体が一致。`));
+        break;
+      }
     } else if (j > 0) {
       j = fail[j - 1];
     } else {
@@ -94,9 +157,10 @@ function simulateBm() {
         patternIndex: j,
         comparisons,
         match,
+        found: false,
         log: match
           ? `右から比較し、text[${textIndex}] と pattern[${j}] は ${TEXT[textIndex]} で一致。`
-          : `text[${textIndex}] の ${TEXT[textIndex]} が不一致。表を使ってずらす。`,
+          : `text[${textIndex}] の ${TEXT[textIndex]} が不一致。不一致文字表でずらし幅を決める。`,
       });
       if (!match) {
         shift += Math.max(1, j - (last[TEXT[textIndex]] ?? -1));
@@ -104,14 +168,23 @@ function simulateBm() {
       }
       j -= 1;
     }
-    if (j < 0) break;
+    if (j < 0) {
+      steps.push(finishStep("bm", shift, comparisons, `位置 ${shift} でパターン全体が一致。`));
+      break;
+    }
   }
 
   return steps;
 }
 
 function getSteps() {
-  return state.mode === "kmp" ? simulateKmp() : simulateBm();
+  if (state.mode === "brute") return simulateBrute();
+  if (state.mode === "kmp") return simulateKmp();
+  return simulateBm();
+}
+
+function isFoundIndex(step, index) {
+  return step.found && index >= step.shift && index < step.shift + PATTERN.length;
 }
 
 function renderBoard(step) {
@@ -121,13 +194,15 @@ function renderBoard(step) {
       return `<span class="char-cell is-empty"></span>`;
     }
     const classes = ["char-cell"];
-    if (index === step.textIndex) classes.push(step.match ? "is-match" : "is-mismatch");
+    if (isFoundIndex(step, index)) classes.push("is-found");
+    if (index === step.textIndex && !step.found) classes.push(step.match ? "is-match" : "is-mismatch");
     return `<span class="${classes.join(" ")}">${PATTERN[patternIndex]}</span>`;
   }).join("");
 
   const textCells = [...TEXT].map((char, index) => {
     const classes = ["char-cell"];
-    if (index === step.textIndex) classes.push(step.match ? "is-match" : "is-mismatch");
+    if (isFoundIndex(step, index)) classes.push("is-found");
+    if (index === step.textIndex && !step.found) classes.push(step.match ? "is-match" : "is-mismatch");
     return `<span class="${classes.join(" ")}">${char}</span>`;
   }).join("");
 
@@ -141,8 +216,18 @@ function renderBoard(step) {
 }
 
 function renderHelper() {
+  els.helperInfoButton.hidden = false;
+  if (state.mode === "brute") {
+    els.helperTitle.textContent = "補助表なし";
+    els.helperInfoButton.hidden = true;
+    els.helperTable.innerHTML = `<div class="helper-note">不一致なら、パターンを1文字だけ右へずらして最初から比較します。</div>`;
+    return;
+  }
+
   if (state.mode === "kmp") {
     els.helperTitle.textContent = "失敗関数";
+    els.helperInfoButton.dataset.info = "failure";
+    els.helperInfoButton.setAttribute("aria-label", "失敗関数の説明を開く");
     const fail = buildFailure();
     els.helperTable.innerHTML = [...PATTERN].map((char, index) => (
       `<div class="helper-cell"><span>${index}</span><strong>${char}</strong><span>${fail[index]}</span></div>`
@@ -151,6 +236,8 @@ function renderHelper() {
   }
 
   els.helperTitle.textContent = "不一致文字表";
+  els.helperInfoButton.dataset.info = "badchar";
+  els.helperInfoButton.setAttribute("aria-label", "不一致文字表の説明を開く");
   const last = buildLastOccurrence();
   els.helperTable.innerHTML = Object.entries(last).map(([char, index]) => (
     `<div class="helper-cell"><span>文字</span><strong>${char}</strong><span>最後 ${index}</span></div>`
@@ -160,7 +247,7 @@ function renderHelper() {
 function renderStatus(step) {
   els.compareValue.textContent = String(step.comparisons);
   els.shiftValue.textContent = String(step.shift);
-  els.patternIndexValue.textContent = String(step.patternIndex);
+  els.patternIndexValue.textContent = step.found ? "全体" : String(step.patternIndex);
   els.statusText.textContent = step.log;
 }
 
@@ -247,6 +334,7 @@ function closeInfo() {
 function bind() {
   els.matchBoard = document.getElementById("matchBoard");
   els.helperTitle = document.getElementById("helperTitle");
+  els.helperInfoButton = document.getElementById("helperInfoButton");
   els.helperTable = document.getElementById("helperTable");
   els.compareValue = document.getElementById("compareValue");
   els.shiftValue = document.getElementById("shiftValue");
