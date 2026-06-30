@@ -21,7 +21,7 @@
  * - 開始タグと終了タグの間を毎回まるごと置換するから、何回ビルドしても冪等。
  * - nav は active=KEY を見て、_partials/nav.html 内の <li data-key="KEY"> に
  *   class="nav-active" を付けてから埋め込む。KEYはハイフン可(例: mikan-calc)。
- * - SITES:cards は apps/top/sites.json を読んでカードHTMLを生成する。
+ * - SITES:cards は apps/sites.json を読んでカードHTMLを生成する。
  *
  * 使い方:
  *   node tools/build-partials.js                    # apps/ 全体 + shared/404.html

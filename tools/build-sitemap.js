@@ -2,7 +2,7 @@
 /**
  * build-sitemap.js
  *
- * apps/top/sites.json と labs/sites.json から公開済みサイトの sitemap.xml を生成する。
+ * apps/sites.json と labs/sites.json から公開済みサイトの sitemap.xml を生成する。
  */
 
 const fs = require("fs");
@@ -74,7 +74,7 @@ function loadJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
-const appEntries = buildEntries(loadSites(), SITE_ORIGIN, "/top");
+const appEntries = buildEntries(loadSites(), SITE_ORIGIN, "/");
 fs.writeFileSync(SITEMAP_PATH, renderSitemap(appEntries), "utf8");
 console.log(`build-sitemap: wrote ${path.relative(ROOT, SITEMAP_PATH)} (${appEntries.length} urls)`);
 

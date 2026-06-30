@@ -106,7 +106,7 @@ createFile(
     "isPartOf": {
       "@type": "WebSite",
       "name": "wakayama.ninja",
-      "url": "https://wakayama.ninja/top"
+      "url": "https://wakayama.ninja/"
     }
   }
   </script>
@@ -186,6 +186,6 @@ onReady(initPage);
 
 console.log("");
 console.log("next steps:");
-console.log(`  1. apps/top/sites.json に ${siteKey} のカードを追加`);
+console.log(`  1. apps/sites.json に ${siteKey} のカードを追加`);
 console.log("  2. 常設ナビに出したい場合だけ _partials/nav.html と _partials/footer.html を更新");
 console.log("  3. node tools/build-partials.js && node tools/build-sitemap.js で確認");

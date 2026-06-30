@@ -8,7 +8,7 @@
 
 | パス | 名前 | 概要 |
 |------|------|------|
-| [/top](https://wakayama.ninja/top) | トップ | サイトカード一覧 |
+| [/](https://wakayama.ninja/) | トップ | サイトカード一覧 |
 | [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
 | [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日替わりの和歌山おみくじ |
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問で和歌山県民度を判定 |
@@ -22,7 +22,7 @@
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
 | [/tech-zoo](https://wakayama.ninja/tech-zoo) | 技術観測所 | Wappalyzerに見つけてもらうための小さなWeb技術展示室 |
 
-`https://wakayama.ninja/` は nginx で `/top` にリダイレクトしています。
+`https://wakayama.ninja/` がトップページです。旧 `/top` は互換用に同じトップを表示します。
 
 ## 構成
 
@@ -69,9 +69,11 @@ python -m http.server 8000
 
 現在の公開対象は静的ファイルだけです。
 
+`/` を `/top` に転送する古い nginx 設定が残っている場合は、トップページをドメイン直下で表示するためにそのリダイレクトを外します。
+
 ## 開発メモ
 
-- `apps/top/sites.json` がトップページカードのソースです
+- `apps/sites.json` がトップページカードのソースです
 - `labs/sites.json` が labs トップページカードのソースです
 - `_partials/nav.html` が常設ナビゲーションリンクのソースです
 - `_partials/labsNav.html` が labs 側ナビゲーションリンクのソースです

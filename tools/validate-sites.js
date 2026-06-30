@@ -2,7 +2,7 @@
 /**
  * validate-sites.js
  *
- * apps/top/sites.json の形式をざっくり検証する。
+ * apps/sites.json の形式をざっくり検証する。
  *
  * 使い方:
  *   node tools/validate-sites.js
@@ -56,7 +56,7 @@ function fail(message) {
 }
 
 if (!fs.existsSync(SITES_JSON)) {
-  fail("apps/top/sites.json が見つかりません");
+  fail("apps/sites.json が見つかりません");
   process.exit();
 }
 

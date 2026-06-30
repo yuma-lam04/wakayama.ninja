@@ -4,7 +4,7 @@ const CATEGORY_LABELS = {
   vr: "VR",
 };
 
-const SITE_DATA_PATHS = ["../top/sites.json", "/top/sites.json", "/apps/top/sites.json"];
+const SITE_DATA_PATHS = ["../sites.json", "/sites.json", "/apps/sites.json"];
 const COUNTER_KEY = "wakayamaRetroTopCounter";
 const COUNTER_BASE_KEY = "wakayamaRetroTopCounterBase";
 const RETRO_ARCHIVE_NEWS = [

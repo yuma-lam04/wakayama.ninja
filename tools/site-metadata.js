@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SITES_JSON = path.join(ROOT, "apps", "top", "sites.json");
+const SITES_JSON = path.join(ROOT, "apps", "sites.json");
 const SITE_ORIGIN = "https://wakayama.ninja";
 const SITE_KEY_RE = /^[a-z0-9_-]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
