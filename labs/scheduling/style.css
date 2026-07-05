@@ -57,7 +57,7 @@
   min-height: 1.55rem;
   padding: 0 0.35rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .process-token {
@@ -130,7 +130,7 @@
 .mode-button.is-active {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .process-panel,
@@ -262,7 +262,7 @@
   place-items: center;
   min-height: 2.4rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -301,7 +301,7 @@
 .gantt-run.is-wait {
   border: 1px dashed var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .gantt-run.is-done {
@@ -428,7 +428,7 @@
   place-items: center;
   min-height: 2.4rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -462,7 +462,7 @@
 }
 
 .event-log li::marker {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 

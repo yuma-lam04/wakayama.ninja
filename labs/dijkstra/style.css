@@ -108,7 +108,7 @@
 .mode-button.is-active {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .dijkstra-layout {
@@ -290,7 +290,7 @@
   padding: 0 0.35rem;
   border-radius: 6px;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -305,7 +305,7 @@
 }
 
 .event-log li::marker {
-  color: var(--wa-orange);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 

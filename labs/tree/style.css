@@ -35,7 +35,7 @@
 }
 
 .lesson-kicker {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
   font-size: 0.85rem;
 }
@@ -341,7 +341,7 @@
   border: 1px solid rgba(255, 153, 0, 0.2);
   border-radius: 999px;
   background: var(--wa-white);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1;
@@ -446,7 +446,7 @@
 
 .tree-node.is-visited {
   background: var(--wa-sea-light);
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .tree-node.is-current {

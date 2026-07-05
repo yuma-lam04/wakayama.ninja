@@ -203,17 +203,17 @@
 
 .tag-male {
   background-color: var(--wa-sea-light);
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .tag-female {
   background-color: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .tag-status {
   background-color: var(--wa-green-light);
-  color: var(--wa-green);
+  color: var(--wa-green-text);
 }
 
 .tag-passed {
@@ -246,7 +246,7 @@
   display: inline-block;
   font-family: inherit;
   font-size: 0.85rem;
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
   background: none;
   border: 1px solid var(--wa-sea);
   border-radius: 4px;

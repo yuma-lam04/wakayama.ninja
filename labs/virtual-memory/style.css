@@ -75,7 +75,7 @@
   min-height: 1.55rem;
   padding: 0 0.35rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .concept-card h2 {
@@ -145,7 +145,7 @@
 .mode-button.is-active {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .address-panel,
@@ -192,7 +192,7 @@
 .address-chip.is-current {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   outline: 3px solid var(--wa-orange-light);
   outline-offset: 2px;
 }
@@ -346,7 +346,7 @@
   place-items: center;
   min-height: 2.4rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -412,7 +412,7 @@
 }
 
 .access-log li::marker {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 

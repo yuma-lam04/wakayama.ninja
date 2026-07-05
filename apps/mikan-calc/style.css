@@ -121,7 +121,7 @@ main {
 }
 
 .key--op {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .key--util {
@@ -130,7 +130,7 @@ main {
 
 .key--eq {
   background-color: var(--wa-orange);
-  color: var(--wa-white);
+  color: var(--wa-ink);
   border-color: var(--wa-orange);
   grid-column: span 2;
 }

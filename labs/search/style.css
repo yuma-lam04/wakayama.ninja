@@ -268,12 +268,12 @@ main {
 
 .tree-node.is-visited {
   background: var(--wa-sea-light);
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .tree-node.is-current {
   background: var(--wa-orange);
-  color: var(--wa-white);
+  color: var(--wa-ink);
   transform: translate(-50%, -50%) scale(1.04);
   box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.24);
 }
@@ -343,7 +343,7 @@ main {
 
 .sudoku-cell.is-backtrack {
   background: var(--wa-sea-light);
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .maze-cell,
@@ -590,7 +590,7 @@ main {
 }
 
 .range-field strong {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .stat-grid {
@@ -641,7 +641,7 @@ main {
   border: 1px solid rgba(255, 153, 0, 0.24);
   border-radius: 4px;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.2;

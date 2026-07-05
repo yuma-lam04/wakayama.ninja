@@ -27,6 +27,10 @@
   --wa-bg: #F7F5F0;
   --wa-white: #FFFFFF;
 
+  --wa-orange-text: #A05F00;  /* 白背景で 5.1:1 */
+  --wa-green-text: #40704F;   /* --wa-green-light 背景で 4.9:1 */
+  --wa-sea-text: #256A8A;     /* --wa-sea-light 背景で 5.2:1 */
+
   --wa-text-body: 0.95rem;
   --wa-text-meta: 0.85rem;
   --wa-leading-body: 1.8;
@@ -108,7 +112,7 @@ body.modal-open {
   min-height: 2.75rem;
   padding: 0.7rem 2.5rem;
   background-color: var(--wa-orange);
-  color: var(--wa-white);
+  color: var(--wa-ink);
   border: none;
   border-radius: 6px;
   font-size: 1rem;
@@ -129,7 +133,7 @@ body.modal-open {
   min-height: 2.75rem;
   padding: 0.7rem 1.6rem;
   background: var(--wa-white);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   border: 1px solid var(--wa-orange);
   border-radius: 6px;
   font-size: 1rem;
@@ -162,7 +166,7 @@ body.modal-open {
 
 .btn-ghost:hover:not(:disabled) {
   border-color: var(--wa-orange);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .btn-ghost:disabled {
@@ -195,7 +199,7 @@ body.modal-open {
   border: 1px solid var(--wa-gray-light);
   border-radius: 999px;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 700;
@@ -319,7 +323,7 @@ body.modal-open {
 }
 
 .info-modal-close:hover {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 /* ========== Global Nav (Hamburger) ========== */
@@ -455,7 +459,7 @@ body.modal-open {
 }
 
 .nav-active a {
-  color: var(--wa-orange);
+  color: var(--wa-orange-text);
   font-weight: 700;
   border-left: 3px solid var(--wa-orange);
   padding-left: calc(0.75rem - 3px);
@@ -565,17 +569,17 @@ body.modal-open {
 
 .card-meta-chip--joke {
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .card-meta-chip--education {
   background: var(--wa-green-light);
-  color: var(--wa-green);
+  color: var(--wa-green-text);
 }
 
 .card-meta-chip--vr {
   background: var(--wa-sea-light);
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .card-meta-date {
@@ -587,7 +591,7 @@ body.modal-open {
 
 .global-footer {
   background-color: var(--wa-orange);
-  color: var(--wa-white);
+  color: var(--wa-ink);
   padding: 2rem 1.25rem 1.5rem;
   text-align: center;
 }
@@ -602,7 +606,7 @@ body.modal-open {
 }
 
 .footer-top a {
-  color: var(--wa-white);
+  color: var(--wa-ink);
   text-decoration: none;
   font-size: 0.9rem;
 }
