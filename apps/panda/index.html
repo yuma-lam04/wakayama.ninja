@@ -54,7 +54,7 @@
       <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
       <ul class="nav-links">
         <li data-key="top"><a href="/">トップ</a></li>
-        <li data-key="panda" class="nav-active"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="panda" class="nav-active"><a aria-current="page" href="/panda">パンダチェッカー</a></li>
         <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
         <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
         <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
@@ -103,6 +103,12 @@
           <span class="counter-label">パンダがいない日数</span>
           <span class="counter-value" id="daysAbsent">--</span>
           <span class="counter-sub">日</span>
+        </div>
+      </div>
+      <div class="counter-ratio" aria-hidden="true">
+        <div class="counter-ratio-bar">
+          <span class="counter-ratio-present" id="ratioPresent"></span>
+          <span class="counter-ratio-absent" id="ratioAbsent"></span>
         </div>
       </div>
       <p class="counter-note" id="counterNote"></p>

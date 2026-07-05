@@ -125,8 +125,11 @@ function renderCardMeta(site, getLabel = getCategoryLabel) {
  */
 function applyActive(html, activeKey) {
   if (!activeKey) return html;
-  const re = new RegExp(`<li data-key="${activeKey}"`, "g");
-  return html.replace(re, `<li data-key="${activeKey}" class="nav-active"`);
+  const re = new RegExp(`<li data-key="${activeKey}"([^>]*)>(\\s*)<a `, "g");
+  return html.replace(
+    re,
+    `<li data-key="${activeKey}"$1 class="nav-active">$2<a aria-current="page" `
+  );
 }
 
 /**

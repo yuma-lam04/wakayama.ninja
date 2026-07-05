@@ -463,10 +463,10 @@ body.modal-open {
 }
 
 .nav-active a {
-  color: var(--wa-orange-text);
+  color: var(--wa-ink);
   font-weight: 700;
-  border-left: 3px solid var(--wa-orange);
-  padding-left: calc(0.75rem - 3px);
+  width: fit-content;
+  background-image: linear-gradient(transparent 58%, var(--wa-orange-light) 58%);
 }
 
 /* ========== Site Label (Brand) ========== */
