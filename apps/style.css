@@ -41,7 +41,7 @@
   border-color: var(--wa-orange);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .site-filter {
     justify-content: stretch;
   }

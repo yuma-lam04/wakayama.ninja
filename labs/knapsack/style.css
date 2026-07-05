@@ -339,7 +339,7 @@
   --info-modal-width: min(42rem, 100%);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .workspace-grid,
   .result-panel {
     grid-template-columns: 1fr;

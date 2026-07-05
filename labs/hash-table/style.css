@@ -309,7 +309,7 @@
   --info-modal-width: min(34rem, 100%);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .control-panel,
   .hash-layout {
     grid-template-columns: 1fr;
@@ -320,7 +320,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .bucket-row {
     grid-template-columns: 3.8rem minmax(0, 1fr);
   }

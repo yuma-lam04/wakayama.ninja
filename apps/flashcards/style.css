@@ -606,7 +606,7 @@ select:focus {
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .flashcard-app {
     padding-top: 4rem;
   }

@@ -271,7 +271,7 @@
 
 /* ========== Responsive ========== */
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .count-number {
     font-size: 3.5rem;
   }
