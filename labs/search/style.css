@@ -654,83 +654,10 @@ main {
   color: var(--wa-white);
 }
 
-.info-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-}
-
-.info-modal.hidden {
-  display: none;
-}
-
-.info-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(26, 26, 26, 0.42);
-}
-
+/* モーダル骨格は shared.css に共通化。ここでは幅のみサイト固有で広げる。 */
 .info-modal-panel {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  z-index: 1;
-  width: min(100%, 54rem);
-  max-height: min(88vh, 46rem);
-  overflow: hidden;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 8px;
-  background: var(--wa-white);
-  box-shadow: 0 20px 44px rgba(26, 26, 26, 0.18);
-}
-
-.info-modal-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  border-bottom: 1px solid var(--wa-gray-light);
-  background: var(--wa-white);
-  padding: 1.35rem 3.8rem 1rem 1.35rem;
-}
-
-.info-modal-kicker {
-  margin: 0 0 0.35rem;
-  color: var(--wa-orange-dark);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.info-modal-panel h2 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.info-modal-body {
-  display: grid;
-  gap: 0.85rem;
-  min-height: 0;
-  overflow: auto;
-  padding: 1.2rem 1.35rem 1.35rem;
-  color: var(--wa-ink-light);
-  font-size: 0.92rem;
-}
-
-.info-modal-body h3 {
-  margin: 0 0 0.25rem;
-  color: var(--wa-ink);
-  font-size: 0.95rem;
-}
-
-.info-modal-body p,
-.info-modal-body ul {
-  margin: 0;
-}
-
-.info-modal-body ul {
-  padding-left: 1.2rem;
+  --info-modal-width: min(100%, 54rem);
+  --info-modal-max-height: min(88vh, 46rem);
 }
 
 @media (max-width: 980px) {

@@ -304,79 +304,9 @@
   font-weight: 700;
 }
 
-.info-modal.hidden {
-  display: none;
-}
-
-.info-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-}
-
-.info-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(17, 24, 39, 0.45);
-}
-
+/* モーダル骨格は shared.css に共通化。ここでは幅のみサイト固有で狭める。 */
 .info-modal-panel {
-  position: relative;
-  z-index: 1;
-  width: min(34rem, 100%);
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 8px;
-  background: var(--wa-white);
-  box-shadow: 0 24px 60px rgba(17, 24, 39, 0.18);
-}
-
-.info-modal-header {
-  display: grid;
-  gap: 0.2rem;
-  padding: 1.2rem 1.2rem 0.6rem;
-}
-
-.info-modal-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 2.2rem;
-  height: 2.2rem;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 50%;
-  background: var(--wa-bg);
-  color: var(--wa-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.info-modal-kicker {
-  margin: 0;
-  color: var(--wa-orange-dark);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.info-modal-header h2 {
-  margin: 0;
-  padding-right: 2.5rem;
-  font-size: 1.35rem;
-}
-
-.info-modal-body {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0 1.2rem 1.2rem;
-  color: var(--wa-ink-light);
-  line-height: 1.8;
-}
-
-.info-modal-body p {
-  margin: 0;
+  --info-modal-width: min(34rem, 100%);
 }
 
 @media (max-width: 860px) {

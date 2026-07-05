@@ -294,35 +294,29 @@ function reset() {
   render();
 }
 
-function openInfo(key) {
+let infoModal = null;
+
+function openInfo(key, trigger) {
   const info = infoContent[key];
   if (!info) {
     return;
   }
   elements.infoModalTitle.textContent = info.title;
   elements.infoModalBody.innerHTML = info.body.map((text) => `<p>${text}</p>`).join("");
-  elements.infoModal.classList.remove("hidden");
-  document.body.classList.add("modal-open");
-}
-
-function closeInfo() {
-  elements.infoModal.classList.add("hidden");
-  document.body.classList.remove("modal-open");
+  if (infoModal) infoModal.open(trigger);
 }
 
 function bindEvents() {
   elements.resetButton.addEventListener("click", reset);
   elements.stepButton.addEventListener("click", stepForward);
   elements.playButton.addEventListener("click", togglePlaying);
-  elements.infoModalBackdrop.addEventListener("click", closeInfo);
-  elements.infoModalClose.addEventListener("click", closeInfo);
-  document.querySelectorAll("[data-info]").forEach((button) => {
-    button.addEventListener("click", () => openInfo(button.dataset.info));
+  infoModal = window.setupInfoModal({
+    modal: elements.infoModal,
+    backdrop: elements.infoModalBackdrop,
+    closeButton: elements.infoModalClose,
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !elements.infoModal.classList.contains("hidden")) {
-      closeInfo();
-    }
+  document.querySelectorAll("[data-info]").forEach((button) => {
+    button.addEventListener("click", () => openInfo(button.dataset.info, button));
   });
 }
 

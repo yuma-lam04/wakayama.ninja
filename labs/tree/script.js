@@ -2028,14 +2028,12 @@ function bindEvents() {
   els.stepButton.addEventListener("click", stepForward);
   els.resetButton.addEventListener("click", () => reset(false));
   els.generateButton.addEventListener("click", () => reset(state.topic === "search" || state.topic === "traversal"));
-  els.notationInfoButton.addEventListener("click", openInfoModal);
-  els.infoModalClose.addEventListener("click", closeInfoModal);
-  els.infoModalBackdrop.addEventListener("click", closeInfoModal);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
-      closeInfoModal();
-    }
+  infoModal = window.setupInfoModal({
+    modal: els.infoModal,
+    backdrop: els.infoModalBackdrop,
+    closeButton: els.infoModalClose,
   });
+  els.notationInfoButton.addEventListener("click", () => openInfoModal(els.notationInfoButton));
 }
 
 function updateExpressionInput(insertText, action) {
@@ -2067,15 +2065,11 @@ function updateExpressionInput(insertText, action) {
   reset(false);
 }
 
-function openInfoModal() {
-  renderInfoModal();
-  els.infoModal.classList.remove("hidden");
-  document.body.classList.add("modal-open");
-}
+let infoModal = null;
 
-function closeInfoModal() {
-  els.infoModal.classList.add("hidden");
-  document.body.classList.remove("modal-open");
+function openInfoModal(trigger) {
+  renderInfoModal();
+  if (infoModal) infoModal.open(trigger);
 }
 
 function renderInfoModal() {

@@ -1,3 +1,5 @@
+let techInfoModal = null;
+
 const techItems = [
   "Bootstrap",
   "Font Awesome",
@@ -188,24 +190,19 @@ function initTechInfoButtons() {
     button.type = "button";
     button.textContent = "?";
     button.setAttribute("aria-label", `${tech} の説明を開く`);
-    button.addEventListener("click", () => openTechInfo(tech));
+    button.addEventListener("click", () => openTechInfo(tech, button));
 
     heading.append(label, button);
   });
 
-  const close = document.getElementById("techInfoClose");
-  const backdrop = document.getElementById("techInfoBackdrop");
-  if (close) close.addEventListener("click", closeTechInfo);
-  if (backdrop) backdrop.addEventListener("click", closeTechInfo);
-  document.addEventListener("keydown", (event) => {
-    const modal = document.getElementById("techInfoModal");
-    if (event.key === "Escape" && modal && !modal.classList.contains("hidden")) {
-      closeTechInfo();
-    }
+  techInfoModal = window.setupInfoModal({
+    modal: document.getElementById("techInfoModal"),
+    backdrop: document.getElementById("techInfoBackdrop"),
+    closeButton: document.getElementById("techInfoClose"),
   });
 }
 
-function openTechInfo(tech) {
+function openTechInfo(tech, trigger) {
   const modal = document.getElementById("techInfoModal");
   const kicker = document.getElementById("techInfoKicker");
   const title = document.getElementById("techInfoTitle");
@@ -239,16 +236,7 @@ function openTechInfo(tech) {
   detail.append(detailTitle, detailText);
 
   body.append(summary, detail);
-  modal.classList.remove("hidden");
-  document.body.classList.add("modal-open");
-}
-
-function closeTechInfo() {
-  const modal = document.getElementById("techInfoModal");
-  if (modal) {
-    modal.classList.add("hidden");
-    document.body.classList.remove("modal-open");
-  }
+  if (techInfoModal) techInfoModal.open(trigger);
 }
 
 function initJqueryDemo() {
