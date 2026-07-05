@@ -196,7 +196,7 @@ img.share-btn-icon {
 
 /* ========== Responsive ========== */
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .rank-text {
     font-size: 2rem;
   }

@@ -307,7 +307,7 @@
   --info-modal-width: min(34rem, 100%);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .control-panel,
   .match-layout {
     grid-template-columns: 1fr;
@@ -318,7 +318,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .char-row {
     grid-template-columns: 4rem repeat(13, 2rem);
   }

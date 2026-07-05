@@ -33,7 +33,7 @@ main {
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   main {
     padding-top: 4.5rem;
   }

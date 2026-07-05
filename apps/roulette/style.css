@@ -390,13 +390,13 @@ main {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .wheel-wrap {
     width: min(100%, 360px);
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   main {
     padding-inline: 1rem;
   }

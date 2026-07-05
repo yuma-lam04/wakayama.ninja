@@ -403,7 +403,7 @@
   font-family: Consolas, "Courier New", monospace;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 960px) {
   .concept-strip,
   .cache-layout,
   .control-panel,

@@ -548,7 +548,7 @@ main {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .control-grid,
   .algorithm-meta,
   .status-grid {
@@ -564,7 +564,7 @@ main {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   main {
     padding-top: 4.5rem;
   }

@@ -7,6 +7,10 @@
  * 各サイトの style.css より「前」に読み込むこと:
  *   <link rel="stylesheet" href="/shared/shared.css">
  *   <link rel="stylesheet" href="style.css">
+ *
+ * 標準ブレークポイント（原則この2段に統一する）:
+ *   960px … レイアウトの折り返し（2カラム→1カラム等）
+ *   560px … スマホ向けの微調整
  */
 
 /* ========== CSS Variables ========== */
@@ -624,6 +628,26 @@ body.modal-open {
 
 /* ========== Accessibility ========== */
 
+/* 本文へスキップ。通常は画面外へ隠し、キーボードフォーカス時のみ左上に表示。 */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 0.5rem 0.9rem;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  border: 2px solid var(--wa-orange);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0.5rem) translateX(0.5rem);
+}
+
 /* キーボード操作時のみ見える控えめなフォーカスリング。
    ブランドのオレンジ背景上でも視認できるよう、濃い海色に白い縁取りを添える。 */
 :focus-visible {
@@ -640,6 +664,13 @@ textarea:focus-visible,
   outline: 2px solid var(--wa-sea);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65);
+}
+
+/* オレンジ面（フッターや主ボタン）の上では海色リングのコントラストが
+   不足するため、墨色に上書きする（オレンジ上で 8.1:1）。 */
+.global-footer :focus-visible,
+.btn-primary:focus-visible {
+  outline-color: var(--wa-ink);
 }
 
 /* モーション低減設定を尊重し、装飾的な動きを実質無効化する。 */
