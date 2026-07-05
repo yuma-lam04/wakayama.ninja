@@ -367,9 +367,18 @@
     document.getElementById("daysAbsent").textContent =
       absentDays.toLocaleString();
 
-    var pct = ((presentDays / (presentDays + absentDays)) * 100).toFixed(1);
+    var total = presentDays + absentDays;
+    var presentPct = total > 0 ? (presentDays / total) * 100 : 0;
+    var absentPct = total > 0 ? 100 - presentPct : 0;
+    var presentPctStr = presentPct.toFixed(1);
+
+    var barPresent = document.getElementById("ratioPresent");
+    var barAbsent = document.getElementById("ratioAbsent");
+    if (barPresent) barPresent.style.width = presentPct.toFixed(1) + "%";
+    if (barAbsent) barAbsent.style.width = absentPct.toFixed(1) + "%";
+
     document.getElementById("counterNote").textContent =
-      "1994年9月6日の永明・蓉浜来園から起算。全体の" + pct + "%はパンダがいた日々。";
+      "1994年9月6日の永明・蓉浜来園から起算。在園率" + presentPctStr + "%（全体のうちパンダがいた日々）。";
   }
 
   // ============================

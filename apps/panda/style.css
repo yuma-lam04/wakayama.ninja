@@ -62,23 +62,28 @@
   text-align: center;
   padding: 1.25rem 0.75rem;
   border-radius: 6px;
-  border: 1px solid var(--wa-gray-light);
-  background-color: var(--wa-white);
 }
 
 .counter-present {
-  border-left: 3px solid var(--wa-green);
+  background: var(--wa-green-light);
 }
 
 .counter-absent {
-  border-left: 3px solid var(--wa-orange);
+  background: var(--wa-orange-pale);
 }
 
 .counter-label {
   display: block;
   font-size: 0.8rem;
-  color: var(--wa-gray);
   margin-bottom: 0.5rem;
+}
+
+.counter-present .counter-label {
+  color: var(--wa-green-text);
+}
+
+.counter-absent .counter-label {
+  color: var(--wa-orange-text);
 }
 
 .counter-value {
@@ -86,19 +91,31 @@
   font-size: 2.25rem;
   font-weight: 700;
   line-height: 1.2;
-}
-
-.counter-present .counter-value {
-  color: var(--wa-green);
-}
-
-.counter-absent .counter-value {
-  color: var(--wa-orange-dark);
+  color: var(--wa-ink);
 }
 
 .counter-sub {
   font-size: 0.85rem;
   color: var(--wa-gray);
+}
+
+.counter-ratio {
+  margin-top: 0.75rem;
+}
+
+.counter-ratio-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.counter-ratio-present {
+  background: var(--wa-green);
+}
+
+.counter-ratio-absent {
+  background: var(--wa-orange);
 }
 
 .counter-vs {
