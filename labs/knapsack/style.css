@@ -81,7 +81,7 @@
 
 .formula-strip strong {
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .control-panel {
@@ -166,13 +166,13 @@
 
 .dp-cell.is-known {
   background: #eef8fb;
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
 }
 
 .dp-cell.is-current {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.16);
 }
 
@@ -261,7 +261,7 @@
 }
 
 .decision-card.is-best strong {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .item-list {
@@ -330,7 +330,7 @@
 }
 
 .event-log li::marker {
-  color: var(--wa-orange);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 

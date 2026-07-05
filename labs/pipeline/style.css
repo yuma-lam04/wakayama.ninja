@@ -70,7 +70,7 @@
   min-height: 1.55rem;
   padding: 0 0.35rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .stage-card h2 {
@@ -148,7 +148,7 @@
 .mode-button.is-active {
   border-color: var(--wa-orange);
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
 }
 
 .toggle-row {
@@ -221,7 +221,7 @@
   place-items: center;
   min-height: 2.4rem;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -262,7 +262,7 @@
   content: "→";
   position: absolute;
   transform: translate(1.45rem, -0.95rem);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-size: 0.9rem;
 }
 

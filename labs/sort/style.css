@@ -84,7 +84,7 @@ main {
 }
 
 .field strong {
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-size: 0.95rem;
   margin-left: 0.35rem;
 }
@@ -362,7 +362,7 @@ main {
 }
 
 .bar-item.is-sorted .mikan-tag {
-  color: var(--wa-green);
+  color: var(--wa-green-text);
 }
 
 .bar-item.is-pivot .bar-shape {
@@ -427,7 +427,7 @@ main {
 .mikan-tag {
   display: inline-block;
   font-size: 0.66rem;
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   line-height: 1.1;
   writing-mode: vertical-rl;
   text-orientation: upright;

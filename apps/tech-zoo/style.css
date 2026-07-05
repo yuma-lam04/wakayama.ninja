@@ -11,7 +11,7 @@ main {
 
 .eyebrow {
   margin: 0 0 0.35rem;
-  color: var(--wa-sea);
+  color: var(--wa-sea-text);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -146,7 +146,7 @@ main {
   border: 1px solid var(--wa-orange);
   border-radius: 4px;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   padding: 0.5rem 0.7rem;
   font: inherit;
   font-size: 0.86rem;
@@ -246,7 +246,7 @@ main {
   display: grid;
   place-items: center;
   background: var(--wa-orange-pale);
-  color: var(--wa-orange-dark);
+  color: var(--wa-orange-text);
   font-weight: 700;
 }
 
@@ -270,7 +270,7 @@ main {
   border: 1px solid var(--wa-green);
   border-radius: 4px;
   background: var(--wa-green-light);
-  color: var(--wa-green);
+  color: var(--wa-green-text);
   padding: 0.25rem 0.55rem;
   font-size: 0.78rem;
   font-weight: 700;
