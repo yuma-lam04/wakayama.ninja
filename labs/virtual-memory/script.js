@@ -367,21 +367,16 @@ function pause() {
   els.playButton.textContent = "再生";
 }
 
-function showInfoModal(type) {
+let infoModal = null;
+
+function showInfoModal(type, trigger) {
   const content = INFO_CONTENT[type];
   if (!content) return;
 
   els.infoModalKicker.textContent = content.kicker || "説明";
   els.infoModalTitle.textContent = content.title;
   els.infoModalBody.innerHTML = content.body;
-  els.infoModal.classList.remove("hidden");
-  document.body.classList.add("modal-open");
-  els.infoModalClose.focus();
-}
-
-function hideInfoModal() {
-  els.infoModal.classList.add("hidden");
-  document.body.classList.remove("modal-open");
+  if (infoModal) infoModal.open(trigger);
 }
 
 function bindEvents() {
@@ -401,15 +396,13 @@ function bindEvents() {
   });
   els.playButton.addEventListener("click", play);
 
-  document.querySelectorAll("[data-info]").forEach((button) => {
-    button.addEventListener("click", () => showInfoModal(button.dataset.info));
+  infoModal = window.setupInfoModal({
+    modal: els.infoModal,
+    backdrop: els.infoModalBackdrop,
+    closeButton: els.infoModalClose,
   });
-  els.infoModalBackdrop.addEventListener("click", hideInfoModal);
-  els.infoModalClose.addEventListener("click", hideInfoModal);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
-      hideInfoModal();
-    }
+  document.querySelectorAll("[data-info]").forEach((button) => {
+    button.addEventListener("click", () => showInfoModal(button.dataset.info, button));
   });
 }
 

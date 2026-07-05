@@ -19,16 +19,22 @@
     if (overlay.dataset.navBound === "true") return;
     overlay.dataset.navBound = "true";
 
+    toggle.setAttribute("aria-expanded", "false");
+
     function closeNav() {
       if (nav) nav.classList.remove("is-open");
       overlay.classList.remove("is-open");
       toggle.classList.remove("is-hidden");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
     }
 
     function openNav() {
       if (nav) nav.classList.add("is-open");
       overlay.classList.add("is-open");
       toggle.classList.add("is-hidden");
+      toggle.setAttribute("aria-expanded", "true");
+      if (close) close.focus();
     }
 
     toggle.addEventListener("click", openNav);
@@ -42,6 +48,80 @@
         closeNav();
       }
     });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.classList.contains("is-open")) {
+        closeNav();
+      }
+    });
+  }
+
+  /*
+   * setupInfoModal — 情報モーダルの共通開閉ヘルパー
+   *
+   * options:
+   *   modal       — .info-modal 要素(必須)
+   *   backdrop    — .info-modal-backdrop 要素(任意)
+   *   closeButton — .info-modal-close 要素(任意)
+   *   panel       — フォーカス移動先の代替(任意, 既定は closeButton)
+   *   onOpen      — open() 実行時に呼ばれるコールバック(任意)
+   *
+   * 戻り値: { open, close, isOpen }
+   *   open(trigger)  — trigger を明示すると閉じた時にそこへフォーカス復帰。
+   *                    省略時は呼び出し時点の document.activeElement を記憶。
+   */
+  function setupInfoModal(options) {
+    options = options || {};
+    var modal = options.modal;
+    if (!modal) return null;
+
+    var backdrop = options.backdrop || modal.querySelector(".info-modal-backdrop");
+    var closeButton = options.closeButton || modal.querySelector(".info-modal-close");
+    var panel = options.panel || modal.querySelector(".info-modal-panel");
+    var focusTarget = closeButton || panel;
+    var lastTrigger = null;
+
+    function isOpen() {
+      return !modal.classList.contains("hidden");
+    }
+
+    function open(trigger) {
+      lastTrigger = trigger || document.activeElement;
+      if (typeof options.onOpen === "function") {
+        options.onOpen();
+      }
+      modal.classList.remove("hidden");
+      document.body.classList.add("modal-open");
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        if (panel && focusTarget === panel && !panel.hasAttribute("tabindex")) {
+          panel.setAttribute("tabindex", "-1");
+        }
+        focusTarget.focus();
+      }
+    }
+
+    function close() {
+      modal.classList.add("hidden");
+      document.body.classList.remove("modal-open");
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener("click", close);
+    }
+    if (closeButton) {
+      closeButton.addEventListener("click", close);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen()) {
+        close();
+      }
+    });
+
+    return { open: open, close: close, isOpen: isOpen };
   }
 
   function initFooterYear() {
@@ -55,4 +135,5 @@
   onReady(initFooterYear);
   window.onReady = onReady;
   window.initGlobalNav = initGlobalNav;
+  window.setupInfoModal = setupInfoModal;
 })();
