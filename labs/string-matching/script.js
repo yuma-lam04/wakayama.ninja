@@ -10,7 +10,7 @@ const INFO_CONTENT = {
   failure: {
     kicker: "KMP法",
     title: "失敗関数",
-    body: `<p>失敗関数は、パターンの先頭と末尾がどれだけ同じ形で重なっているかを記録します。名前は難しいですが、「失敗したあと、パターン側をどこまで戻せばよいか」の表です。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">途中まで一致</span><span class="info-flow-arrow">→</span><span class="info-flow-step">不一致</span><span class="info-flow-arrow">→</span><span class="info-flow-step">使える一致部分を残す</span></div><p><code>BABAAB</code> では、先頭の <code>BA</code> と末尾側に現れる <code>BA</code> の重なりを利用できます。</p></div><p>力任せ法ならテキスト側の位置を戻すような比較が増えますが、KMP法ではテキスト側は基本的に前へ進み続けます。</p>`,
+    body: `<p>失敗関数 <code>f(i)</code> は、「パターンの i 文字目で比較に失敗したとき、次にパターンの何文字目から比較を再開すればよいか」を表す表です(文字番号は1始まりで、<code>f(1)=0</code> は先頭から読み直すことを意味します)。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">i 文字目で不一致</span><span class="info-flow-arrow">→</span><span class="info-flow-step">f(i) 文字目から</span><span class="info-flow-arrow">→</span><span class="info-flow-step">比較を再開</span></div><p><code>BABAAB</code> では <code>f = [0, 1, 1, 2, 3, 1]</code>(i=1..6)となり、先頭と途中に現れる <code>BA…</code> の重なりを再利用できます。</p></div><p>力任せ法ならテキスト側の位置を戻すような比較が増えますが、KMP法ではテキスト側は基本的に前へ進み続けます。</p>`,
   },
   badchar: {
     kicker: "BM法",
@@ -229,9 +229,11 @@ function renderHelper() {
     els.helperInfoButton.dataset.info = "failure";
     els.helperInfoButton.setAttribute("aria-label", "失敗関数の説明を開く");
     const fail = buildFailure();
-    els.helperTable.innerHTML = [...PATTERN].map((char, index) => (
-      `<div class="helper-cell"><span>${index}</span><strong>${char}</strong><span>${fail[index]}</span></div>`
-    )).join("");
+    els.helperTable.innerHTML = [...PATTERN].map((char, index) => {
+      const i = index + 1;
+      const value = index === 0 ? 0 : fail[index - 1] + 1;
+      return `<div class="helper-cell"><span>${i}</span><strong>${char}</strong><span>${value}</span></div>`;
+    }).join("");
     return;
   }
 

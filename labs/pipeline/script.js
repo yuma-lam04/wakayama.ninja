@@ -36,7 +36,7 @@ const INFO_CONTENT = {
   timeline: {
     kicker: "サイクル表",
     title: "横方向が時間、縦方向が命令",
-    body: `<p>表の横方向はサイクル、縦方向は命令です。各マスの <code>F</code>、<code>D</code>、<code>E</code>、<code>W</code> は、そのサイクルで命令がどの段階にいるかを表します。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">斜めに並ぶ</span><span class="info-flow-arrow">=</span><span class="info-flow-step">順調に流れる</span><span class="info-flow-step">停止</span><span class="info-flow-arrow">=</span><span class="info-flow-step">詰まり</span></div></div><p>理想的には斜めにきれいに流れます。停止はデータ待ち、破棄は分岐予測外れなどで、すでに読み始めた命令を使えなくなった状態です。</p>`,
+    body: `<p>表の横方向はサイクル、縦方向は命令です。各マスの <code>F</code>、<code>D</code>、<code>E</code>、<code>W</code> は、そのサイクルで命令がどの段階にいるかを表します。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">斜めに並ぶ</span><span class="info-flow-arrow">=</span><span class="info-flow-step">順調に流れる</span><span class="info-flow-step">停止</span><span class="info-flow-arrow">=</span><span class="info-flow-step">詰まり</span></div></div><p>理想的には斜めにきれいに流れます。停止はデータ待ち、破棄は分岐先が確定するまでに先読みしてしまい使えなくなった命令の状態です。</p>`,
   },
 };
 
@@ -50,8 +50,12 @@ const SCENARIO_TEXT = {
     base: "前の命令が作る値を、後ろの命令がすぐ使いたい例です。フォワーディングの有無で止まり方が変わります。",
   },
   branch: {
-    title: "分岐",
-    base: "分岐命令の結果が分かる前に、次の命令を先読みしています。予測が外れた例として、読み込んだ命令を破棄します。",
+    title: "条件分岐",
+    base: "分岐予測なしの基本モデルでは、条件分岐の結果はWステージまで確定しません。その間に先読みした後続3命令が無駄になり、3クロック分のストールが発生します。",
+  },
+  jump: {
+    title: "無条件分岐",
+    base: "無条件分岐は行き先が最初から決まっています。Dステージで分岐先を確定してPCを更新できる機構があれば、無駄になる命令は1つで済み、ストールは1クロックです。",
   },
 };
 
@@ -75,6 +79,10 @@ function getScenario() {
 
   if (state.scenario === "branch") {
     return getBranchScenario();
+  }
+
+  if (state.scenario === "jump") {
+    return getJumpScenario();
   }
 
   return getNormalScenario();
@@ -146,21 +154,44 @@ function getDataStallScenario() {
 
 function getBranchScenario() {
   return {
-    maxCycle: 7,
+    maxCycle: 8,
     instructions: [
       { name: "I1", code: "if R1 == R2 goto L1", cells: [stage("F", 1), stage("D", 2), stage("E", 3), stage("W", 4)] },
-      { name: "I2", code: "R3 = R3 + 1", cells: [stage("F", 2), stage("D", 3), stage("X", 4)] },
-      { name: "I3", code: "R4 = R4 + 1", cells: [stage("F", 3), stage("X", 4)] },
-      { name: "I4", code: "L1: R5 = R6 + R7", cells: [stage("F", 4), stage("D", 5), stage("E", 6), stage("W", 7)] },
+      { name: "I2", code: "R3 = R3 + 1", cells: [stage("F", 2), stage("D", 3), stage("E", 4), stage("X", 5)] },
+      { name: "I3", code: "R4 = R4 + 1", cells: [stage("F", 3), stage("D", 4), stage("X", 5)] },
+      { name: "I4", code: "R5 = R5 + 1", cells: [stage("F", 4), stage("X", 5)] },
+      { name: "I5", code: "L1: R6 = R7 + R8", cells: [stage("F", 5), stage("D", 6), stage("E", 7), stage("W", 8)] },
     ],
     notes: {
-      1: "分岐命令 I1 をフェッチします。まだ分岐するかどうかは分かりません。",
-      2: "分岐結果がまだ分からないので、とりあえず次の命令を読み始めています。",
-      3: "I1 の実行段階で分岐先が分かります。ここでは予測が外れたと考えます。",
-      4: "先に読んでいた I2 と I3 を破棄し、正しい分岐先の I4 をフェッチします。",
-      5: "正しい分岐先の命令 I4 がデコードへ進みます。",
-      6: "I4 が実行段階へ進みます。",
-      7: "I4 が書き戻され、分岐後の流れが完了します。",
+      1: "条件分岐命令 I1 をフェッチします。まだ分岐するかどうかは分かりません。",
+      2: "分岐結果がまだ分からないので、とりあえず後続の命令を読み始めます。",
+      3: "分岐予測なしの基本モデルでは、条件の判定結果は最後のWステージまで確定しません。",
+      4: "I1 のWステージで新しいPCがようやく確定します。この時点で後続 I2・I3・I4 が F/D/E に入っています。",
+      5: "先読みしていた I2・I3・I4 の3命令を破棄し、正しい分岐先 I5 をフェッチします。ここまでで3クロック分のストールです。",
+      6: "正しい分岐先の命令 I5 がデコードへ進みます。",
+      7: "I5 が実行段階へ進みます。",
+      8: "I5 が書き戻され、分岐後の流れが完了します。",
+    },
+  };
+}
+
+function getJumpScenario() {
+  return {
+    maxCycle: 7,
+    instructions: [
+      { name: "I1", code: "goto L1", cells: [stage("F", 1), stage("D", 2), stage("E", 3), stage("W", 4)] },
+      { name: "I2", code: "R3 = R3 + 1", cells: [stage("F", 2), stage("X", 3)] },
+      { name: "I3", code: "L1: R6 = R7 + R8", cells: [stage("F", 3), stage("D", 4), stage("E", 5), stage("W", 6)] },
+      { name: "I4", code: "R9 = R9 + 1", cells: [stage("F", 4), stage("D", 5), stage("E", 6), stage("W", 7)] },
+    ],
+    notes: {
+      1: "無条件分岐命令 I1 をフェッチします。必ず L1 へ飛ぶことは決まっています。",
+      2: "後続の I2 を先読みしつつ、I1 をデコードします。無条件分岐は行き先の計算が単純です。",
+      3: "Dステージで分岐先 L1 を確定してPCを更新できるので、先読みした I2 を1つ破棄するだけで済みます。",
+      4: "正しい分岐先 I3 が流れ始めます。無駄になった命令は1つ、ストールは1クロックです。",
+      5: "I3 が実行、I4 がデコードへと進みます。",
+      6: "I3 が書き戻されます。条件分岐の3ストールと比べて詰まりが小さいことが分かります。",
+      7: "I4 まで書き戻され、分岐後の流れが完了します。",
     },
   };
 }
@@ -258,7 +289,7 @@ function getStatusText(scenario) {
   }
 
   if (activeCells.some((entry) => entry.cell.type === "X")) {
-    return "破棄された命令があります。分岐予測が外れると、先に読んだ命令を捨てて正しい分岐先へ進みます。";
+    return "破棄された命令があります。分岐先が確定するまでに先読みした命令は使えず、捨てて正しい分岐先へ進みます。";
   }
 
   return `${SCENARIO_TEXT[state.scenario].title}モードです。${SCENARIO_TEXT[state.scenario].base}`;

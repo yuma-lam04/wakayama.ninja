@@ -140,6 +140,7 @@ const DIRECTIONS = {
 };
 
 const ORDER_LABELS = {
+  UDLR: "上 → 下 → 左 → 右",
   URDL: "上 → 右 → 下 → 左",
   RDLU: "右 → 下 → 左 → 上",
   DRUL: "下 → 右 → 上 → 左",
