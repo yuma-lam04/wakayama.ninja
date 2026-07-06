@@ -36,6 +36,16 @@ const state = {
 
 const els = {};
 
+function renderStartButtons() {
+  els.startButtons.innerHTML = NODES.map((node) => (
+    `<button class="mode-button${node === state.start ? " is-active" : ""}" type="button" data-start="${node}">始点 ${node}</button>`
+  )).join("");
+
+  els.startButtons.querySelectorAll(".mode-button").forEach((button) => {
+    button.addEventListener("click", () => setStart(button.dataset.start));
+  });
+}
+
 function neighbors(node) {
   return EDGES
     .filter(([a, b]) => a === node || b === node)
@@ -216,6 +226,7 @@ function openInfo(key, trigger) {
 }
 
 function bind() {
+  els.startButtons = document.getElementById("startButtons");
   els.graphWrap = document.getElementById("graphWrap");
   els.distanceTable = document.getElementById("distanceTable");
   els.stepValue = document.getElementById("stepValue");
@@ -229,9 +240,7 @@ function bind() {
   els.infoModalTitle = document.getElementById("infoModalTitle");
   els.infoModalBody = document.getElementById("infoModalBody");
 
-  document.querySelectorAll(".mode-button").forEach((button) => {
-    button.addEventListener("click", () => setStart(button.dataset.start));
-  });
+  renderStartButtons();
   document.getElementById("resetButton").addEventListener("click", reset);
   els.stepButton.addEventListener("click", stepForward);
   els.playButton.addEventListener("click", togglePlay);
