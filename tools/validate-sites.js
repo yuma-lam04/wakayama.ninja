@@ -2,7 +2,7 @@
 /**
  * validate-sites.js
  *
- * apps/sites.json の形式をざっくり検証する。
+ * apps/sites.json と labs/sites.json の形式をざっくり検証する。
  *
  * 使い方:
  *   node tools/validate-sites.js
@@ -12,7 +12,9 @@ const fs = require("fs");
 const path = require("path");
 const {
   ALLOWED_CATEGORIES,
+  ALLOWED_LAB_CATEGORIES,
   DATE_RE,
+  LABS_JSON,
   OPTIONAL_FOOTER_SITE_KEYS,
   ROOT,
   SITES_JSON,
@@ -20,8 +22,15 @@ const {
 } = require("./site-metadata");
 
 const APPS_DIR = path.join(ROOT, "apps");
+const LABS_DIR = path.join(ROOT, "labs");
 
-function validateRoutePage(label, site) {
+function fail(message) {
+  console.error(`[error] ${message}`);
+  process.exitCode = 1;
+}
+
+// apps 用: PARTIAL:nav + footer をチェックする。
+function validateAppsRoutePage(label, site) {
   if (typeof site.url !== "string" || !site.url.startsWith("/")) {
     return;
   }
@@ -50,45 +59,48 @@ function validateRoutePage(label, site) {
   }
 }
 
-function fail(message) {
-  console.error(`[error] ${message}`);
-  process.exitCode = 1;
-}
-
-if (!fs.existsSync(SITES_JSON)) {
-  fail("apps/sites.json が見つかりません");
-  process.exit();
-}
-
-let sites;
-try {
-  sites = JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
-} catch (error) {
-  fail(`JSON parse error: ${error.message}`);
-  process.exit();
-}
-
-if (!Array.isArray(sites)) {
-  fail("sites.json のルートは配列である必要があります");
-  process.exit();
-}
-
-const seenKeys = new Set();
-
-sites.forEach((site, index) => {
-  const label = `sites[${index}]`;
-
-  if (!site || typeof site !== "object" || Array.isArray(site)) {
-    fail(`${label} はオブジェクトである必要があります`);
+// labs 用: PARTIAL:labsNav をチェックする（labs ページに footer partial はない）。
+function validateLabsRoutePage(label, site) {
+  if (typeof site.url !== "string" || !site.url.startsWith("/")) {
     return;
   }
 
+  const routePath = path.join(LABS_DIR, site.url.slice(1), "index.html");
+  if (!fs.existsSync(routePath)) {
+    fail(`${label}.url "${site.url}" に対応する index.html が見つかりません`);
+    return;
+  }
+
+  const html = fs.readFileSync(routePath, "utf8");
+  const requiredSnippets = [
+    ['<link rel="stylesheet" href="/shared/shared.css">', "shared.css"],
+    ['<script src="/shared/nav.js" defer></script>', "shared/nav.js"],
+    [`<!-- PARTIAL:labsNav active=${site.key} -->`, "labsNav partial"],
+  ];
+
+  for (const [snippet, name] of requiredSnippets) {
+    if (!html.includes(snippet)) {
+      fail(`${label}.url "${site.url}" のページに ${name} が見つかりません`);
+    }
+  }
+}
+
+/**
+ * 1件のエントリを共通ルールで検証する。
+ */
+function validateEntry(labelPrefix, index, site, allowedCategories, validateRoutePage) {
+  const label = `${labelPrefix}[${index}]`;
+
+  if (!site || typeof site !== "object" || Array.isArray(site)) {
+    fail(`${label} はオブジェクトである必要があります`);
+    return null;
+  }
+
+  let key = null;
   if (typeof site.key !== "string" || !SITE_KEY_RE.test(site.key)) {
     fail(`${label}.key は英小文字・数字・ハイフン・アンダースコアのみ使えます`);
-  } else if (seenKeys.has(site.key)) {
-    fail(`${label}.key "${site.key}" が重複しています`);
   } else {
-    seenKeys.add(site.key);
+    key = site.key;
   }
 
   if (typeof site.title !== "string" || site.title.trim() === "") {
@@ -107,9 +119,9 @@ sites.forEach((site, index) => {
     fail(`${label}.icon は文字列である必要があります`);
   }
 
-  if (typeof site.category !== "string" || !ALLOWED_CATEGORIES.has(site.category)) {
+  if (typeof site.category !== "string" || !allowedCategories.has(site.category)) {
     fail(
-      `${label}.category は ${Array.from(ALLOWED_CATEGORIES).join(", ")} のいずれかである必要があります`
+      `${label}.category は ${Array.from(allowedCategories).join(", ")} のいずれかである必要があります`
     );
   }
 
@@ -134,10 +146,69 @@ sites.forEach((site, index) => {
   }
 
   validateRoutePage(label, site);
+
+  return key;
+}
+
+/**
+ * 1つの sites.json を読み込んで検証する。検証したエントリ数を返す。
+ */
+function validateSitesFile(options) {
+  const { jsonPath, labelPrefix, allowedCategories, validateRoutePage, required } = options;
+
+  if (!fs.existsSync(jsonPath)) {
+    if (required) {
+      fail(`${path.relative(ROOT, jsonPath)} が見つかりません`);
+    }
+    return 0;
+  }
+
+  let sites;
+  try {
+    sites = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+  } catch (error) {
+    fail(`${path.relative(ROOT, jsonPath)} JSON parse error: ${error.message}`);
+    return 0;
+  }
+
+  if (!Array.isArray(sites)) {
+    fail(`${path.relative(ROOT, jsonPath)} のルートは配列である必要があります`);
+    return 0;
+  }
+
+  const seenKeys = new Set();
+  sites.forEach((site, index) => {
+    const key = validateEntry(labelPrefix, index, site, allowedCategories, validateRoutePage);
+    if (key !== null) {
+      if (seenKeys.has(key)) {
+        fail(`${labelPrefix}[${index}].key "${key}" が重複しています`);
+      } else {
+        seenKeys.add(key);
+      }
+    }
+  });
+
+  return sites.length;
+}
+
+const appsCount = validateSitesFile({
+  jsonPath: SITES_JSON,
+  labelPrefix: "apps",
+  allowedCategories: ALLOWED_CATEGORIES,
+  validateRoutePage: validateAppsRoutePage,
+  required: true,
+});
+
+const labsCount = validateSitesFile({
+  jsonPath: LABS_JSON,
+  labelPrefix: "labs",
+  allowedCategories: ALLOWED_LAB_CATEGORIES,
+  validateRoutePage: validateLabsRoutePage,
+  required: true,
 });
 
 if (process.exitCode) {
   process.exit();
 }
 
-console.log(`ok: ${sites.length} entries validated`);
+console.log(`ok: ${appsCount} entries validated (apps), ${labsCount} entries (labs)`);

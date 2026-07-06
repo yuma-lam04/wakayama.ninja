@@ -5,13 +5,25 @@
   // データ定義
   // ============================
 
+  // "YYYY-MM-DD" を new Date() に直接渡すと UTC 深夜として解釈され、
+  // JST のローカル現在時刻との差分で日付境界に off-by-one が出る。
+  // ローカル深夜として解釈するため split して new Date(y, m-1, d) を使う。
+  function parseLocalDate(str) {
+    var parts = str.split("-");
+    return new Date(
+      parseInt(parts[0], 10),
+      parseInt(parts[1], 10) - 1,
+      parseInt(parts[2], 10)
+    );
+  }
+
   // パンダが1頭もいなくなった日（最後の4頭が中国へ返還）
-  const LAST_DEPARTURE = new Date("2025-06-28");
+  const LAST_DEPARTURE = parseLocalDate("2025-06-28");
 
   // アドベンチャーワールドに初めてパンダが来た日
   // 1988年の辰辰・慶慶は短期借用（約4ヶ月）なので、
   // 常設飼育の起点は1994年の永明・蓉浜来園とする
-  const FIRST_ARRIVAL = new Date("1994-09-06");
+  const FIRST_ARRIVAL = parseLocalDate("1994-09-06");
 
   // 現在のパンダ数
   const CURRENT_COUNT = 0;

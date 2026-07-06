@@ -120,7 +120,7 @@ createFile(
 <!-- PARTIAL:nav active=${siteKey} -->
 <!-- /PARTIAL:nav -->
 
-  <main>
+  <main id="main">
     <header class="site-header">
 <!-- PARTIAL:brand -->
 <!-- /PARTIAL:brand -->
@@ -144,7 +144,9 @@ createFile(
 
 createFile(
   path.join(siteDir, "style.css"),
-  `main {
+  `/* ブレークポイント規約: 原則 max-width: 960px / 560px の2段で調整する。 */
+
+main {
   width: min(100% - 2rem, 48rem);
   margin: 0 auto;
   padding: 5rem 0 4rem;
@@ -178,6 +180,15 @@ createFile(
   path.join(siteDir, "script.js"),
   `function initPage() {
   // ここにページ固有の処理を書く
+
+  // 情報モーダルを使う場合の例（shared/nav.js が提供）:
+  //   const info = window.setupInfoModal({
+  //     modal: document.getElementById("infoModal"),
+  //     backdrop: document.getElementById("infoBackdrop"),
+  //     closeButton: document.getElementById("infoClose"),
+  //   });
+  //   // info は { open(trigger), close, isOpen } を返す
+  //   document.getElementById("infoOpen").addEventListener("click", (e) => info.open(e.currentTarget));
 }
 
 onReady(initPage);
