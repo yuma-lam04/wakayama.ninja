@@ -9,14 +9,15 @@ const fs = require("fs");
 const path = require("path");
 const {
   CATEGORY_CHANGEFREQ,
+  LABS_JSON,
+  LABS_ORIGIN,
   ROOT,
   SITE_ORIGIN,
+  loadLabs,
   loadSites,
 } = require("./site-metadata");
 
 const SITEMAP_PATH = path.join(ROOT, "apps", "sitemap.xml");
-const LABS_JSON = path.join(ROOT, "labs", "sites.json");
-const LABS_ORIGIN = "https://labs.wakayama.ninja";
 const LABS_SITEMAP_PATH = path.join(ROOT, "labs", "sitemap.xml");
 
 function escapeXml(value) {
@@ -70,16 +71,12 @@ function renderSitemap(entries) {
   ].join("\n");
 }
 
-function loadJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
-}
-
 const appEntries = buildEntries(loadSites(), SITE_ORIGIN, "/");
 fs.writeFileSync(SITEMAP_PATH, renderSitemap(appEntries), "utf8");
 console.log(`build-sitemap: wrote ${path.relative(ROOT, SITEMAP_PATH)} (${appEntries.length} urls)`);
 
 if (fs.existsSync(LABS_JSON)) {
-  const labsEntries = buildEntries(loadJson(LABS_JSON), LABS_ORIGIN, "/");
+  const labsEntries = buildEntries(loadLabs(), LABS_ORIGIN, "/");
   fs.writeFileSync(LABS_SITEMAP_PATH, renderSitemap(labsEntries), "utf8");
   console.log(`build-sitemap: wrote ${path.relative(ROOT, LABS_SITEMAP_PATH)} (${labsEntries.length} urls)`);
 }

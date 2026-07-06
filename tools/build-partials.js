@@ -30,20 +30,18 @@
 
 const fs = require("fs");
 const path = require("path");
-const { getCategoryLabel, loadSites, ROOT, SITES_JSON } = require("./site-metadata");
+const {
+  LAB_CATEGORY_LABELS,
+  LABS_JSON,
+  getCategoryLabel,
+  loadSites,
+  ROOT,
+  SITES_JSON,
+} = require("./site-metadata");
 
 const PARTIALS_DIR = path.join(ROOT, "_partials");
 const APPS_DIR = path.join(ROOT, "apps");
 const LABS_DIR = path.join(ROOT, "labs");
-const LABS_JSON = path.join(LABS_DIR, "sites.json");
-
-const LAB_CATEGORY_LABELS = {
-  algorithm: "アルゴリズム",
-  "data-structure": "データ構造",
-  hardware: "ハードウェア",
-  memory: "記憶",
-  os: "OS",
-};
 
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
