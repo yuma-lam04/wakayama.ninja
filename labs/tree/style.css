@@ -1,12 +1,23 @@
+:root {
+  /* 盤面の遊び色。値は据え置きでサイト内トークンに集約。 */
+  --tree-path: #ffe08a;
+  --tree-path-edge: #d6a328;
+  --tree-path-label: #fff4c2;
+  --tree-target: #b85c7a;
+  --tree-leaf: #fff9f2;
+}
+
 .tree-main {
-  max-width: none;
-  width: min(100% - 2rem, 72rem);
-  margin: 0 auto;
-  padding: 5rem 0 4rem;
+  max-width: 72rem;
+  padding-top: 5rem;
 }
 
 .tree-header {
-  width: min(100%, 68rem);
+  margin-bottom: 2rem;
+}
+
+.tree-header .site-tagline {
+  max-width: 42rem;
   margin-inline: auto;
 }
 
@@ -149,19 +160,15 @@
   background: var(--wa-orange-pale);
 }
 
-.action-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.step-controls {
   margin-top: 1rem;
-  justify-content: flex-start;
 }
 
-.action-row .btn-primary {
+.step-controls .btn-primary {
   margin: 0;
 }
 
-.action-row > button {
+.step-controls > button {
   min-width: 6.4rem;
 }
 
@@ -188,10 +195,6 @@
 .board-heading h2,
 .board-heading p {
   margin: 0;
-}
-
-.board-heading h2 {
-  font-size: 1.2rem;
 }
 
 .board-heading p {
@@ -236,7 +239,7 @@
 }
 
 .swatch.is-path {
-  background: #ffe08a;
+  background: var(--tree-path);
 }
 
 .tree-board {
@@ -319,7 +322,7 @@
 }
 
 .tree-edge.is-path {
-  stroke: #d6a328;
+  stroke: var(--tree-path-edge);
 }
 
 .leaf-link {
@@ -351,7 +354,7 @@
 
 .tree-edge-label.is-path {
   border-color: rgba(214, 163, 40, 0.42);
-  background: #fff4c2;
+  background: var(--tree-path-label);
   color: var(--wa-ink);
 }
 
@@ -436,7 +439,7 @@
 }
 
 .tree-node.is-target {
-  border-color: #b85c7a;
+  border-color: var(--tree-target);
   box-shadow: 0 0 0 2px rgba(184, 92, 122, 0.18);
 }
 
@@ -458,7 +461,7 @@
 }
 
 .tree-node.is-path {
-  background: #ffe08a;
+  background: var(--tree-path);
   color: var(--wa-ink);
 }
 
@@ -474,7 +477,7 @@
 
 .tree-node.is-bplus-node.is-leaf {
   border-color: rgba(184, 92, 122, 0.34);
-  background: #fff9f2;
+  background: var(--tree-leaf);
 }
 
 .tree-node.is-huffman-node {
@@ -486,7 +489,7 @@
 
 .tree-node.is-huffman-node.is-leaf {
   border-color: rgba(184, 92, 122, 0.34);
-  background: #fff9f2;
+  background: var(--tree-leaf);
 }
 
 .tree-node.is-huffman-node.is-queued {
@@ -733,7 +736,6 @@
 
 @media (max-width: 560px) {
   .tree-main {
-    width: min(100% - 1rem, 72rem);
     padding-top: 4.5rem;
   }
 
@@ -765,7 +767,11 @@
     padding-bottom: 0;
   }
 
-  .action-row > * {
+  .step-controls {
+    justify-content: flex-start;
+  }
+
+  .step-controls > * {
     flex: 1 1 100%;
   }
 

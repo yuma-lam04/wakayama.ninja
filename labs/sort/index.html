@@ -75,9 +75,9 @@
 
   <main id="main">
     <header class="site-header">
-<p class="site-label">labs.wakayama.ninja</p>
-      <h1>和歌山ソート</h1>
-      <p class="subtitle">みかんと山が並んでいくのを眺めるだけのページです。</p>
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">和歌山ソート</h1>
+      <p class="site-tagline">みかんと山が並んでいくのを眺めるだけのページです。</p>
     </header>
 
     <section class="algorithm-card" aria-label="アルゴリズム説明">
@@ -160,11 +160,11 @@
         </label>
       </div>
 
-      <div class="action-row">
-        <button class="btn-primary" id="startButton" type="button">開始</button>
-        <button class="btn-ghost" id="pauseButton" type="button">一時停止</button>
-        <button class="btn-ghost" id="shuffleButton" type="button">並び直す</button>
+      <div class="step-controls">
         <button class="btn-ghost" id="resetButton" type="button">元の並びに戻す</button>
+        <button class="btn-ghost" id="shuffleButton" type="button">並び直す</button>
+        <button class="btn-secondary" id="pauseButton" type="button">一時停止</button>
+        <button class="btn-primary" id="startButton" type="button">再生</button>
       </div>
 
       <p class="warning-banner hidden" id="bogoWarning" role="status" aria-live="polite">
