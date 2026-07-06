@@ -75,9 +75,9 @@
 
   <main id="main" class="tree-main">
     <header class="site-header tree-header">
-<p class="site-label">labs.wakayama.ninja</p>
-      <h1>和歌山ツリー</h1>
-      <p class="subtitle">木構造を「探す」「読む」「式にする」「優先度で整える」ための小さな教材です。</p>
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">和歌山ツリー</h1>
+      <p class="site-tagline">木構造を「探す」「読む」「式にする」「優先度で整える」ための小さな教材です。</p>
     </header>
 
     <section class="lesson-card" aria-label="教材の説明">
@@ -215,12 +215,12 @@
         </label>
       </div>
 
-      <div class="action-row">
-        <button class="btn-primary" id="startButton" type="button">開始</button>
-        <button class="btn-ghost" id="stepButton" type="button">一つ進む</button>
-        <button class="btn-ghost" id="backButton" type="button">一つ戻る</button>
+      <div class="step-controls">
         <button class="btn-ghost" id="resetButton" type="button">リセット</button>
         <button class="btn-ghost" id="generateButton" type="button">木を生成</button>
+        <button class="btn-secondary" id="backButton" type="button">一つ戻る</button>
+        <button class="btn-secondary" id="stepButton" type="button">一つ進む</button>
+        <button class="btn-primary" id="startButton" type="button">再生</button>
       </div>
     </section>
 
@@ -228,7 +228,7 @@
       <section class="board-card" aria-label="木構造の表示">
         <div class="board-heading">
           <div>
-            <h2 id="boardTitle">二分探索木</h2>
+            <h2 id="boardTitle" class="section-title">二分探索木</h2>
             <p id="boardNote">比較しながら、左か右へ進む経路を表示します。</p>
           </div>
           <div class="legend" aria-label="凡例">

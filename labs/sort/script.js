@@ -310,7 +310,7 @@ function getChartNote() {
 }
 
 function updateButtons() {
-  ui.startButton.textContent = state.paused ? "再開" : "開始";
+  ui.startButton.textContent = state.paused ? "再開" : "再生";
   ui.pauseButton.disabled = !state.running;
 }
 

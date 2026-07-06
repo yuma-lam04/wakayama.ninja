@@ -1,10 +1,11 @@
 :root {
+  /* 盤面の入れ替え色。値は据え置き。 */
   --sort-swap: #e05050;
-  --sort-card-shadow: 0 18px 30px rgba(26, 26, 26, 0.05);
+  --sort-swap-pale: #fff0f0;
 }
 
 main {
-  max-width: 68rem;
+  max-width: 72rem;
   padding-top: 5rem;
 }
 
@@ -18,8 +19,7 @@ main {
 .chart-card {
   background: var(--wa-white);
   border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
-  box-shadow: var(--sort-card-shadow);
+  border-radius: 8px;
 }
 
 .algorithm-card {
@@ -152,14 +152,11 @@ main {
   color: var(--wa-white);
 }
 
-.action-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+.step-controls {
   margin-top: 1rem;
 }
 
-.action-row .btn-primary {
+.step-controls .btn-primary {
   margin: 0;
 }
 
@@ -171,10 +168,10 @@ main {
 .warning-banner {
   margin-top: 1rem;
   padding: 0.8rem 1rem;
-  border-radius: 4px;
-  background: #fff3ef;
-  border: 1px solid #f5c6ba;
-  color: #7e3b31;
+  border-radius: 6px;
+  background: var(--wa-orange-pale);
+  border: 1px solid var(--wa-orange-light);
+  color: var(--wa-orange-text);
   font-size: 0.88rem;
 }
 
@@ -198,9 +195,9 @@ main {
 
 .status-value {
   margin-top: 0.3rem;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-size: 1.35rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -524,7 +521,7 @@ main {
 }
 
 .heap-node.is-swap {
-  background: #fff0f0;
+  background: var(--sort-swap-pale);
   border-color: rgba(224, 80, 80, 0.4);
 }
 
@@ -575,13 +572,15 @@ main {
     padding: 1rem;
   }
 
-  .action-row {
+  .step-controls {
+    justify-content: flex-start;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .action-row .btn-primary,
-  .action-row .btn-ghost {
+  .step-controls .btn-primary,
+  .step-controls .btn-secondary,
+  .step-controls .btn-ghost {
     width: 100%;
   }
 

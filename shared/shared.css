@@ -63,6 +63,13 @@ body {
   width: 100%;
 }
 
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"],
+progress {
+  accent-color: var(--wa-orange);
+}
+
 body {
   font-family: "Noto Sans JP", "Avenir", "Helvetica Neue", Arial, sans-serif;
   font-feature-settings: "palt";

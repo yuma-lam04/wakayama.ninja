@@ -1690,7 +1690,7 @@ function renderControls() {
 
   els.generateButton.textContent = state.topic === "heap" ? "ヒープを戻す" : state.topic === "expression" ? "式を反映" : state.topic === "trie" ? "単語を反映" : state.topic === "bplus" ? "値を反映" : state.topic === "huffman" ? "文字列を反映" : "木を生成";
   els.heapInput.previousElementSibling.textContent = state.topic === "avl" ? "挿入する値" : "追加する値";
-  els.startButton.textContent = state.running ? "一時停止" : "開始";
+  els.startButton.textContent = state.running ? "一時停止" : "再生";
   els.backButton.disabled = state.stepIndex <= 0;
   els.notationInfoButton.classList.toggle("hidden", state.topic !== "expression" && state.topic !== "avl" && state.topic !== "trie" && state.topic !== "bplus" && state.topic !== "huffman");
   els.notationInfoButton.setAttribute("aria-label", state.topic === "avl" ? "AVL木の説明を開く" : state.topic === "trie" ? "トライ木の説明を開く" : state.topic === "bplus" ? "B+木の説明を開く" : state.topic === "huffman" ? "ハフマン木の説明を開く" : "前置・中置・後置記法の説明を開く");

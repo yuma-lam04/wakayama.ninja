@@ -1,5 +1,25 @@
+:root {
+  /* 盤面の遊び色。値は据え置きでサイト内トークンに集約。 */
+  --search-goal: #b85c7a;
+  --search-path: #ffe08a;
+  --search-conflict: #e05050;
+  --search-given: #f2efe7;
+  --search-board-bg: #efe9dc;
+  --search-wall: #3f3f3f;
+  --search-checker: #f7f1e5;
+  --search-tree-path: #d6a328;
+  --search-tree-bg-top: #fffaf0;
+  --search-tree-bg-bottom: #f8fbf7;
+  /* 島の数(現在非公開)の盤面色 */
+  --search-water: #cfe8f2;
+  --search-land: #f7d38a;
+  --search-scan: #8ec8dd;
+  --search-scanned: #b8dce8;
+  --search-water-alt: #d9eef5;
+}
+
 main {
-  max-width: 80rem;
+  max-width: 72rem;
   padding-top: 5rem;
 }
 
@@ -9,7 +29,7 @@ main {
 
 .search-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
   gap: 1rem;
   align-items: start;
 }
@@ -40,7 +60,7 @@ main {
 .structure-panel {
   background: var(--wa-white);
   border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .maze-panel,
@@ -128,7 +148,7 @@ main {
 }
 
 .legend-goal {
-  background: #b85c7a;
+  background: var(--search-goal);
 }
 
 .legend-frontier {
@@ -140,11 +160,11 @@ main {
 }
 
 .legend-path {
-  background: #ffe08a;
+  background: var(--search-path);
 }
 
 .legend-given {
-  background: #f2efe7;
+  background: var(--search-given);
 }
 
 .legend-current {
@@ -156,7 +176,7 @@ main {
 }
 
 .legend-conflict {
-  background: #e05050;
+  background: var(--search-conflict);
 }
 
 .legend-backtrack {
@@ -164,15 +184,15 @@ main {
 }
 
 .legend-water {
-  background: #cfe8f2;
+  background: var(--search-water);
 }
 
 .legend-land {
-  background: #f7d38a;
+  background: var(--search-land);
 }
 
 .legend-scan {
-  background: #8ec8dd;
+  background: var(--search-scan);
 }
 
 .maze-grid {
@@ -183,7 +203,7 @@ main {
   padding: 0.55rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
-  background: #efe9dc;
+  background: var(--search-board-bg);
 }
 
 .sudoku-board {
@@ -202,7 +222,7 @@ main {
   padding: 0.55rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
-  background: #efe9dc;
+  background: var(--search-board-bg);
 }
 
 .tree-board {
@@ -211,7 +231,7 @@ main {
   overflow: hidden;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
-  background: linear-gradient(#fffaf0, #f8fbf7);
+  background: linear-gradient(var(--search-tree-bg-top), var(--search-tree-bg-bottom));
 }
 
 .tree-edges {
@@ -228,7 +248,7 @@ main {
 }
 
 .tree-edge.is-path {
-  stroke: #d6a328;
+  stroke: var(--search-tree-path);
   stroke-width: 1.35;
 }
 
@@ -248,7 +268,6 @@ main {
   line-height: 1.25;
   padding: 0.42rem;
   text-align: center;
-  box-shadow: 0 4px 10px rgba(26, 26, 26, 0.06);
   word-break: keep-all;
 }
 
@@ -257,7 +276,7 @@ main {
 }
 
 .tree-node.is-target {
-  border-color: #b85c7a;
+  border-color: var(--search-goal);
   box-shadow: 0 0 0 2px rgba(184, 92, 122, 0.2);
 }
 
@@ -279,7 +298,7 @@ main {
 }
 
 .tree-node.is-path {
-  background: #ffe08a;
+  background: var(--search-path);
   color: var(--wa-ink);
 }
 
@@ -291,7 +310,7 @@ main {
   padding: 0.55rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
-  background: #d9eef5;
+  background: var(--search-water-alt);
 }
 
 .sudoku-cell {
@@ -321,7 +340,7 @@ main {
 }
 
 .sudoku-cell.is-given {
-  background: #f2efe7;
+  background: var(--search-given);
   color: var(--wa-ink);
 }
 
@@ -337,7 +356,7 @@ main {
 }
 
 .sudoku-cell.is-conflict {
-  background: #e05050;
+  background: var(--search-conflict);
   color: var(--wa-white);
 }
 
@@ -378,11 +397,11 @@ main {
 .knight-cell:nth-child(16n + 11),
 .knight-cell:nth-child(16n + 13),
 .knight-cell:nth-child(16n + 15) {
-  background: #f7f1e5;
+  background: var(--search-checker);
 }
 
 .maze-cell.is-wall {
-  background: #3f3f3f;
+  background: var(--search-wall);
 }
 
 .maze-cell.is-frontier,
@@ -408,7 +427,7 @@ main {
 
 .maze-cell.is-path,
 .knight-cell.is-path {
-  background: #ffe08a;
+  background: var(--search-path);
 }
 
 .maze-cell.is-start,
@@ -418,7 +437,7 @@ main {
 
 .maze-cell.is-goal,
 .knight-cell.is-goal {
-  background: #b85c7a;
+  background: var(--search-goal);
 }
 
 .maze-cell.is-start,
@@ -434,11 +453,11 @@ main {
 }
 
 .island-cell {
-  background: #cfe8f2;
+  background: var(--search-water);
 }
 
 .island-cell.is-land {
-  background: #f7d38a;
+  background: var(--search-land);
 }
 
 .island-cell.is-frontier {
@@ -454,11 +473,11 @@ main {
 }
 
 .island-cell.is-scanned {
-  background: #b8dce8;
+  background: var(--search-scanned);
 }
 
 .island-cell.is-scan-current {
-  background: #8ec8dd;
+  background: var(--search-scan);
   box-shadow: inset 0 0 0 2px rgba(43, 122, 158, 0.36);
 }
 
@@ -538,7 +557,6 @@ main {
 .check-field input {
   width: 1rem;
   height: 1rem;
-  accent-color: var(--wa-orange);
 }
 
 .field-heading {
@@ -560,18 +578,11 @@ main {
   padding: 0.55rem 0.7rem;
 }
 
-.button-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0.55rem;
-}
-
-.button-grid .btn-primary {
+.step-controls .btn-primary {
   margin: 0;
 }
 
-.button-grid > button {
+.step-controls > button {
   flex: 1 1 8.2rem;
   min-width: 0;
 }
