@@ -5,6 +5,7 @@ const ROOT = path.resolve(__dirname, "..");
 const SITES_JSON = path.join(ROOT, "apps", "sites.json");
 const LABS_JSON = path.join(ROOT, "labs", "sites.json");
 const SITE_ORIGIN = "https://wakayama.ninja";
+const LABS_ORIGIN = "https://labs.wakayama.ninja";
 const SITE_KEY_RE = /^[a-z0-9_-]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -20,7 +21,6 @@ const CATEGORY_CHANGEFREQ = {
   vr: "monthly",
 };
 
-// labs/sites.json 用のカテゴリ集合（build-partials.js の LAB_CATEGORY_LABELS と対応）
 const LAB_CATEGORY_LABELS = {
   algorithm: "アルゴリズム",
   "data-structure": "データ構造",
@@ -37,8 +37,16 @@ const OPTIONAL_FOOTER_SITE_KEYS = new Set([
   "mikan-calc",
 ]);
 
+function loadJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+
 function loadSites() {
-  return JSON.parse(fs.readFileSync(SITES_JSON, "utf8"));
+  return loadJson(SITES_JSON);
+}
+
+function loadLabs() {
+  return loadJson(LABS_JSON);
 }
 
 function getCategoryLabel(category) {
@@ -52,6 +60,7 @@ module.exports = {
   CATEGORY_CHANGEFREQ,
   CATEGORY_LABELS,
   DATE_RE,
+  LABS_ORIGIN,
   LAB_CATEGORY_LABELS,
   LABS_JSON,
   OPTIONAL_FOOTER_SITE_KEYS,
@@ -60,5 +69,6 @@ module.exports = {
   SITE_KEY_RE,
   SITE_ORIGIN,
   getCategoryLabel,
+  loadLabs,
   loadSites,
 };

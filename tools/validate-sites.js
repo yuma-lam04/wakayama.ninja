@@ -29,54 +29,33 @@ function fail(message) {
   process.exitCode = 1;
 }
 
-// apps 用: PARTIAL:nav + footer をチェックする。
-function validateAppsRoutePage(label, site) {
-  if (typeof site.url !== "string" || !site.url.startsWith("/")) {
-    return;
-  }
-
-  const routePath = path.join(APPS_DIR, site.url.slice(1), "index.html");
-  if (!fs.existsSync(routePath)) {
-    fail(`${label}.url "${site.url}" に対応する index.html が見つかりません`);
-    return;
-  }
-
-  const html = fs.readFileSync(routePath, "utf8");
-  const requiredSnippets = [
+function buildRouteSnippetList(site, options) {
+  const snippets = [
     ['<link rel="stylesheet" href="/shared/shared.css">', "shared.css"],
     ['<script src="/shared/nav.js" defer></script>', "shared/nav.js"],
-    [`<!-- PARTIAL:nav active=${site.key} -->`, "nav partial"],
+    [`<!-- PARTIAL:${options.navPartial} active=${site.key} -->`, `${options.navPartial} partial`],
   ];
 
-  if (!OPTIONAL_FOOTER_SITE_KEYS.has(site.key)) {
-    requiredSnippets.push(["<!-- PARTIAL:footer -->", "footer partial"]);
+  if (options.footerPartial && !OPTIONAL_FOOTER_SITE_KEYS.has(site.key)) {
+    snippets.push([`<!-- PARTIAL:${options.footerPartial} -->`, `${options.footerPartial} partial`]);
   }
 
-  for (const [snippet, name] of requiredSnippets) {
-    if (!html.includes(snippet)) {
-      fail(`${label}.url "${site.url}" のページに ${name} が見つかりません`);
-    }
-  }
+  return snippets;
 }
 
-// labs 用: PARTIAL:labsNav をチェックする（labs ページに footer partial はない）。
-function validateLabsRoutePage(label, site) {
+function validateRoutePage(label, site, options) {
   if (typeof site.url !== "string" || !site.url.startsWith("/")) {
     return;
   }
 
-  const routePath = path.join(LABS_DIR, site.url.slice(1), "index.html");
+  const routePath = path.join(options.baseDir, site.url.slice(1), "index.html");
   if (!fs.existsSync(routePath)) {
     fail(`${label}.url "${site.url}" に対応する index.html が見つかりません`);
     return;
   }
 
   const html = fs.readFileSync(routePath, "utf8");
-  const requiredSnippets = [
-    ['<link rel="stylesheet" href="/shared/shared.css">', "shared.css"],
-    ['<script src="/shared/nav.js" defer></script>', "shared/nav.js"],
-    [`<!-- PARTIAL:labsNav active=${site.key} -->`, "labsNav partial"],
-  ];
+  const requiredSnippets = buildRouteSnippetList(site, options);
 
   for (const [snippet, name] of requiredSnippets) {
     if (!html.includes(snippet)) {
@@ -88,7 +67,7 @@ function validateLabsRoutePage(label, site) {
 /**
  * 1件のエントリを共通ルールで検証する。
  */
-function validateEntry(labelPrefix, index, site, allowedCategories, validateRoutePage) {
+function validateEntry(labelPrefix, index, site, allowedCategories, routeOptions) {
   const label = `${labelPrefix}[${index}]`;
 
   if (!site || typeof site !== "object" || Array.isArray(site)) {
@@ -145,7 +124,7 @@ function validateEntry(labelPrefix, index, site, allowedCategories, validateRout
     fail(`${label} は公開済みサイトなら url を "#" 以外にしてください`);
   }
 
-  validateRoutePage(label, site);
+  validateRoutePage(label, site, routeOptions);
 
   return key;
 }
@@ -154,7 +133,7 @@ function validateEntry(labelPrefix, index, site, allowedCategories, validateRout
  * 1つの sites.json を読み込んで検証する。検証したエントリ数を返す。
  */
 function validateSitesFile(options) {
-  const { jsonPath, labelPrefix, allowedCategories, validateRoutePage, required } = options;
+  const { jsonPath, labelPrefix, allowedCategories, routeOptions, required } = options;
 
   if (!fs.existsSync(jsonPath)) {
     if (required) {
@@ -178,7 +157,7 @@ function validateSitesFile(options) {
 
   const seenKeys = new Set();
   sites.forEach((site, index) => {
-    const key = validateEntry(labelPrefix, index, site, allowedCategories, validateRoutePage);
+    const key = validateEntry(labelPrefix, index, site, allowedCategories, routeOptions);
     if (key !== null) {
       if (seenKeys.has(key)) {
         fail(`${labelPrefix}[${index}].key "${key}" が重複しています`);
@@ -195,7 +174,11 @@ const appsCount = validateSitesFile({
   jsonPath: SITES_JSON,
   labelPrefix: "apps",
   allowedCategories: ALLOWED_CATEGORIES,
-  validateRoutePage: validateAppsRoutePage,
+  routeOptions: {
+    baseDir: APPS_DIR,
+    navPartial: "nav",
+    footerPartial: "footer",
+  },
   required: true,
 });
 
@@ -203,7 +186,11 @@ const labsCount = validateSitesFile({
   jsonPath: LABS_JSON,
   labelPrefix: "labs",
   allowedCategories: ALLOWED_LAB_CATEGORIES,
-  validateRoutePage: validateLabsRoutePage,
+  routeOptions: {
+    baseDir: LABS_DIR,
+    navPartial: "labsNav",
+    footerPartial: null,
+  },
   required: true,
 });
 
