@@ -6,6 +6,8 @@
 
 ## サイト
 
+### wakayama.ninja
+
 | パス | 名前 | 概要 |
 |------|------|------|
 | [/](https://wakayama.ninja/) | トップ | サイトカード一覧 |
@@ -14,15 +16,30 @@
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問で和歌山県民度を判定 |
 | [/flashcards](https://wakayama.ninja/flashcards) | 資格単語帳 | ブラウザ内で使う資格勉強用単語帳 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが降ってくる電卓 |
-| [labs:/sort](https://labs.wakayama.ninja/sort) | 和歌山ソート | ソートアルゴリズム可視化 |
-| [labs:/search](https://labs.wakayama.ninja/search) | 和歌山探索 | BFS/DFSの探索ビジュアライザ |
-| [labs:/tree](https://labs.wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・平衡化を動かして眺める教材 |
 | [/citrus-tree](https://wakayama.ninja/citrus-tree) | 柑橘交配ツリー | 柑橘品種の交配関係グラフ |
 | [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
 | [/tech-zoo](https://wakayama.ninja/tech-zoo) | 技術観測所 | Wappalyzerに見つけてもらうための小さなWeb技術展示室 |
 
-`https://wakayama.ninja/` がトップページです。旧 `/top` はドメイン直下へ転送します。
+### labs.wakayama.ninja
+
+| パス | 名前 | 概要 |
+|------|------|------|
+| [/](https://labs.wakayama.ninja/) | labs トップ | 学習・可視化サイトのカード一覧 |
+| [/sort](https://labs.wakayama.ninja/sort) | 和歌山ソート | 複数のソート手法で配列の入れ替わりを見比べる可視化 |
+| [/search](https://labs.wakayama.ninja/search) | 和歌山探索 | 線形探索・二分探索・迷路探索・木構造探索を同じ操作感で眺める教材 |
+| [/tree](https://labs.wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・式木・ヒープを動かして眺める教材 |
+| [/pipeline](https://labs.wakayama.ninja/pipeline) | CPUパイプライン | F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める可視化 |
+| [/datapath](https://labs.wakayama.ninja/datapath) | データパス | レジスタ・ALU・メモリ・制御信号が1命令の中でどうつながるかを追う可視化 |
+| [/cache](https://labs.wakayama.ninja/cache) | キャッシュ方式 | ダイレクトマッピング方式でタグ・インデックス・オフセット・ヒット/ミスを追う可視化 |
+| [/virtual-memory](https://labs.wakayama.ninja/virtual-memory) | 仮想記憶 | 仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る可視化 |
+| [/hash-table](https://labs.wakayama.ninja/hash-table) | ハッシュテーブル | ハッシュ値の計算と、チェーン法・線形探索による衝突処理の流れを見る可視化 |
+| [/knapsack](https://labs.wakayama.ninja/knapsack) | ナップサック問題 | 容量の上限を守りながら価値を最大にする動的計画法の流れを見る可視化 |
+| [/dijkstra](https://labs.wakayama.ninja/dijkstra) | ダイクストラ法 | 重み付きグラフで確定済み集合と仮距離を更新しながら最短路を求める可視化 |
+| [/string-matching](https://labs.wakayama.ninja/string-matching) | 文字列照合 | 力任せ法・KMP法・BM法で比較回数がどう変わるかを見る可視化 |
+| [/scheduling](https://labs.wakayama.ninja/scheduling) | プロセススケジューリング | FCFS・Round Robin・SRTを同じプロセス列で比較する可視化 |
+
+`https://wakayama.ninja/` がトップページです。
 
 ## 構成
 
@@ -38,15 +55,18 @@ wakayama.ninja/
 └── README.md
 ```
 
-各サブサイトは原則 `apps/<site>/index.html` または `labs/<site>/index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。
+各サブサイトは原則 `apps/<site>/index.html` または `labs/<site>/index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。`tools/` にはこの他、新規サイトの雛形を作る `create-site.js` と、JSの静的チェックを行う `check-js.js` があります。
 
 ## よく使うコマンド
 
 ```powershell
 node tools/validate-sites.js
+node tools/check-js.js
 node tools/build-partials.js
 node tools/build-sitemap.js
 ```
+
+まとめて実行する場合は `npm run verify`(`validate:sites` → `check:js` → `build:partials` → `build:sitemap` の順で実行)を使います。
 
 ローカル確認はリポジトリルートでサーバーを立てます。
 
@@ -69,7 +89,7 @@ python -m http.server 8000
 
 現在の公開対象は静的ファイルだけです。
 
-`/` を `/top` に転送する古い nginx 設定が残っている場合は、トップページをドメイン直下で表示するためにそのリダイレクトを外します。
+トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` へのリダイレクト設定は移行時に外しました。
 
 ## 開発メモ
 
@@ -86,4 +106,8 @@ python -m http.server 8000
 - 旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避しています
 - ローカル用の `docs/` は Git 管理外です
 - `mikan-calc` は背景 canvas のスクロール挙動を保つため、footer を置かない例外です
+- 情報モーダルは `shared/shared.css` の共通骨格 + `shared/nav.js` の `setupInfoModal()` を使う(パネル幅を変えたい場合は `--info-modal-width` を各サイトの style.css で上書き)
+- ブレークポイントは原則 `max-width: 960px` / `560px` の2段に統一する
+- `--wa-orange` は背景・装飾専用。文字色には `--wa-orange-text` / `--wa-green-text` / `--wa-sea-text` か `--wa-ink` を使う(WCAG AA対応)
+- スキップリンクは nav パーシャル(`_partials/nav.html` / `_partials/labsNav.html`)から全ページに入るため、各ページの `<main>` には `id="main"` が必要です
 - Codex向けの詳細な構成・運用メモは、このリポジトリ外のローカル作業用コンテキストに分離しています
