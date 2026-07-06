@@ -34,12 +34,7 @@
   margin-bottom: 1rem;
 }
 
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
+/* .panel-title-row は shared.css に共通化。 */
 
 .overview-panel {
   display: grid;
@@ -88,8 +83,8 @@
   align-items: center;
 }
 
-.mode-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここでは .mode-group のみ。 */
+.mode-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -160,13 +155,13 @@
 .bucket-row.is-current .bucket-index,
 .bucket-row.is-current .bucket-slot {
   border-color: var(--wa-orange);
-  background: #fff9ec;
+  background: var(--wa-cream);
 }
 
 .bucket-row.is-probe .bucket-index,
 .bucket-row.is-probe .bucket-slot {
-  border-color: #2b7a9e;
-  background: #eef8fb;
+  border-color: var(--state-pending);
+  background: var(--wa-sea-light);
 }
 
 .key-chip {
@@ -175,7 +170,7 @@
   min-height: 2rem;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  background: #2b7a9e;
+  background: var(--wa-sea);
   color: var(--wa-white);
   font-weight: 700;
 }
@@ -268,8 +263,8 @@
 }
 
 .sequence-chip.is-done {
-  border-color: #2b7a9e;
-  background: #eef8fb;
+  border-color: var(--state-pending);
+  background: var(--wa-sea-light);
 }
 
 .sequence-chip.is-current {

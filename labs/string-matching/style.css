@@ -34,12 +34,7 @@
   margin-bottom: 1rem;
 }
 
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
+/* .panel-title-row は shared.css に共通化。 */
 
 .overview-panel {
   display: grid;
@@ -83,8 +78,8 @@
   align-items: center;
 }
 
-.mode-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここでは .mode-group のみ。 */
+.mode-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -163,10 +158,12 @@
 }
 
 .char-cell.is-match {
-  border-color: #4a7c59;
-  background: #e8f4dc;
+  border-color: var(--state-settled);
+  background: var(--wa-green-light);
 }
 
+/* ミスマッチは盤面で「現在位置(オレンジ)」「一致(緑)」と明確に
+   区別する必要があり、パレットに赤系が無いため固有色を据え置く。 */
 .char-cell.is-mismatch {
   border-color: #b91c1c;
   background: #fee2e2;

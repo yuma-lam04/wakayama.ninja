@@ -36,8 +36,8 @@
   padding: 1rem;
 }
 
+/* .panel-title-row の基本形は shared.css。ここでは同形の他要素のみ。 */
 .stage-card-head,
-.panel-title-row,
 .toggle-row,
 .toggle-label {
   display: flex;
@@ -88,22 +88,22 @@
 
 .stage-fetch,
 .cell-fetch {
-  background: #2b7a9e;
+  background: var(--wa-sea);
 }
 
 .stage-decode,
 .cell-decode {
-  background: #4a7c59;
+  background: var(--wa-green);
 }
 
 .stage-execute,
 .cell-execute {
-  background: #cc7a00;
+  background: var(--wa-orange-dark);
 }
 
 .stage-write,
 .cell-write {
-  background: #6b7280;
+  background: var(--wa-gray);
 }
 
 .control-panel {
@@ -115,20 +115,16 @@
   padding: 1rem;
 }
 
-.mode-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここではグリッド内の自己配置のみ。 */
+.mode-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.mode-group {
   justify-content: flex-start;
   justify-self: start;
 }
 
 .step-controls {
-  justify-content: flex-end;
   justify-self: end;
 }
 
@@ -189,7 +185,6 @@
 }
 
 .panel-title-row {
-  justify-content: space-between;
   margin-bottom: 0.9rem;
 }
 
@@ -230,7 +225,7 @@
   align-content: center;
   gap: 0.1rem;
   min-width: 10rem;
-  background: #fffdf8;
+  background: var(--wa-cream);
 }
 
 .instruction-name {
@@ -272,12 +267,12 @@
 }
 
 .cell-stall {
-  background: #fff3e0;
+  background: var(--wa-orange-pale);
   border: 1px dashed var(--wa-orange);
 }
 
 .cell-flush {
-  background: #e5e7eb;
+  background: var(--wa-gray-light);
   border: 1px dashed var(--wa-gray);
   color: var(--wa-gray);
 }

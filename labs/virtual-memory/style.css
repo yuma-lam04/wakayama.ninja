@@ -45,8 +45,8 @@
   padding: 1rem;
 }
 
-.concept-card-head,
-.panel-title-row {
+/* .panel-title-row は shared.css に共通化。ここでは同形の .concept-card-head のみ。 */
+.concept-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -92,15 +92,15 @@
 }
 
 .token-vpn {
-  background: #2b7a9e;
+  background: var(--wa-sea);
 }
 
 .token-tlb {
-  background: #4a7c59;
+  background: var(--wa-green);
 }
 
 .token-frame {
-  background: #cc7a00;
+  background: var(--wa-orange-dark);
 }
 
 .control-panel {
@@ -112,20 +112,16 @@
   padding: 1rem;
 }
 
-.sequence-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここではグリッド内の自己配置のみ。 */
+.sequence-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.sequence-group {
   justify-content: flex-start;
   justify-self: start;
 }
 
 .step-controls {
-  justify-content: flex-end;
   justify-self: end;
 }
 
@@ -228,15 +224,15 @@
 }
 
 .result-readout.is-tlb strong {
-  color: var(--wa-green);
+  color: var(--state-settled);
 }
 
 .result-readout.is-table strong {
-  color: var(--wa-sea);
+  color: var(--state-pending);
 }
 
 .result-readout.is-fault strong {
-  color: var(--wa-orange-dark);
+  color: var(--state-miss);
 }
 
 .formula-grid {
@@ -354,7 +350,7 @@
   display: grid;
   align-content: center;
   gap: 0.05rem;
-  background: #fffdf8;
+  background: var(--wa-cream);
   font-weight: 700;
 }
 

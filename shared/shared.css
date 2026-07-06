@@ -35,6 +35,14 @@
   --wa-green-text: #40704F;   /* --wa-green-light 背景で 4.9:1 */
   --wa-sea-text: #256A8A;     /* --wa-sea-light 背景で 5.2:1 */
 
+  --wa-cream: #FFFDF8;        /* ログ・見出し行などの生成り背景 */
+
+  /* 教材サイト(labs)の状態色。可視化盤面で「意味」を持つ色はこの層を参照する。 */
+  --state-focus: var(--wa-orange);       /* 注目中・現在位置(背景/装飾用) */
+  --state-settled: var(--wa-green);      /* 確定・成功・ヒット・一致 */
+  --state-pending: var(--wa-sea);        /* 比較中・待機・中間状態 */
+  --state-miss: var(--wa-orange-dark);   /* ミス・不一致・フォルト */
+
   --wa-text-body: 0.95rem;
   --wa-text-meta: 0.85rem;
   --wa-leading-body: 1.8;
@@ -176,6 +184,30 @@ body.modal-open {
 .btn-ghost:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ========== Panel / Step Controls (labs 共通) ========== */
+/*
+ * 教材サイトのパネル見出し行とステップ操作ボタン群の共通形。
+ * sort/search/tree を含む全 labs で使える最小の骨格のみをここに置く。
+ *   .panel-title-row  … 見出しと補助要素を左右に振り分ける行
+ *   .step-controls    … 前へ/次へ等の操作ボタンを右寄せで折り返す群
+ * グリッド内での自己配置(justify-self)や、モバイルでの寄せ方向は
+ * レイアウト依存のためサイト側で上書きする。
+ */
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* ========== Typography helpers ========== */

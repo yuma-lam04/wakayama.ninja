@@ -48,12 +48,7 @@
   margin-bottom: 1rem;
 }
 
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
+/* .panel-title-row は shared.css に共通化。 */
 
 .overview-panel {
   display: grid;
@@ -99,20 +94,16 @@
   align-items: center;
 }
 
-.mode-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここではグリッド内の自己配置のみ。 */
+.mode-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.mode-group {
   justify-content: flex-start;
   justify-self: start;
 }
 
 .step-controls {
-  justify-content: flex-end;
   justify-self: end;
 }
 
@@ -201,7 +192,7 @@
 
 .module-card.is-active {
   border-color: var(--wa-orange);
-  background: #fff9ec;
+  background: var(--wa-cream);
 }
 
 .module-card strong {
@@ -397,8 +388,8 @@
 }
 
 .value-cell.is-read {
-  border-color: #2b7a9e;
-  background: #eef8fb;
+  border-color: var(--state-pending);
+  background: var(--wa-sea-light);
 }
 
 .value-cell.is-written {
