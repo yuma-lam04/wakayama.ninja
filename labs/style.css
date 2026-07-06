@@ -68,8 +68,8 @@
 }
 
 .card-meta-chip--memory {
-  background: #eef0ff;
-  color: #4f46e5;
+  background: var(--wa-orange-light);
+  color: var(--wa-ink);
 }
 
 .card-meta-chip--os {

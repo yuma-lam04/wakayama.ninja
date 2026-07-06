@@ -36,12 +36,7 @@
   margin-bottom: 1rem;
 }
 
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
+/* .panel-title-row は shared.css に共通化。 */
 
 .overview-panel {
   display: grid;
@@ -113,12 +108,7 @@
   font-size: 1.35rem;
 }
 
-.step-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
+/* .step-controls は shared.css に共通化。 */
 
 .workspace-grid {
   display: grid;
@@ -165,7 +155,7 @@
 }
 
 .dp-cell.is-known {
-  background: #eef8fb;
+  background: var(--wa-sea-light);
   color: var(--wa-sea-text);
 }
 
@@ -178,7 +168,7 @@
 
 .dp-cell.is-source {
   border-color: var(--wa-sea);
-  background: #f3fbfd;
+  background: var(--wa-sea-light);
 }
 
 .dp-cell.is-hidden {
@@ -278,7 +268,7 @@
 
 .item-tile.is-used {
   border-color: var(--wa-sea);
-  background: #eef8fb;
+  background: var(--wa-sea-light);
 }
 
 .item-tile.is-current {
@@ -343,10 +333,6 @@
   .workspace-grid,
   .result-panel {
     grid-template-columns: 1fr;
-  }
-
-  .step-controls {
-    justify-content: flex-end;
   }
 
   .item-list {

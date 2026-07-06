@@ -36,12 +36,7 @@
   background: var(--wa-white);
 }
 
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
+/* .panel-title-row は shared.css に共通化。 */
 
 .inline-token,
 .process-token {
@@ -73,19 +68,19 @@
 }
 
 .process-p1 {
-  background: #2b7a9e;
+  background: var(--wa-sea);
 }
 
 .process-p2 {
-  background: #4a7c59;
+  background: var(--wa-green);
 }
 
 .process-p3 {
-  background: #cc7a00;
+  background: var(--wa-orange-dark);
 }
 
 .process-p4 {
-  background: #6b7280;
+  background: var(--wa-gray);
 }
 
 .control-panel {
@@ -97,20 +92,16 @@
   padding: 1rem;
 }
 
-.mode-group,
-.step-controls {
+/* .step-controls の基本形は shared.css。ここではグリッド内の自己配置のみ。 */
+.mode-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.mode-group {
   justify-content: flex-start;
   justify-self: start;
 }
 
 .step-controls {
-  justify-content: flex-end;
   justify-self: end;
 }
 
@@ -269,7 +260,7 @@
 .gantt-label {
   display: grid;
   place-items: center;
-  background: #fffdf8;
+  background: var(--wa-cream);
 }
 
 .gantt-run {
@@ -316,7 +307,7 @@
 }
 
 .gantt-cell.is-future {
-  background: #fffdf8;
+  background: var(--wa-cream);
 }
 
 .time-readout {
