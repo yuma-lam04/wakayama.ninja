@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>プロセススケジューリング | labs.wakayama.ninja</title>
-  <meta name="description" content="FCFS、Round Robin、SRTを同じプロセス列で比較するスケジューリング可視化です。">
+  <meta name="description" content="FCFS、ラウンドロビン、SRTを同じプロセス列で比較するスケジューリング可視化です。">
   <meta property="og:title" content="プロセススケジューリング | labs.wakayama.ninja">
   <meta property="og:description" content="CPU、待ち行列、ガントチャートを見ながら、スケジューリング方式の違いを眺めます。">
   <meta property="og:url" content="https://labs.wakayama.ninja/scheduling">
@@ -25,7 +25,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "プロセススケジューリング",
-    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較するスケジューリング可視化です。",
+    "description": "FCFS、ラウンドロビン、SRTを同じプロセス列で比較するスケジューリング可視化です。",
     "url": "https://labs.wakayama.ninja/scheduling",
     "isPartOf": {
       "@type": "WebSite",
@@ -77,7 +77,7 @@
     <header class="site-header schedule-header">
       <p class="site-label">labs.wakayama.ninja</p>
       <h1 class="site-title">プロセススケジューリング</h1>
-      <p class="site-tagline">同じプロセス列を、FCFS、Round Robin、SRTで実行したときのCPU割り当てを比べます。</p>
+      <p class="site-tagline">同じプロセス列を、FCFS、ラウンドロビン、SRTで実行したときのCPU割り当てを比べます。</p>
     </header>
 
     <section class="overview-panel" aria-label="プロセススケジューリングについて">
@@ -96,7 +96,7 @@
     <section class="control-panel" aria-label="操作">
       <div class="mode-group" role="group" aria-label="スケジューリング方式">
         <button class="mode-button is-active" type="button" data-mode="fcfs">FCFS</button>
-        <button class="mode-button" type="button" data-mode="rr">Round Robin</button>
+        <button class="mode-button" type="button" data-mode="rr">ラウンドロビン</button>
         <button class="mode-button" type="button" data-mode="srt">SRT</button>
       </div>
 
@@ -171,7 +171,7 @@
     <section class="notes-panel" aria-label="眺め方">
       <h2 class="section-title">眺め方</h2>
       <p><span class="inline-token">FCFS</span> は先に来たプロセスを最後まで動かします。</p>
-      <p><span class="inline-token">Round Robin</span> は時間片2で交代します。<span class="inline-token">SRT</span> は残り時間が短いプロセスを優先します。</p>
+      <p><span class="inline-token">ラウンドロビン</span> は時間片2で交代します。<span class="inline-token">SRT</span> は残り時間が短いプロセスを優先します。</p>
     </section>
 
     <section class="log-panel" aria-label="実行ログ">

@@ -134,9 +134,9 @@
 .dp-table td {
   width: 4.4rem;
   height: 3rem;
-  border: 1px solid var(--wa-gray-light);
+  border: 1px solid var(--wa-table-border);
   border-radius: 6px;
-  background: var(--wa-bg);
+  background: var(--wa-table-label-bg);
   text-align: center;
   vertical-align: middle;
   font-weight: 700;
@@ -160,8 +160,8 @@
 }
 
 .dp-cell.is-current {
-  border-color: var(--wa-orange);
-  background: var(--wa-orange-pale);
+  border-color: var(--wa-table-current-border);
+  background: var(--wa-table-current-bg);
   color: var(--wa-orange-text);
   box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.16);
 }

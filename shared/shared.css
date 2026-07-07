@@ -46,6 +46,14 @@
   --wa-text-body: 0.95rem;
   --wa-text-meta: 0.85rem;
   --wa-leading-body: 1.8;
+
+  --wa-table-border: var(--wa-gray-light);
+  --wa-table-shell-bg: var(--wa-bg);
+  --wa-table-head-bg: var(--wa-orange-pale);
+  --wa-table-cell-bg: var(--wa-white);
+  --wa-table-label-bg: var(--wa-cream);
+  --wa-table-current-bg: var(--wa-cream);
+  --wa-table-current-border: var(--wa-orange-light);
 }
 
 /* ========== Base ========== */
@@ -461,7 +469,7 @@ body.modal-open {
   background-color: var(--wa-white);
   transform: translateX(100%);
   transition: transform 0.2s ease;
-  padding: 3rem 1.5rem 2rem;
+  padding: 3rem 1rem 2rem 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }

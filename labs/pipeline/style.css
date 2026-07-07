@@ -195,10 +195,10 @@
 .timeline-grid {
   display: grid;
   min-width: 48rem;
-  border: 1px solid var(--wa-gray-light);
+  border: 1px solid var(--wa-table-border);
   border-radius: 8px;
   overflow: hidden;
-  background: var(--wa-bg);
+  background: var(--wa-table-shell-bg);
 }
 
 .timeline-cell {
@@ -206,9 +206,9 @@
   align-items: center;
   min-height: 3rem;
   padding: 0.45rem;
-  border-right: 1px solid var(--wa-gray-light);
-  border-bottom: 1px solid var(--wa-gray-light);
-  background: var(--wa-white);
+  border-right: 1px solid var(--wa-table-border);
+  border-bottom: 1px solid var(--wa-table-border);
+  background: var(--wa-table-cell-bg);
   font-size: 0.82rem;
 }
 
@@ -220,7 +220,7 @@
   display: grid;
   place-items: center;
   min-height: 2.4rem;
-  background: var(--wa-orange-pale);
+  background: var(--wa-table-head-bg);
   color: var(--wa-orange-text);
   font-weight: 700;
 }
@@ -230,7 +230,7 @@
   align-content: center;
   gap: 0.1rem;
   min-width: 10rem;
-  background: var(--wa-cream);
+  background: var(--wa-table-label-bg);
 }
 
 .instruction-name {
@@ -254,7 +254,7 @@
 }
 
 .stage-cell.is-current {
-  outline: 3px solid var(--wa-orange-light);
+  outline: 3px solid var(--wa-table-current-border);
   outline-offset: 2px;
 }
 
