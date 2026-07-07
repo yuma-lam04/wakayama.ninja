@@ -26,6 +26,7 @@ const state = {
   openColorId: null,
   toastTimer: 0,
   removeWinnerAfterSpin: false,
+  displaySegments: null,
 };
 
 let canvas;
@@ -334,26 +335,30 @@ function drawSegmentText(segment, cx, cy, innerRadius) {
   const y = cy + Math.sin(angle) * textRadius;
   const chars = Array.from(label);
   const chordSpace = Math.max(10, 2 * textRadius * Math.sin(Math.min(segment.span, Math.PI) / 2) * 0.72);
-  const heightSpace = innerRadius * 0.72;
-  const sizeByHeight = heightSpace / Math.max(1, chars.length * 0.94);
-  const sizeByWidth = chordSpace * 0.82;
-  const fontSize = clamp(Math.min(MAX_LABEL_FONT_SIZE, sizeByHeight, sizeByWidth), MIN_LABEL_FONT_SIZE, MAX_LABEL_FONT_SIZE);
-  const lineHeight = fontSize * 0.94;
-  const maxChars = Math.max(1, Math.floor(heightSpace / lineHeight));
-  const visibleChars = chars.length > maxChars
-    ? chars.slice(0, Math.max(1, maxChars - 1)).concat("…")
-    : chars;
-  const startY = -((visibleChars.length - 1) * lineHeight) / 2;
+  const radialSpace = innerRadius * 0.72;
+  const sizeByLength = radialSpace / Math.max(1, chars.length * 0.96);
+  const sizeByThickness = chordSpace * 0.82;
+  let fontSize = clamp(Math.min(MAX_LABEL_FONT_SIZE, sizeByLength, sizeByThickness), MIN_LABEL_FONT_SIZE, MAX_LABEL_FONT_SIZE);
+  let visibleLabel = label;
+
+  ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
+  while (fontSize > MIN_LABEL_FONT_SIZE && ctx.measureText(visibleLabel).width > radialSpace) {
+    fontSize -= 0.5;
+    ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
+  }
+
+  while (ctx.measureText(visibleLabel).width > radialSpace && visibleLabel.length > 1) {
+    visibleLabel = `${Array.from(visibleLabel).slice(0, -2).join("")}…`;
+  }
 
   ctx.save();
   ctx.translate(x, y);
+  ctx.rotate(angle + Math.PI);
   ctx.fillStyle = "#5A3300";
   ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  visibleChars.forEach((char, index) => {
-    ctx.fillText(char, 0, startY + index * lineHeight);
-  });
+  ctx.fillText(visibleLabel, 0, 0);
   ctx.restore();
 }
 
@@ -366,7 +371,7 @@ function drawWheel() {
   const pith = radius * 0.038;
   const innerRadius = radius - peel - pith;
   const centerRadius = radius * 0.09;
-  const segments = getSegments();
+  const segments = state.displaySegments || getSegments();
 
   ctx.clearRect(0, 0, size, size);
 
@@ -616,6 +621,7 @@ function spin() {
     return;
   }
 
+  state.displaySegments = null;
   const segments = getSegments();
   const current = state.rotation;
   const extraTurns = 5 + Math.random() * 8;
@@ -661,6 +667,7 @@ function finishSpin(winner) {
   resultText.textContent = `${winnerLabel} に決まり！`;
 
   if (shouldRemoveWinner) {
+    state.displaySegments = getSegments();
     state.items = state.items.filter((item) => item.id !== winner.id);
     if (state.openColorId === winner.id) {
       state.openColorId = null;
@@ -677,10 +684,12 @@ function finishSpin(winner) {
     showToast(`${winnerLabel} を項目から削除しました。`);
   }
 
-  window.setTimeout(() => {
-    state.highlightedId = null;
-    drawWheel();
-  }, 850);
+  if (!shouldRemoveWinner) {
+    window.setTimeout(() => {
+      state.highlightedId = null;
+      drawWheel();
+    }, 850);
+  }
 }
 
 function initPage() {
