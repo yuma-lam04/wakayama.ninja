@@ -63,6 +63,10 @@ body {
   width: 100%;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 input[type="range"],
 input[type="checkbox"],
 input[type="radio"],
