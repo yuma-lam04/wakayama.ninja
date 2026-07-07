@@ -6,11 +6,11 @@
 
 main {
   max-width: 72rem;
-  padding-top: 5rem;
 }
 
 .site-header {
   margin-bottom: 2rem;
+  padding-top: 1rem;
 }
 
 .algorithm-card,
@@ -562,10 +562,6 @@ main {
 }
 
 @media (max-width: 560px) {
-  main {
-    padding-top: 4.5rem;
-  }
-
   .sort-panel,
   .chart-card,
   .algorithm-card {

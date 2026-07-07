@@ -9,11 +9,11 @@
 
 .tree-main {
   max-width: 72rem;
-  padding-top: 5rem;
 }
 
 .tree-header {
   margin-bottom: 2rem;
+  padding-top: 1rem;
 }
 
 .tree-header .site-tagline {
@@ -735,10 +735,6 @@
 }
 
 @media (max-width: 560px) {
-  .tree-main {
-    padding-top: 4.5rem;
-  }
-
   .control-grid,
   .side-panel {
     grid-template-columns: 1fr;
