@@ -16,6 +16,8 @@ const POINTER_ANGLE = -Math.PI / 2;
 const STEM_BASE_ANGLE = POINTER_ANGLE;
 const MIN_LABEL_FONT_SIZE = 7;
 const MAX_LABEL_FONT_SIZE = 17;
+const SETTLED_PROGRESS = 0.9;
+const SETTLED_REMAINING_RADIANS = 0.018;
 
 const state = {
   items: [],
@@ -629,8 +631,8 @@ function spin() {
   const startRotation = current;
   const finalRotation = normalizeAngle(startRotation + totalDelta);
   const winner = getSegmentAtPointer(segments, finalRotation);
-  const duration = 5200 + extraTurns * 260 + Math.random() * 900;
-  const easingPower = 3.2 + Math.random() * 2.4;
+  const duration = 5000 + extraTurns * 230 + Math.random() * 700;
+  const easingPower = 2.6 + Math.random() * 1.3;
   const start = performance.now();
 
   state.spinning = true;
@@ -641,10 +643,15 @@ function spin() {
 
   function frame(now) {
     const progress = Math.min(1, (now - start) / duration);
-    state.rotation = startRotation + totalDelta * easeRouletteSpin(progress, easingPower);
+    const easedProgress = easeRouletteSpin(progress, easingPower);
+    const remainingRadians = totalDelta * (1 - easedProgress);
+    const isSettled = progress >= SETTLED_PROGRESS && remainingRadians <= SETTLED_REMAINING_RADIANS;
+    state.rotation = isSettled
+      ? finalRotation
+      : startRotation + totalDelta * easedProgress;
     drawWheel();
 
-    if (progress < 1) {
+    if (progress < 1 && !isSettled) {
       requestAnimationFrame(frame);
       return;
     }
