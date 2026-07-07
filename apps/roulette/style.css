@@ -63,6 +63,27 @@ main {
   text-align: center;
 }
 
+.option-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--wa-ink-light);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.option-toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--wa-orange);
+  cursor: pointer;
+}
+
+.option-toggle input:disabled {
+  cursor: not-allowed;
+}
+
 .result-area,
 .history-area,
 .editor-area {
