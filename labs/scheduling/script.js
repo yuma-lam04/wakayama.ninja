@@ -11,7 +11,7 @@ const MODE_TEXT = {
     note: "先に到着したプロセスを選び、終わるまでCPUを渡しません。",
   },
   rr: {
-    label: "Round Robin",
+    label: "ラウンドロビン",
     note: "時間片2で交代します。長いプロセスがCPUを独占しにくくなります。",
   },
   srt: {
@@ -24,7 +24,7 @@ const INFO_CONTENT = {
   overview: {
     kicker: "Scheduling",
     title: "CPUを渡す順番を決める",
-    body: `<p>プロセススケジューリングは、実行可能なプロセスの中から、次にCPUを使うものを選ぶ仕組みです。CPUが1つなら、同時に走れるプロセスは基本的に1つだけです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">到着</span><span class="info-flow-arrow">→</span><span class="info-flow-step">待ち行列</span><span class="info-flow-arrow">→</span><span class="info-flow-step">CPU</span><span class="info-flow-arrow">→</span><span class="info-flow-step">完了</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>FCFS</strong><p>先に来たものを先に実行します。単純ですが、長い処理が前に来ると後ろが待ちます。</p></div><div class="info-mini-card"><strong>Round Robin</strong><p>時間片ごとに交代します。長い処理の独占を避けやすい方式です。</p></div><div class="info-mini-card"><strong>SRT</strong><p>残り時間が短いものを優先します。平均待ち時間は短くなりやすい一方、長い処理が後回しになりがちです。</p></div></div>`,
+    body: `<p>プロセススケジューリングは、実行可能なプロセスの中から、次にCPUを使うものを選ぶ仕組みです。CPUが1つなら、同時に走れるプロセスは基本的に1つだけです。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">到着</span><span class="info-flow-arrow">→</span><span class="info-flow-step">待ち行列</span><span class="info-flow-arrow">→</span><span class="info-flow-step">CPU</span><span class="info-flow-arrow">→</span><span class="info-flow-step">完了</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>FCFS</strong><p>先に来たものを先に実行します。単純ですが、長い処理が前に来ると後ろが待ちます。</p></div><div class="info-mini-card"><strong>ラウンドロビン</strong><p>時間片ごとに交代します。長い処理の独占を避けやすい方式です。</p></div><div class="info-mini-card"><strong>SRT</strong><p>残り時間が短いものを優先します。平均待ち時間は短くなりやすい一方、長い処理が後回しになりがちです。</p></div></div>`,
   },
   cpu: {
     kicker: "CPU",
@@ -34,7 +34,7 @@ const INFO_CONTENT = {
   ready: {
     kicker: "Ready queue",
     title: "実行待ちのプロセス",
-    body: `<p>待ち行列には、到着済みで、まだ完了しておらず、CPUを待っているプロセスが入ります。</p><p>FCFSとRound Robinでは列の順番が重要です。SRTでは「残り時間が短いか」を毎時刻見直します。</p><p class="info-note">待ち行列にいる時間が長いほど、そのプロセスの待ち時間は増えます。</p>`,
+    body: `<p>待ち行列には、到着済みで、まだ完了しておらず、CPUを待っているプロセスが入ります。</p><p>FCFSとラウンドロビンでは列の順番が重要です。SRTでは「残り時間が短いか」を毎時刻見直します。</p><p class="info-note">待ち行列にいる時間が長いほど、そのプロセスの待ち時間は増えます。</p>`,
   },
   gantt: {
     kicker: "Gantt chart",
@@ -59,7 +59,7 @@ const INFO_CONTENT = {
   queue: {
     kicker: "Queue",
     title: "待ち行列の見方",
-    body: `<p>FCFSとRound Robinでは待ち行列の順番が重要です。SRTでは残り時間が短いものを優先するため、表示は残り時間順に近くなります。</p>`,
+    body: `<p>FCFSとラウンドロビンでは待ち行列の順番が重要です。SRTでは残り時間が短いものを優先するため、表示は残り時間順に近くなります。</p>`,
   },
   remaining: {
     kicker: "Remaining time",
