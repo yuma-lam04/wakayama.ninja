@@ -509,9 +509,9 @@ body.modal-open {
 .nav-active a {
   color: var(--wa-ink);
   font-weight: 700;
-  background-color: var(--wa-orange-pale);
-  background-image: none;
-  box-shadow: inset 3px 0 0 var(--wa-orange-light);
+  text-decoration: underline var(--wa-orange-light) 0.38em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.22em;
 }
 
 /* ========== Site Label (Brand) ========== */
