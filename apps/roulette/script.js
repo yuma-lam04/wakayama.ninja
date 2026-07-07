@@ -1,4 +1,5 @@
 const STORAGE_KEY = "roulette-items";
+const OPTION_STORAGE_KEY = "roulette-options";
 const MAX_ITEMS = 20;
 const COLORS = [
   "#FFD280", "#FFCC66", "#FFC857", "#FFC94C",
@@ -13,6 +14,8 @@ const GRADIENT_COLORS = ["#FFD280", "#FFC857", "#FFBF69", "#FFB347", "#FFAA1A", 
 const TAU = Math.PI * 2;
 const POINTER_ANGLE = -Math.PI / 2;
 const STEM_BASE_ANGLE = POINTER_ANGLE;
+const MIN_LABEL_FONT_SIZE = 7;
+const MAX_LABEL_FONT_SIZE = 17;
 
 const state = {
   items: [],
@@ -22,6 +25,7 @@ const state = {
   highlightedId: null,
   openColorId: null,
   toastTimer: 0,
+  removeWinnerAfterSpin: false,
 };
 
 let canvas;
@@ -37,6 +41,7 @@ let clearHistoryButton;
 let itemList;
 let addItemButton;
 let itemCountText;
+let removeWinnerToggle;
 let toast;
 
 function createId() {
@@ -211,10 +216,34 @@ function getSegments() {
 
 function truncateLabel(label) {
   const chars = Array.from(label.trim());
-  if (chars.length <= 8) {
+  if (chars.length <= 32) {
     return chars.join("");
   }
-  return `${chars.slice(0, 8).join("")}...`;
+  return `${chars.slice(0, 31).join("")}…`;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function loadOptions() {
+  const raw = localStorage.getItem(OPTION_STORAGE_KEY);
+  if (!raw) {
+    return;
+  }
+
+  try {
+    const options = JSON.parse(raw);
+    state.removeWinnerAfterSpin = Boolean(options.removeWinnerAfterSpin);
+  } catch (error) {
+    console.warn("roulette-options could not be parsed", error);
+  }
+}
+
+function saveOptions() {
+  localStorage.setItem(OPTION_STORAGE_KEY, JSON.stringify({
+    removeWinnerAfterSpin: state.removeWinnerAfterSpin,
+  }));
 }
 
 function setupCanvasSize() {
@@ -300,21 +329,31 @@ function drawSegmentText(segment, cx, cy, innerRadius) {
   }
 
   const angle = segment.start + segment.span / 2 + state.rotation;
-  const textRadius = innerRadius * 0.62;
+  const textRadius = innerRadius * 0.58;
   const x = cx + Math.cos(angle) * textRadius;
   const y = cy + Math.sin(angle) * textRadius;
+  const chars = Array.from(label);
+  const chordSpace = Math.max(10, 2 * textRadius * Math.sin(Math.min(segment.span, Math.PI) / 2) * 0.72);
+  const heightSpace = innerRadius * 0.72;
+  const sizeByHeight = heightSpace / Math.max(1, chars.length * 0.94);
+  const sizeByWidth = chordSpace * 0.82;
+  const fontSize = clamp(Math.min(MAX_LABEL_FONT_SIZE, sizeByHeight, sizeByWidth), MIN_LABEL_FONT_SIZE, MAX_LABEL_FONT_SIZE);
+  const lineHeight = fontSize * 0.94;
+  const maxChars = Math.max(1, Math.floor(heightSpace / lineHeight));
+  const visibleChars = chars.length > maxChars
+    ? chars.slice(0, Math.max(1, maxChars - 1)).concat("…")
+    : chars;
+  const startY = -((visibleChars.length - 1) * lineHeight) / 2;
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(angle + Math.PI / 2);
-  if (angle > Math.PI / 2 && angle < Math.PI * 1.5) {
-    ctx.rotate(Math.PI);
-  }
   ctx.fillStyle = "#5A3300";
-  ctx.font = "700 13px 'Noto Sans JP', sans-serif";
+  ctx.font = `700 ${fontSize}px 'Noto Sans JP', sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, 0, 0);
+  visibleChars.forEach((char, index) => {
+    ctx.fillText(char, 0, startY + index * lineHeight);
+  });
   ctx.restore();
 }
 
@@ -495,6 +534,7 @@ function updateControls() {
   const canSpin = state.items.length >= 2 && !state.spinning;
   spinButton.disabled = !canSpin;
   addItemButton.disabled = state.spinning || state.items.length >= MAX_ITEMS;
+  removeWinnerToggle.disabled = state.spinning;
   itemCountText.textContent = `${state.items.length} / ${MAX_ITEMS}`;
   wheelWrap.setAttribute("aria-busy", String(state.spinning));
 
@@ -556,21 +596,19 @@ function removeItem(id) {
   update();
 }
 
-function chooseWeightedSegment(segments) {
-  const total = segments.reduce((sum, segment) => sum + segment.weight, 0);
-  let target = Math.random() * total;
-  return segments.find((segment) => {
-    target -= segment.weight;
-    return target <= 0;
-  }) || segments[segments.length - 1];
-}
-
 function normalizeAngle(angle) {
   return ((angle % TAU) + TAU) % TAU;
 }
 
-function easeRouletteSpin(t) {
-  return 1 - Math.pow(1 - t, 4);
+function getSegmentAtPointer(segments, rotation) {
+  const landingAngle = normalizeAngle(POINTER_ANGLE - rotation);
+  return segments.find((segment) => (
+    landingAngle >= segment.start && landingAngle < segment.end
+  )) || segments[segments.length - 1];
+}
+
+function easeRouletteSpin(t, power) {
+  return 1 - Math.pow(1 - t, power);
 }
 
 function spin() {
@@ -579,18 +617,14 @@ function spin() {
   }
 
   const segments = getSegments();
-  const winner = chooseWeightedSegment(segments);
-  const margin = winner.span * 0.1;
-  const safeStart = winner.start + margin;
-  const safeEnd = winner.end - margin;
-  const landingAngle = safeStart + Math.random() * Math.max(0.001, safeEnd - safeStart);
   const current = state.rotation;
-  const desiredRotation = normalizeAngle(POINTER_ANGLE - landingAngle);
-  const deltaToDesired = normalizeAngle(desiredRotation - normalizeAngle(current));
-  const extraTurns = 6 + Math.floor(Math.random() * 3);
-  const totalDelta = extraTurns * TAU + deltaToDesired;
+  const extraTurns = 5 + Math.random() * 8;
+  const totalDelta = extraTurns * TAU;
   const startRotation = current;
-  const duration = 6200 + Math.random() * 1600;
+  const finalRotation = normalizeAngle(startRotation + totalDelta);
+  const winner = getSegmentAtPointer(segments, finalRotation);
+  const duration = 5200 + extraTurns * 260 + Math.random() * 900;
+  const easingPower = 3.2 + Math.random() * 2.4;
   const start = performance.now();
 
   state.spinning = true;
@@ -601,7 +635,7 @@ function spin() {
 
   function frame(now) {
     const progress = Math.min(1, (now - start) / duration);
-    state.rotation = startRotation + totalDelta * easeRouletteSpin(progress);
+    state.rotation = startRotation + totalDelta * easeRouletteSpin(progress, easingPower);
     drawWheel();
 
     if (progress < 1) {
@@ -616,16 +650,32 @@ function spin() {
 }
 
 function finishSpin(winner) {
+  const winnerLabel = winner.label || "名称未設定";
+  const shouldRemoveWinner = state.removeWinnerAfterSpin;
+
   state.rotation = normalizeAngle(state.rotation);
   state.spinning = false;
   state.highlightedId = winner.id;
-  state.history.unshift(winner.label || "名称未設定");
+  state.history.unshift(winnerLabel);
   state.history = state.history.slice(0, 10);
-  resultText.textContent = `${winner.label || "名称未設定"} に決まり！`;
+  resultText.textContent = `${winnerLabel} に決まり！`;
+
+  if (shouldRemoveWinner) {
+    state.items = state.items.filter((item) => item.id !== winner.id);
+    if (state.openColorId === winner.id) {
+      state.openColorId = null;
+    }
+    saveItems();
+  }
+
   resultArea.classList.remove("is-fresh");
   void resultArea.offsetWidth;
   resultArea.classList.add("is-fresh");
   update();
+
+  if (shouldRemoveWinner) {
+    showToast(`${winnerLabel} を項目から削除しました。`);
+  }
 
   window.setTimeout(() => {
     state.highlightedId = null;
@@ -647,12 +697,19 @@ function initPage() {
   itemList = document.getElementById("itemList");
   addItemButton = document.getElementById("addItemButton");
   itemCountText = document.getElementById("itemCountText");
+  removeWinnerToggle = document.getElementById("removeWinnerToggle");
   toast = document.getElementById("toast");
 
+  loadOptions();
   state.items = loadItems();
+  removeWinnerToggle.checked = state.removeWinnerAfterSpin;
 
   spinButton.addEventListener("click", spin);
   addItemButton.addEventListener("click", addItem);
+  removeWinnerToggle.addEventListener("change", () => {
+    state.removeWinnerAfterSpin = removeWinnerToggle.checked;
+    saveOptions();
+  });
   clearHistoryButton.addEventListener("click", () => {
     state.history = [];
     update();
