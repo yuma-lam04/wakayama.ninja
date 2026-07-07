@@ -202,12 +202,18 @@
 }
 
 .timeline-cell {
+  display: grid;
+  align-items: center;
   min-height: 3rem;
   padding: 0.45rem;
   border-right: 1px solid var(--wa-gray-light);
   border-bottom: 1px solid var(--wa-gray-light);
   background: var(--wa-white);
   font-size: 0.82rem;
+}
+
+.timeline-cell:not(.instruction-cell) {
+  justify-items: center;
 }
 
 .timeline-head {
@@ -243,7 +249,7 @@
   position: relative;
   width: 2.1rem;
   height: 2.1rem;
-  margin: 0 auto;
+  margin: 0;
   color: var(--wa-white);
 }
 
