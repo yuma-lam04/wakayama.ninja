@@ -509,8 +509,9 @@ body.modal-open {
 .nav-active a {
   color: var(--wa-ink);
   font-weight: 700;
-  width: fit-content;
-  background-image: linear-gradient(transparent 58%, var(--wa-orange-light) 58%);
+  background-color: var(--wa-orange-pale);
+  background-image: none;
+  box-shadow: inset 3px 0 0 var(--wa-orange-light);
 }
 
 /* ========== Site Label (Brand) ========== */
