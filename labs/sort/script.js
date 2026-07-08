@@ -657,6 +657,7 @@ function renderHeapTree() {
     ? `ヒープとして扱う範囲は先頭から${heapSize}個です。`
     : "すべての要素が確定済みです。";
   ui.heapTree.innerHTML = "";
+  ui.heapTree.classList.toggle("mode-mountain", state.mode === "mountain");
 
   const levels = Math.ceil(Math.log2(state.items.length + 1));
   for (let level = 0; level < levels; level += 1) {
