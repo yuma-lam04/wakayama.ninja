@@ -930,7 +930,9 @@ function* insertionSort(items) {
     }
 
     items[position + 1] = current;
-    yield { type: "overwrite", indices: [position + 1] };
+    if (position + 1 !== index) {
+      yield { type: "overwrite", indices: [position + 1] };
+    }
   }
 
   if (length > 0) {
@@ -965,21 +967,17 @@ function* shellSort(items) {
 
   while (gap > 0) {
     for (let index = gap; index < length; index += 1) {
-      const current = items[index];
       let position = index;
 
       while (position >= gap) {
         yield { type: "compare", indices: [position - gap, position] };
-        if (!shouldShiftRight(items[position - gap], current)) {
+        if (!shouldSwapAdjacent(items[position - gap], items[position])) {
           break;
         }
-        items[position] = items[position - gap];
-        yield { type: "overwrite", indices: [position - gap, position] };
+        [items[position - gap], items[position]] = [items[position], items[position - gap]];
+        yield { type: "swap", indices: [position - gap, position] };
         position -= gap;
       }
-
-      items[position] = current;
-      yield { type: "overwrite", indices: [position] };
     }
 
     gap = Math.floor(gap / 2);
@@ -1046,8 +1044,11 @@ function* mergeRanges(items, scratch, start, mid, end) {
   }
 
   for (let index = start; index <= end; index += 1) {
+    const changed = items[index] !== scratch[index];
     items[index] = scratch[index];
-    yield { type: "overwrite", indices: [index] };
+    if (changed) {
+      yield { type: "overwrite", indices: [index] };
+    }
   }
 }
 
