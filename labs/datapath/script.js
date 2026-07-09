@@ -16,11 +16,76 @@ const BASE_MEMORY = {
   24: 55,
 };
 
+// 回路図に描くレジスタ（R0 は常に0で命令に登場しないため省く）。
+const DIAGRAM_REGISTERS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7"];
+
 const INFO_CONTENT = {
   overview: {
-    kicker: "値の通り道",
-    title: "図は部品名ではなく、値の通り道として見る",
-    body: `<p>レジスタ、ALU、メモリが並んだ図は、部品名を覚えるだけだと読みにくくなります。まずは「値がどこから出て、どこを通って、どこへ戻るか」を追います。</p><div class="info-diagram"><div class="info-flow"><span class="info-flow-step">レジスタを読む</span><span class="info-flow-arrow">→</span><span class="info-flow-step">ALUで計算</span><span class="info-flow-arrow">→</span><span class="info-flow-step">必要ならメモリ</span><span class="info-flow-arrow">→</span><span class="info-flow-step">書き戻し</span></div></div><div class="info-grid"><div class="info-mini-card"><strong>ADD/SUB</strong><p>レジスタから2つの値を読み、ALUで計算し、結果をレジスタへ戻します。</p></div><div class="info-mini-card"><strong>LOAD/STORE</strong><p>ALUはメモリアドレスを作ります。LOADは読んだ値を戻し、STOREはメモリへ書いて終わります。</p></div></div><p class="info-note">制御信号は、値の通り道にあるスイッチを切り替える合図だと見ると読みやすくなります。</p>`,
+    kicker: "機構として見る",
+    title: "データパスは「制御信号が経路を選ぶ機構」として見る",
+    body: `<p>レジスタ・ALU・メモリが並んだ図は、部品名を覚えるだけでは読めません。核心は「制御信号群が全体を駆動する」という点です。まず制御信号群が指示（点線）を出し、その指示どおりに出力選択・ALU・データ選択・入力選択(WE)が働いて、値（実線）が流れます。</p><p><strong>算術論理演算</strong>（加算・減算）は、レジスタ→出力選択→ALU→データ選択→入力選択→レジスタ、というサイクルで動きます。</p><p><strong>メモリ操作</strong>では主記憶が加わります。読出はALUが作ったアドレスで主記憶を読み、データ選択が「メモリ側」を選んでレジスタへ。書込はレジスタの値を主記憶のWEが1の番地へ入れます。</p><p>各レジスタには個別の <code>WE</code>（Write Enable）があり、入力バスの値を取り込むのはWEが1のレジスタだけです。これが「レジスタ入力選択」の実体です。</p>`,
+  },
+  views: {
+    kicker: "2つの見かた",
+    title: "素朴な図とレジスタファイル図",
+    body: `<p><strong>素朴な図</strong>は、個々のレジスタ・出力選択1/2・入力選択(WE)を1つずつ描いた図です。どのレジスタが選ばれ、どこに書き込まれるかという機構がそのまま見えます。</p><p><strong>レジスタファイル図</strong>は、この「複数のレジスタ＋入力選択＋出力選択」をひとまとめにした箱として描きます。まとめて <em>レジスタファイル</em> と呼ぶのは、それらが常に一組で働く1つの部品だからです。読出ポート2つ・書込ポート1つ・レジスタ番号入力を持つ部品と見ると、図がぐっとシンプルになります。</p><p>2つの図は同じ命令・同じ段階で動きます。中身を開いて見るか、箱としてまとめて見るかの違いだけで、行われている計算は同じです。</p>`,
+  },
+};
+
+// 各段階が光らせる対象は「役割（role）」で表す。ビューごとに実際の
+// SVG要素へ割り当てる（VIEW_MAP）。これで同じ段階定義を両ビューで使える。
+const VIEW_MAP = {
+  naive: {
+    wires: {
+      readA: ["nv-rd1", "nv-o1"],
+      readB: ["nv-rd2", "nv-o2"],
+      aluOut: ["sh-aluout"],
+      memAddr: ["sh-memaddr"],
+      memRead: ["sh-memread"],
+      memWrite: ["nv-store"],
+      writeback: ["nv-wb", "nv-inbus"],
+    },
+    ctrl: {
+      outSel1: ["nv-c-os1"],
+      outSel2: ["nv-c-os2"],
+      aluOp: ["sh-c-alu"],
+      dataSel: ["sh-c-ds"],
+      we: ["nv-c-we"],
+      mem: ["sh-c-mem"],
+    },
+    modules: {
+      control: ["control"],
+      alu: ["alu"],
+      datasel: ["datasel"],
+      memory: ["memory"],
+      registers: ["nv-block", "nv-mux1", "nv-mux2"],
+    },
+  },
+  file: {
+    wires: {
+      readA: ["rf-o1"],
+      readB: ["rf-o2"],
+      aluOut: ["sh-aluout"],
+      memAddr: ["sh-memaddr"],
+      memRead: ["sh-memread"],
+      memWrite: ["rf-store"],
+      writeback: ["rf-wb"],
+    },
+    ctrl: {
+      outSel1: ["rf-c-regsel"],
+      outSel2: ["rf-c-regsel"],
+      aluOp: ["sh-c-alu"],
+      dataSel: ["sh-c-ds"],
+      we: ["rf-c-we"],
+      mem: ["sh-c-mem"],
+    },
+    modules: {
+      control: ["control"],
+      alu: ["alu"],
+      datasel: ["datasel"],
+      memory: ["memory"],
+      registers: ["rf-box"],
+    },
   },
 };
 
@@ -29,43 +94,46 @@ const SCENARIOS = {
     label: "ADD",
     instruction: "R1 ← R2 + R3",
     summary: "R2 と R3 をALUへ送り、足した結果を R1 に書き戻します。",
-    reads: ["R2", "R3"],
-    writeRegister: "R1",
-    operation: "ADD",
-    result: (registers) => registers.R2 + registers.R3,
+    roBase: {
+      os1: "R2=7", os2: "R3=5",
+      aluOp: "加算", aluExpr: "—", dsSrc: "ALU",
+      memAddr: "アドレス —", memIO: "—",
+      rf1: "読出1: R2 = 7", rf2: "読出2: R3 = 5", rfw: "書込: R1 ← 12",
+    },
     steps: [
       {
-        title: "制御信号を決める",
-        text: "加算命令なので、ALUは加算、最後はレジスタへ書き戻す設定になります。",
-        modules: ["control"],
-        wires: ["control"],
-        signals: { レジスタ書込: "1", メモリ読込: "0", メモリ書込: "0", ALU動作: "加算" },
-        log: "制御回路が レジスタ書込=1, ALU動作=加算 を出す。",
+        title: "制御信号を作る",
+        text: "制御信号群が、出力選択1にR2、出力選択2にR3、ALU動作に加算、データ選択にALU、R1のWEを1に設定します。",
+        modules: ["control"], wires: [], ctrl: ["outSel1", "outSel2", "aluOp", "dataSel", "we"],
+        rowsRead: [], rowWrite: null, weLamps: ["R1"], memWE: false,
+        signals: { 出力選択1: "R2", 出力選択2: "R3", ALU動作: "加算", データ選択: "ALU", レジスタ書込: "1(R1)" },
+        log: "制御信号群が 出力選択1=R2, 出力選択2=R3, ALU動作=加算, WE(R1)=1 を出す。",
       },
       {
-        title: "レジスタを読む",
-        text: "R2 と R3 の値をレジスタファイルから取り出します。",
-        modules: ["registers", "control"],
-        wires: ["reg-a", "reg-b", "control"],
-        signals: { 読み出しA: "R2", 読み出しB: "R3", レジスタ書込: "1" },
-        log: "R2=7, R3=5 を読む。",
+        title: "レジスタを読み出す",
+        text: "出力選択1がR2を、出力選択2がR3を選び、その値がALUの2入力へ流れます。",
+        modules: ["registers"], wires: ["readA", "readB"], ctrl: ["outSel1", "outSel2"],
+        rowsRead: ["R2", "R3"], weLamps: ["R1"],
+        signals: { 読出1: "R2 = 7", 読出2: "R3 = 5" },
+        log: "出力選択が R2=7 と R3=5 をALUへ送る。",
       },
       {
         title: "ALUで計算する",
-        text: "2つの入力がALUに入り、7 + 5 が計算されます。",
-        modules: ["registers", "alu"],
-        wires: ["reg-a", "reg-b"],
+        text: "ALUが加算を実行し、7 + 5 = 12 を求めます。",
+        modules: ["alu"], wires: ["readA", "readB"], ctrl: ["aluOp"],
+        rowsRead: ["R2", "R3"], weLamps: ["R1"],
         signals: { ALU動作: "加算", ALU結果: "12" },
+        ro: { aluExpr: "7 + 5 = 12" },
         log: "ALUが 7 + 5 = 12 を計算する。",
       },
       {
         title: "結果を書き戻す",
-        text: "ALUの結果 12 を R1 に書き戻します。",
-        modules: ["alu", "writeback", "registers"],
-        wires: ["alu-writeback", "writeback-register"],
-        signals: { 書込先: "R1", 書込値: "12", レジスタ書込: "1" },
+        text: "データ選択がALUの結果を選び、入力バスへ流します。WEが1のR1だけがこの値を取り込みます。",
+        modules: ["datasel"], wires: ["aluOut", "writeback"], ctrl: ["dataSel", "we"],
+        rowsRead: [], rowWrite: "R1", weLamps: ["R1"],
+        signals: { データ選択: "ALU", 書込先: "R1", 書込値: "12" },
         write: { R1: 12 },
-        log: "R1 に 12 を書き戻す。",
+        log: "R1 に 12 を書き込む。",
       },
     ],
   },
@@ -73,140 +141,154 @@ const SCENARIOS = {
     label: "SUB",
     instruction: "R4 ← R2 - R5",
     summary: "R2 から R5 を引き、結果を R4 に書き戻します。",
-    reads: ["R2", "R5"],
-    writeRegister: "R4",
-    operation: "SUB",
-    result: (registers) => registers.R2 - registers.R5,
+    roBase: {
+      os1: "R2=7", os2: "R5=4",
+      aluOp: "減算", aluExpr: "—", dsSrc: "ALU",
+      memAddr: "アドレス —", memIO: "—",
+      rf1: "読出1: R2 = 7", rf2: "読出2: R5 = 4", rfw: "書込: R4 ← 3",
+    },
     steps: [
       {
-        title: "制御信号を決める",
-        text: "減算命令なので、ALUは減算、最後はレジスタへ書き戻す設定になります。",
-        modules: ["control"],
-        wires: ["control"],
-        signals: { レジスタ書込: "1", メモリ読込: "0", メモリ書込: "0", ALU動作: "減算" },
-        log: "制御回路が レジスタ書込=1, ALU動作=減算 を出す。",
+        title: "制御信号を作る",
+        text: "制御信号群が、出力選択1にR2、出力選択2にR5、ALU動作に減算、データ選択にALU、R4のWEを1に設定します。",
+        modules: ["control"], wires: [], ctrl: ["outSel1", "outSel2", "aluOp", "dataSel", "we"],
+        rowsRead: [], rowWrite: null, weLamps: ["R4"], memWE: false,
+        signals: { 出力選択1: "R2", 出力選択2: "R5", ALU動作: "減算", データ選択: "ALU", レジスタ書込: "1(R4)" },
+        log: "制御信号群が 出力選択1=R2, 出力選択2=R5, ALU動作=減算, WE(R4)=1 を出す。",
       },
       {
-        title: "レジスタを読む",
-        text: "R2 と R5 の値をレジスタファイルから取り出します。",
-        modules: ["registers", "control"],
-        wires: ["reg-a", "reg-b", "control"],
-        signals: { 読み出しA: "R2", 読み出しB: "R5", レジスタ書込: "1" },
-        log: "R2=7, R5=4 を読む。",
+        title: "レジスタを読み出す",
+        text: "出力選択1がR2を、出力選択2がR5を選び、その値がALUの2入力へ流れます。",
+        modules: ["registers"], wires: ["readA", "readB"], ctrl: ["outSel1", "outSel2"],
+        rowsRead: ["R2", "R5"], weLamps: ["R4"],
+        signals: { 読出1: "R2 = 7", 読出2: "R5 = 4" },
+        log: "出力選択が R2=7 と R5=4 をALUへ送る。",
       },
       {
         title: "ALUで計算する",
-        text: "ALUが 7 - 4 を計算します。",
-        modules: ["registers", "alu"],
-        wires: ["reg-a", "reg-b"],
+        text: "ALUが減算を実行し、7 - 4 = 3 を求めます。",
+        modules: ["alu"], wires: ["readA", "readB"], ctrl: ["aluOp"],
+        rowsRead: ["R2", "R5"], weLamps: ["R4"],
         signals: { ALU動作: "減算", ALU結果: "3" },
+        ro: { aluExpr: "7 - 4 = 3" },
         log: "ALUが 7 - 4 = 3 を計算する。",
       },
       {
         title: "結果を書き戻す",
-        text: "ALUの結果 3 を R4 に書き戻します。",
-        modules: ["alu", "writeback", "registers"],
-        wires: ["alu-writeback", "writeback-register"],
-        signals: { 書込先: "R4", 書込値: "3", レジスタ書込: "1" },
+        text: "データ選択がALUの結果を選び、入力バスへ流します。WEが1のR4だけがこの値を取り込みます。",
+        modules: ["datasel"], wires: ["aluOut", "writeback"], ctrl: ["dataSel", "we"],
+        rowsRead: [], rowWrite: "R4", weLamps: ["R4"],
+        signals: { データ選択: "ALU", 書込先: "R4", 書込値: "3" },
         write: { R4: 3 },
-        log: "R4 に 3 を書き戻す。",
+        log: "R4 に 3 を書き込む。",
       },
     ],
   },
   load: {
     label: "LOAD",
     instruction: "R7 ← メモリ[R6 + 0]",
-    summary: "R6 の値をアドレスとしてメモリを読み、読んだ値を R7 に書き戻します。",
-    reads: ["R6"],
-    writeRegister: "R7",
-    operation: "ADD",
-    memoryAddress: 16,
-    memoryRead: 34,
+    summary: "R6 の値をアドレスとして主記憶を読み、読んだ値を R7 に書き戻します。",
+    roBase: {
+      os1: "R6=16", os2: "—",
+      aluOp: "加算", aluExpr: "—", dsSrc: "メモリ",
+      memAddr: "アドレス —", memIO: "—",
+      rf1: "読出1: R6 = 16", rf2: "読出2: —", rfw: "書込: R7 ← 34",
+    },
     steps: [
       {
-        title: "制御信号を決める",
-        text: "メモリ読込ではアドレス計算、メモリ読み出し、レジスタ書き戻しが必要です。",
-        modules: ["control"],
-        wires: ["control"],
-        signals: { レジスタ書込: "1", メモリ読込: "1", メモリ書込: "0", ALU動作: "加算" },
-        log: "制御回路が メモリ読込=1, レジスタ書込=1 を出す。",
+        title: "制御信号を作る",
+        text: "メモリ読込では、出力選択1にR6、ALUで加算（アドレス計算）、データ選択にメモリ、R7のWEを1に設定します。",
+        modules: ["control"], wires: [], ctrl: ["outSel1", "aluOp", "dataSel", "we", "mem"],
+        rowsRead: [], rowWrite: null, weLamps: ["R7"], memWE: false,
+        signals: { 出力選択1: "R6", ALU動作: "加算", データ選択: "メモリ", メモリ読込: "1", レジスタ書込: "1(R7)" },
+        log: "制御信号群が メモリ読込=1, データ選択=メモリ, WE(R7)=1 を出す。",
       },
       {
         title: "ベースレジスタを読む",
-        text: "R6 の値 16 を読み、ALUへ送ります。今回はオフセット0を足します。",
-        modules: ["registers", "alu"],
-        wires: ["reg-a"],
-        signals: { 読み出しA: "R6", ずれ: "0", ALU動作: "加算" },
-        log: "R6=16 と offset=0 をALUへ送る。",
+        text: "出力選択1がR6を選び、その値16をALUへ送ります。今回はオフセット0を足します。",
+        modules: ["registers"], wires: ["readA"], ctrl: ["outSel1"],
+        rowsRead: ["R6"], weLamps: ["R7"],
+        signals: { 読出1: "R6 = 16", ずれ: "0" },
+        log: "出力選択1が R6=16 をALUへ送る。",
       },
       {
         title: "アドレスを作る",
-        text: "ALUで 16 + 0 を計算し、メモリアドレス16を作ります。",
-        modules: ["alu", "memory"],
-        wires: ["alu-memory"],
-        signals: { アドレス: "16", メモリ読込: "1" },
-        log: "ALUがメモリアドレス16を作る。",
+        text: "ALUで 16 + 0 を計算し、アドレス16を主記憶へ渡します。",
+        modules: ["alu", "memory"], wires: ["readA", "memAddr"], ctrl: ["aluOp", "mem"],
+        rowsRead: ["R6"], weLamps: ["R7"],
+        signals: { ALU動作: "加算", アドレス: "16" },
+        ro: { aluExpr: "16 + 0 = 16", memAddr: "アドレス 16" },
+        mem: { read: 16 },
+        log: "ALUがアドレス16を作り主記憶へ渡す。",
       },
       {
-        title: "メモリを読む",
-        text: "メモリの16番地から 34 を読みます。",
-        modules: ["memory", "writeback"],
-        wires: ["memory-writeback"],
-        signals: { 読み出した値: "34", メモリ読込: "1" },
-        log: "メモリ[16] から 34 を読む。",
+        title: "主記憶を読む",
+        text: "主記憶の16番地から34を読み出し、データ選択がメモリ側の値を選びます。",
+        modules: ["memory", "datasel"], wires: ["memRead"], ctrl: ["dataSel", "mem"],
+        rowsRead: [], weLamps: ["R7"],
+        signals: { 読出データ: "34", メモリ読込: "1" },
+        ro: { memIO: "読出: 34" },
+        mem: { read: 16 },
+        log: "主記憶[16] から 34 を読み出す。",
       },
       {
         title: "結果を書き戻す",
-        text: "読んだ値 34 を R7 に書き戻します。",
-        modules: ["writeback", "registers"],
-        wires: ["writeback-register"],
-        signals: { 書込先: "R7", 書込値: "34", レジスタ書込: "1" },
+        text: "データ選択が選んだ34が入力バスへ流れ、WEが1のR7だけが取り込みます。",
+        modules: ["datasel"], wires: ["writeback"], ctrl: ["dataSel", "we"],
+        rowsRead: [], rowWrite: "R7", weLamps: ["R7"],
+        signals: { データ選択: "メモリ", 書込先: "R7", 書込値: "34" },
         write: { R7: 34 },
-        log: "R7 に 34 を書き戻す。",
+        log: "R7 に 34 を書き込む。",
       },
     ],
   },
   store: {
     label: "STORE",
     instruction: "メモリ[R6 + 4] ← R4",
-    summary: "R6 + 4 をアドレスにして、R4 の値をメモリへ書き込みます。",
-    reads: ["R6", "R4"],
-    operation: "ADD",
-    memoryAddress: 20,
-    memoryWrite: 12,
+    summary: "R6 + 4 をアドレスにして、R4 の値を主記憶へ書き込みます。",
+    roBase: {
+      os1: "R6=16", os2: "R4=12",
+      aluOp: "加算", aluExpr: "—", dsSrc: "—",
+      memAddr: "アドレス —", memIO: "—",
+      rf1: "読出1: R6 = 16", rf2: "読出2: R4 = 12", rfw: "書込なし",
+    },
     steps: [
       {
-        title: "制御信号を決める",
-        text: "メモリ書込ではレジスタへの書き戻しはせず、メモリ書き込みを有効にします。",
-        modules: ["control"],
-        wires: ["control"],
-        signals: { レジスタ書込: "0", メモリ読込: "0", メモリ書込: "1", ALU動作: "加算" },
-        log: "制御回路が メモリ書込=1, レジスタ書込=0 を出す。",
+        title: "制御信号を作る",
+        text: "メモリ書込では、出力選択1にR6、出力選択2にR4、主記憶のWEを1にし、レジスタへの書き戻しはしません。",
+        modules: ["control"], wires: [], ctrl: ["outSel1", "outSel2", "aluOp", "mem"],
+        rowsRead: [], rowWrite: null, weLamps: [], memWE: true,
+        signals: { 出力選択1: "R6", 出力選択2: "R4", ALU動作: "加算", メモリ書込: "1", レジスタ書込: "0" },
+        log: "制御信号群が メモリ書込=1, レジスタ書込=0 を出す。",
       },
       {
-        title: "レジスタを読む",
-        text: "R6 はアドレス計算用、R4 はメモリへ書くデータとして読みます。",
-        modules: ["registers", "control"],
-        wires: ["reg-a", "reg-b", "control"],
-        signals: { 読み出しA: "R6", 読み出しB: "R4", ずれ: "4" },
-        log: "R6=16 と R4=12 を読む。",
+        title: "レジスタを読み出す",
+        text: "出力選択1のR6はアドレス計算用、出力選択2のR4は主記憶へ書くデータとして送られます。",
+        modules: ["registers"], wires: ["readA", "memWrite"], ctrl: ["outSel1", "outSel2"],
+        rowsRead: ["R6", "R4"], weLamps: [], memWE: true,
+        signals: { 読出1: "R6 = 16", 読出2: "R4 = 12", ずれ: "4" },
+        log: "R6=16 でアドレス、R4=12 は書込データ。",
       },
       {
         title: "アドレスを作る",
-        text: "ALUで 16 + 4 を計算し、メモリアドレス20を作ります。",
-        modules: ["alu", "memory"],
-        wires: ["reg-a", "alu-memory"],
-        signals: { アドレス: "20", ALU動作: "加算" },
-        log: "ALUがメモリアドレス20を作る。",
+        text: "ALUで 16 + 4 を計算し、アドレス20を主記憶へ渡します。",
+        modules: ["alu", "memory"], wires: ["readA", "memAddr", "memWrite"], ctrl: ["aluOp", "mem"],
+        rowsRead: ["R6", "R4"], weLamps: [], memWE: true,
+        signals: { ALU動作: "加算", アドレス: "20" },
+        ro: { aluExpr: "16 + 4 = 20", memAddr: "アドレス 20" },
+        mem: { write: 20 },
+        log: "ALUがアドレス20を作る。",
       },
       {
-        title: "メモリへ書く",
-        text: "R4 の値 12 をメモリ[20] に書き込みます。レジスタには戻りません。",
-        modules: ["registers", "memory"],
-        wires: ["reg-b", "alu-memory"],
+        title: "主記憶へ書く",
+        text: "主記憶のWEが1なので、R4の値12がアドレス20へ書き込まれます。レジスタには戻りません。",
+        modules: ["memory"], wires: ["memWrite"], ctrl: ["mem"],
+        rowsRead: [], weLamps: [], memWE: true,
         signals: { 書込値: "12", メモリ書込: "1", レジスタ書込: "0" },
         memoryWriteOp: { address: 20, value: 12 },
-        log: "メモリ[20] に 12 を書き込む。",
+        ro: { memIO: "書込: 12" },
+        mem: { write: 20 },
+        log: "主記憶[20] に 12 を書き込む。書き戻しなし。",
       },
     ],
   },
@@ -215,6 +297,7 @@ const SCENARIOS = {
 const state = {
   scenarioKey: "add",
   stepIndex: 0,
+  view: "naive",
   timer: null,
 };
 
@@ -242,62 +325,117 @@ function getValuesUntilStep() {
   const scenario = getScenario();
 
   scenario.steps.slice(0, state.stepIndex + 1).forEach((step) => {
-    if (step.write) {
-      Object.assign(registers, step.write);
-    }
-    if (step.memoryWriteOp) {
-      memory[step.memoryWriteOp.address] = step.memoryWriteOp.value;
-    }
+    if (step.write) Object.assign(registers, step.write);
+    if (step.memoryWriteOp) memory[step.memoryWriteOp.address] = step.memoryWriteOp.value;
   });
 
   return { registers, memory };
+}
+
+// roBase に、現在の段階までの ro を重ねた表示スナップショットを返す。
+function getReadouts() {
+  const scenario = getScenario();
+  const ro = { ...scenario.roBase };
+  scenario.steps.slice(0, state.stepIndex + 1).forEach((step) => {
+    if (step.ro) Object.assign(ro, step.ro);
+  });
+  return ro;
+}
+
+function buildRegisterRows() {
+  const group = document.getElementById("nv-rows");
+  const parts = DIAGRAM_REGISTERS.map((name, i) => {
+    const y = 76 + i * 34;
+    const cy = y + 15;
+    return [
+      `<line id="nv-in-${name}" class="dp-wire" x1="30" y1="${cy}" x2="66" y2="${cy}" />`,
+      `<circle id="nv-we-${name}" class="dp-lamp" cx="52" cy="${cy}" r="6" />`,
+      `<rect id="nv-row-${name}" class="dp-reg" x="66" y="${y}" width="88" height="30" rx="4" />`,
+      `<text class="dp-t" x="74" y="${cy + 4}">${name}</text>`,
+      `<text id="nv-val-${name}" class="dp-t-val dp-end" x="148" y="${cy + 4}">0</text>`,
+    ].join("");
+  });
+  group.innerHTML = parts.join("");
+}
+
+function clearActive() {
+  document.querySelectorAll(".dp-svg .is-active, .dp-svg .is-selected, .dp-svg .is-on")
+    .forEach((el) => el.classList.remove("is-active", "is-selected", "is-on"));
+}
+
+function setActive(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("is-active");
+}
+
+function renderDiagram(values) {
+  const scenario = getScenario();
+  const step = getCurrentStep();
+  const ro = getReadouts();
+  const map = VIEW_MAP[state.view];
+
+  // ビューの表示切替
+  document.getElementById("viewNaive").hidden = state.view !== "naive";
+  document.getElementById("viewFile").hidden = state.view !== "file";
+
+  clearActive();
+
+  // モジュール
+  step.modules.forEach((m) => (map.modules[m] || []).forEach(setActive));
+  // データ線
+  step.wires.forEach((role) => (map.wires[role] || []).forEach(setActive));
+  // 制御線
+  step.ctrl.forEach((tok) => (map.ctrl[tok] || []).forEach(setActive));
+
+  // 素朴な図に固有の強調（行・WEランプ・入力スタブ）
+  if (state.view === "naive") {
+    (step.rowsRead || []).forEach((r) => {
+      const row = document.getElementById(`nv-row-${r}`);
+      if (row) row.classList.add("is-selected");
+    });
+    if (step.rowWrite) {
+      const row = document.getElementById(`nv-row-${step.rowWrite}`);
+      if (row) row.classList.add("is-selected");
+      setActive(`nv-in-${step.rowWrite}`);
+    }
+    (step.weLamps || []).forEach((r) => {
+      const lamp = document.getElementById(`nv-we-${r}`);
+      if (lamp) lamp.classList.add("is-on");
+    });
+  }
+
+  if (step.memWE) {
+    document.getElementById("mem-we-lamp").classList.add("is-on");
+  }
+
+  // 値の表示更新
+  DIAGRAM_REGISTERS.forEach((name) => {
+    const el = document.getElementById(`nv-val-${name}`);
+    if (el) el.textContent = String(values.registers[name]);
+  });
+
+  els.os1.textContent = ro.os1;
+  els.os2.textContent = ro.os2;
+  els.aluOp.textContent = ro.aluOp;
+  els.aluExpr.textContent = ro.aluExpr;
+  els.dsSrc.textContent = ro.dsSrc;
+  els.memAddr.textContent = ro.memAddr;
+  els.memIO.textContent = ro.memIO;
+  els.rf1.textContent = ro.rf1;
+  els.rf2.textContent = ro.rf2;
+  els.rfw.textContent = ro.rfw;
+
+  // 制御信号群の中身
+  const entries = Object.entries(step.signals);
+  const fmt = (list) => list.map(([k, v]) => `${k}=${v}`).join("  ");
+  els.ctrlText.textContent = fmt(entries.slice(0, 3));
+  els.ctrlText2.textContent = fmt(entries.slice(3));
 }
 
 function renderInstruction() {
   const scenario = getScenario();
   els.instructionText.textContent = scenario.instruction;
   els.instructionSummary.textContent = scenario.summary;
-}
-
-function renderDiagram(values) {
-  const scenario = getScenario();
-  const step = getCurrentStep();
-  const reads = scenario.reads.map((name) => `${name} = ${BASE_REGISTERS[name]}`).join(", ");
-
-  els.registerReadout.textContent = reads || "今回は読みません";
-  els.aluTitle.textContent = scenario.operation === "SUB" ? "減算" : "加算";
-
-  if (scenario.label === "ADD") {
-    els.aluReadout.textContent = "7 + 5 = 12";
-    els.memoryReadout.textContent = "今回は使いません";
-    els.writebackReadout.textContent = "R1 に 12 を入れる";
-  } else if (scenario.label === "SUB") {
-    els.aluReadout.textContent = "7 - 4 = 3";
-    els.memoryReadout.textContent = "今回は使いません";
-    els.writebackReadout.textContent = "R4 に 3 を入れる";
-  } else if (scenario.label === "LOAD") {
-    els.aluReadout.textContent = "16 + 0 = 16";
-    els.memoryReadout.textContent = "メモリ[16] = 34";
-    els.writebackReadout.textContent = "R7 に 34 を入れる";
-  } else {
-    els.aluReadout.textContent = "16 + 4 = 20";
-    els.memoryReadout.textContent = "メモリ[20] に 12 を書く";
-    els.writebackReadout.textContent = "書き戻しなし";
-  }
-
-  els.controlReadout.textContent = Object.entries(step.signals)
-    .map(([key, value]) => `${key}=${value}`)
-    .join(", ");
-
-  document.querySelectorAll("[data-module]").forEach((el) => {
-    el.classList.toggle("is-active", step.modules.includes(el.dataset.module));
-  });
-
-  document.querySelectorAll("[data-wire]").forEach((el) => {
-    el.classList.toggle("is-active", step.wires.includes(el.dataset.wire));
-  });
-
-  return values;
 }
 
 function renderStatus() {
@@ -310,9 +448,8 @@ function renderStatus() {
 }
 
 function renderRegisterGrid(values) {
-  const scenario = getScenario();
   const step = getCurrentStep();
-  const readSet = new Set(scenario.reads);
+  const readSet = new Set(step.rowsRead || []);
   const written = step.write ? Object.keys(step.write) : [];
 
   els.registerGrid.innerHTML = Object.entries(values.registers)
@@ -327,8 +464,12 @@ function renderRegisterGrid(values) {
 
 function renderMemoryGrid(values) {
   const step = getCurrentStep();
-  const readAddress = step.signals.アドレス || null;
-  const writtenAddress = step.memoryWriteOp ? String(step.memoryWriteOp.address) : null;
+  const readAddress = step.mem && step.mem.read != null ? String(step.mem.read) : null;
+  const writtenAddress = step.memoryWriteOp
+    ? String(step.memoryWriteOp.address)
+    : step.mem && step.mem.write != null
+      ? String(step.mem.write)
+      : null;
 
   els.memoryGrid.innerHTML = Object.entries(values.memory)
     .map(([address, value]) => {
@@ -341,12 +482,10 @@ function renderMemoryGrid(values) {
 }
 
 function renderLog() {
-  const logs = getScenario().steps
+  els.eventLog.innerHTML = getScenario().steps
     .slice(0, state.stepIndex + 1)
     .map((step) => `<li>${step.log}</li>`)
     .join("");
-
-  els.eventLog.innerHTML = logs;
 }
 
 function render() {
@@ -371,11 +510,19 @@ function setScenario(key) {
   state.scenarioKey = key;
   state.stepIndex = 0;
 
-  document.querySelectorAll(".mode-button").forEach((button) => {
+  document.querySelectorAll(".mode-group .mode-button").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.scenario === key);
   });
 
   render();
+}
+
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll(".view-group .mode-button").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.view === view);
+  });
+  render(); // 現在の段階を保持したまま図だけ切り替える
 }
 
 function stepForward() {
@@ -435,12 +582,18 @@ function openInfo(key, trigger) {
 function bind() {
   els.instructionText = document.getElementById("instructionText");
   els.instructionSummary = document.getElementById("instructionSummary");
-  els.registerReadout = document.getElementById("registerReadout");
-  els.aluTitle = document.getElementById("aluTitle");
-  els.aluReadout = document.getElementById("aluReadout");
-  els.memoryReadout = document.getElementById("memoryReadout");
-  els.writebackReadout = document.getElementById("writebackReadout");
-  els.controlReadout = document.getElementById("controlReadout");
+  els.os1 = document.getElementById("nv-os1");
+  els.os2 = document.getElementById("nv-os2");
+  els.aluOp = document.getElementById("alu-op");
+  els.aluExpr = document.getElementById("alu-expr");
+  els.dsSrc = document.getElementById("ds-src");
+  els.memAddr = document.getElementById("mem-addr");
+  els.memIO = document.getElementById("mem-io");
+  els.rf1 = document.getElementById("rf-r1");
+  els.rf2 = document.getElementById("rf-r2");
+  els.rfw = document.getElementById("rf-w");
+  els.ctrlText = document.getElementById("ctrl-text");
+  els.ctrlText2 = document.getElementById("ctrl-text2");
   els.stepValue = document.getElementById("stepValue");
   els.statusText = document.getElementById("statusText");
   els.signalList = document.getElementById("signalList");
@@ -455,8 +608,11 @@ function bind() {
   els.infoModalTitle = document.getElementById("infoModalTitle");
   els.infoModalBody = document.getElementById("infoModalBody");
 
-  document.querySelectorAll(".mode-button").forEach((button) => {
+  document.querySelectorAll(".mode-group .mode-button").forEach((button) => {
     button.addEventListener("click", () => setScenario(button.dataset.scenario));
+  });
+  document.querySelectorAll(".view-group .mode-button").forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.view));
   });
 
   els.resetButton.addEventListener("click", reset);
@@ -475,5 +631,6 @@ function bind() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bind();
+  buildRegisterRows();
   render();
 });
