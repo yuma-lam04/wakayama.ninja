@@ -210,6 +210,8 @@ main {
   display: grid;
   grid-template-columns: repeat(var(--sudoku-size, 9), minmax(0, 1fr));
   aspect-ratio: 1;
+  max-width: min(100%, 30rem);
+  margin-inline: auto;
   border: 2px solid var(--wa-ink);
   background: var(--wa-ink);
 }
@@ -219,6 +221,8 @@ main {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 3px;
   aspect-ratio: 1;
+  max-width: min(100%, 30rem);
+  margin-inline: auto;
   padding: 0.55rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 6px;
@@ -525,7 +529,7 @@ main {
 
 .algorithm-tabs input:checked + span {
   background: var(--wa-orange);
-  color: var(--wa-white);
+  color: var(--wa-ink);
 }
 
 .subject-field {
@@ -701,6 +705,11 @@ main {
   .maze-grid {
     gap: 2px;
     padding: 0.35rem;
+  }
+
+  .sudoku-board,
+  .knight-board {
+    max-width: 100%;
   }
 
   .knight-board {
