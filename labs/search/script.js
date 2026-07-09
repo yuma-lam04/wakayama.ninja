@@ -486,13 +486,8 @@ function buildKnightBoard() {
   }
 }
 
-function createTreeBlueprint(config) {
+function buildTreeSkeleton(config) {
   const total = config.target;
-  const labels = [
-    TREE_LABELS[0],
-    ...shuffle(TREE_LABELS.slice(1)),
-  ];
-
   const root = { children: [] };
   const candidates = [{ node: root, depth: 0 }];
   const nodes = [root];
@@ -501,7 +496,12 @@ function createTreeBlueprint(config) {
     const weighted = candidates.flatMap((item) => {
       const slots = 2 - item.node.children.length;
       const depthWeight = config.maxDepth - item.depth + 1;
-      return Array.from({ length: Math.max(1, slots * depthWeight) }, () => item);
+      // 既に子が1つある内部ノードを優先的に2子へ埋め、一人っ子連鎖(縦一列)を抑える。
+      const completionBoost = item.node.children.length === 1 ? 6 : 1;
+      return Array.from(
+        { length: Math.max(1, slots * depthWeight * completionBoost) },
+        () => item,
+      );
     });
     const parentItem = weighted[Math.floor(Math.random() * weighted.length)];
     const child = { children: [] };
@@ -516,6 +516,42 @@ function createTreeBlueprint(config) {
     }
     if (parentItem.depth + 1 < config.maxDepth) {
       candidates.push({ node: child, depth: parentItem.depth + 1 });
+    }
+  }
+
+  return root;
+}
+
+// 連続する「子が1つだけ」のノード数(縦一列に見える連鎖の長さ)の最大値。
+function longestSingleChildRun(root) {
+  let max = 0;
+  function dfs(node, run) {
+    const currentRun = node.children.length === 1 ? run + 1 : 0;
+    if (currentRun > max) {
+      max = currentRun;
+    }
+    node.children.forEach((child) => dfs(child, currentRun));
+  }
+  dfs(root, 0);
+  return max;
+}
+
+function createTreeBlueprint(config) {
+  const labels = [
+    TREE_LABELS[0],
+    ...shuffle(TREE_LABELS.slice(1)),
+  ];
+  const total = config.target;
+
+  // 分岐優先で生成し、一人っ子連鎖が2ノードを超える形はリトライで避ける。
+  let root = buildTreeSkeleton(config);
+  let bestRun = longestSingleChildRun(root);
+  for (let attempt = 0; attempt < 40 && bestRun > 2; attempt += 1) {
+    const candidate = buildTreeSkeleton(config);
+    const run = longestSingleChildRun(candidate);
+    if (run < bestRun) {
+      root = candidate;
+      bestRun = run;
     }
   }
 
