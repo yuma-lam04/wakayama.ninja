@@ -85,11 +85,13 @@
         <h2 class="section-title">データパスとは</h2>
         <button class="info-button" type="button" data-info="overview" aria-label="データパスの説明を開く">?</button>
       </div>
-      <p>CPUの中で、値が通る道をまとめてデータパスと呼びます。制御回路が信号を出し、レジスタから値を読み、ALUで計算し、必要ならメモリを読み書きして、最後にレジスタへ戻します。</p>
+      <p>CPUの中で、値が通る道をまとめてデータパスと呼びます。まず制御信号群が「どのレジスタを読むか、ALUは何をするか、どこへ書き込むか」を決め、その指示に従って出力選択・ALU・データ選択・入力選択が順に働き、値が流れていきます。</p>
       <div class="overview-terms">
-        <span><strong>レジスタ</strong> 値を一時的に持つ場所</span>
+        <span><strong>出力選択</strong> どのレジスタをALUへ送るか選ぶ</span>
         <span><strong>ALU</strong> 加算や減算をする回路</span>
-        <span><strong>メモリ</strong> アドレスで読む/書く場所</span>
+        <span><strong>データ選択</strong> ALU出力かメモリ読出かを選ぶ</span>
+        <span><strong>WE</strong> 書込を許可するレジスタの合図</span>
+        <span><strong>制御信号群</strong> 全体を駆動する指示</span>
       </div>
     </section>
 
@@ -119,42 +121,117 @@
     <section class="datapath-layout">
       <div class="diagram-panel">
         <div class="panel-title-row">
-          <h2 class="section-title">値の流れ</h2>
+          <h2 class="section-title">回路の動き</h2>
+          <div class="diagram-tools">
+            <div class="view-group" role="group" aria-label="図の見かた">
+              <button class="mode-button is-active" type="button" data-view="naive">素朴な図</button>
+              <button class="mode-button" type="button" data-view="file">レジスタファイル図</button>
+            </div>
+            <button class="info-button" type="button" data-info="views" aria-label="図の見かたの説明を開く">?</button>
+          </div>
         </div>
 
-        <div class="datapath-diagram" aria-label="レジスタ、ALU、メモリの接続図">
-          <div class="module-card register-file" data-module="registers">
-            <strong>レジスタ</strong>
-            <p id="registerReadout">R2 = 7, R3 = 5</p>
-          </div>
+        <div class="dp-diagram-scroll">
+          <svg class="dp-svg" viewBox="0 0 900 520" role="img" aria-label="レジスタ、出力選択、ALU、データ選択、主記憶、制御信号群がつながるデータパスの回路図">
+            <!-- 凡例 -->
+            <line class="dp-wire" x1="556" y1="24" x2="588" y2="24" />
+            <text class="dp-t-sm" x="594" y="28">データの流れ（実線）</text>
+            <line class="dp-ctrl" x1="556" y1="44" x2="588" y2="44" />
+            <text class="dp-t-sm" x="594" y="48">制御信号の流れ（点線）</text>
 
-          <div class="module-card alu-box" data-module="alu">
-            <strong id="aluTitle">加算</strong>
-            <p id="aluReadout">7 + 5 = 12</p>
-          </div>
+            <!-- ===== 素朴な図 だけの要素 ===== -->
+            <g id="viewNaive">
+              <rect id="nv-block" class="dp-module" x="38" y="64" width="124" height="248" rx="6" />
+              <text class="dp-t-sm" x="44" y="58">レジスタ（R1〜R7）</text>
+              <line id="nv-inbus" class="dp-wire" x1="30" y1="91" x2="30" y2="295" />
+              <text class="dp-t-sm" x="6" y="330">入力選択(WE)</text>
+              <g id="nv-rows"></g>
 
-          <div class="module-card memory-box" data-module="memory">
-            <strong>メモリ</strong>
-            <p id="memoryReadout">今回は使いません</p>
-          </div>
+              <!-- レジスタ群 → 出力選択 -->
+              <path id="nv-rd1" class="dp-wire" d="M162,155 L210,110" fill="none" />
+              <path id="nv-rd2" class="dp-wire" d="M162,240 L210,256" fill="none" />
 
-          <div class="module-card writeback-box" data-module="writeback">
-            <strong>書き戻し</strong>
-            <p id="writebackReadout">R1 に 12 を入れる</p>
-          </div>
+              <polygon id="nv-mux1" class="dp-module" points="210,88 210,136 252,124 252,100" />
+              <text class="dp-t-sm dp-mid" x="231" y="82">出力選択1</text>
+              <text id="nv-os1" class="dp-t-val dp-mid" x="231" y="116">R2=7</text>
+              <path id="nv-o1" class="dp-wire" d="M252,112 L320,170" fill="none" />
 
-          <div class="module-card control-box" data-module="control">
-            <strong>制御信号</strong>
-            <p id="controlReadout">レジスタ書込=1, ALU動作=加算</p>
-          </div>
+              <polygon id="nv-mux2" class="dp-module" points="210,232 210,280 252,268 252,244" />
+              <text class="dp-t-sm dp-mid" x="231" y="298">出力選択2</text>
+              <text id="nv-os2" class="dp-t-val dp-mid" x="231" y="260">R3=5</text>
+              <path id="nv-o2" class="dp-wire" d="M252,256 L320,220" fill="none" />
 
-          <span class="wire wire-control" data-wire="control"></span>
-          <span class="wire wire-reg-alu-a" data-wire="reg-a"></span>
-          <span class="wire wire-reg-alu-b" data-wire="reg-b"></span>
-          <span class="wire wire-alu-memory" data-wire="alu-memory"></span>
-          <span class="wire wire-alu-writeback" data-wire="alu-writeback"></span>
-          <span class="wire wire-memory-writeback" data-wire="memory-writeback"></span>
-          <span class="wire wire-writeback-register" data-wire="writeback-register"></span>
+              <!-- ストアデータ（出力選択2 → 主記憶 書込） -->
+              <path id="nv-store" class="dp-wire" d="M231,280 L231,344 L600,344 L600,182" fill="none" />
+              <!-- 書き戻し（データ選択 → 入力バス） -->
+              <path id="nv-wb" class="dp-wire" d="M530,188 L530,384 L30,384 L30,296" fill="none" />
+
+              <!-- 制御線（点線） -->
+              <path id="nv-c-os1" class="dp-ctrl" d="M198,406 L198,140" fill="none" />
+              <path id="nv-c-os2" class="dp-ctrl" d="M262,406 L262,282" fill="none" />
+              <path id="nv-c-we" class="dp-ctrl" d="M96,406 L96,332 L52,332 L52,302" fill="none" />
+            </g>
+
+            <!-- ===== レジスタファイル図 だけの要素 ===== -->
+            <g id="viewFile" hidden>
+              <rect id="rf-box" class="dp-module" x="38" y="76" width="214" height="224" rx="6" />
+              <text class="dp-t dp-mid" x="145" y="100">レジスタファイル</text>
+              <text id="rf-r1" class="dp-t-val" x="58" y="150">読出1: R2 = 7</text>
+              <text id="rf-r2" class="dp-t-val" x="58" y="180">読出2: R3 = 5</text>
+              <text id="rf-w" class="dp-t-val" x="58" y="210">書込: R1 ← 12</text>
+              <text class="dp-t-sm" x="58" y="242">レジスタ番号入力 ×3</text>
+              <text class="dp-t-sm" x="58" y="282">書込ポート ←</text>
+              <text class="dp-t-sm dp-end" x="248" y="140">読出P1</text>
+              <text class="dp-t-sm dp-end" x="248" y="225">読出P2</text>
+
+              <path id="rf-o1" class="dp-wire" d="M252,150 L320,170" fill="none" />
+              <path id="rf-o2" class="dp-wire" d="M252,235 L320,220" fill="none" />
+              <path id="rf-store" class="dp-wire" d="M252,235 L252,344 L600,344 L600,182" fill="none" />
+              <path id="rf-wb" class="dp-wire" d="M530,188 L530,384 L120,384 L120,300" fill="none" />
+
+              <path id="rf-c-regsel" class="dp-ctrl" d="M150,406 L150,302" fill="none" />
+              <path id="rf-c-we" class="dp-ctrl" d="M190,406 L190,302" fill="none" />
+            </g>
+
+            <!-- ===== 共通の要素 ===== -->
+            <!-- ALU -->
+            <rect id="alu" class="dp-module" x="320" y="140" width="110" height="110" rx="6" />
+            <text class="dp-t" x="330" y="164">ALU</text>
+            <text id="alu-op" class="dp-t dp-mid" x="375" y="198">加算</text>
+            <text id="alu-expr" class="dp-t-val dp-mid" x="375" y="222">7 + 5 = 12</text>
+
+            <!-- データ選択 -->
+            <rect id="datasel" class="dp-module" x="500" y="130" width="60" height="58" rx="6" />
+            <text class="dp-t-sm dp-mid" x="530" y="150">データ</text>
+            <text class="dp-t-sm dp-mid" x="530" y="163">選択</text>
+            <text id="ds-src" class="dp-t-val dp-mid" x="530" y="181">ALU</text>
+
+            <!-- 主記憶 -->
+            <rect id="memory" class="dp-module" x="600" y="96" width="182" height="150" rx="6" />
+            <text class="dp-t dp-mid" x="691" y="120">主記憶</text>
+            <circle id="mem-we-lamp" class="dp-lamp" cx="620" cy="140" r="6" />
+            <text class="dp-t-sm" x="631" y="144">WE</text>
+            <text id="mem-addr" class="dp-t-val dp-mid" x="691" y="170">アドレス —</text>
+            <text id="mem-io" class="dp-t-val dp-mid" x="691" y="196">—</text>
+            <text class="dp-t-sm dp-mid" x="691" y="222">指定番地だけ読み書き</text>
+
+            <!-- ALU 出力の分岐 -->
+            <path id="sh-aluout" class="dp-wire" d="M430,195 L500,150" fill="none" />
+            <path id="sh-memaddr" class="dp-wire" d="M430,195 L466,120 L600,120 L600,140" fill="none" />
+            <path id="sh-memread" class="dp-wire" d="M600,210 L575,210 L575,165 L560,165" fill="none" />
+
+            <!-- 制御信号群 -->
+            <rect id="control" class="dp-module" x="38" y="406" width="744" height="96" rx="6" />
+            <text class="dp-t" x="58" y="430">制御信号群</text>
+            <text id="ctrl-text" class="dp-t-val" x="58" y="456"></text>
+            <text id="ctrl-text2" class="dp-t-val" x="58" y="476"></text>
+            <text class="dp-t-sm dp-end" x="766" y="430">命令をデコードして生成</text>
+
+            <!-- 共通の制御線（点線） -->
+            <path id="sh-c-alu" class="dp-ctrl" d="M375,406 L375,250" fill="none" />
+            <path id="sh-c-ds" class="dp-ctrl" d="M540,406 L540,190" fill="none" />
+            <path id="sh-c-mem" class="dp-ctrl" d="M655,406 L655,246" fill="none" />
+          </svg>
         </div>
       </div>
 
@@ -186,8 +263,8 @@
 
     <section class="notes-panel" aria-label="眺め方">
       <h2 class="section-title">眺め方</h2>
-      <p><span class="inline-token">加算</span> や <span class="inline-token">減算</span> は、レジスタから2つの値を読み、ALUを通って、レジスタへ戻ります。</p>
-      <p><span class="inline-token">読込</span> はALUでアドレスを作ってからメモリを読み、<span class="inline-token">書込</span> はレジスタの値をメモリへ書きます。</p>
+      <p>各段階では、まず <span class="inline-token">制御信号群</span> から点線が伸びて指示先が光り、次に選ばれた経路の実線（データ線）が太く光って値が流れます。</p>
+      <p><span class="inline-token">加算</span>・<span class="inline-token">減算</span> はレジスタ→ALU→レジスタ、<span class="inline-token">読込</span> はALUでアドレスを作りメモリを読んでレジスタへ、<span class="inline-token">書込</span> はレジスタの値を主記憶へ入れます。書き込みは <span class="inline-token">WE</span> が1のレジスタ／主記憶だけで起こります。</p>
     </section>
 
     <section class="log-panel" aria-label="実行ログ">

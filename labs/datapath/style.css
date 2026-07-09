@@ -161,137 +161,130 @@
   min-width: 0;
 }
 
-.datapath-diagram {
-  position: relative;
-  display: grid;
-  grid-template-columns: 9.8rem minmax(7rem, 1fr) 9.8rem;
-  grid-template-rows: 5.9rem 5.9rem 4.8rem;
-  gap: 0.9rem;
-  min-height: 22.4rem;
+.diagram-tools {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.view-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* SVG 回路図のスクロールコンテナ。狭い画面では横スクロール。 */
+.dp-diagram-scroll {
   margin-top: 0.7rem;
-  padding: 0.85rem;
+  padding: 0.6rem;
   border: 1px solid var(--wa-gray-light);
   border-radius: 8px;
   background: var(--wa-bg);
-  overflow: hidden;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
-.module-card {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 0.25rem;
-  align-content: center;
-  min-height: 4.6rem;
-  padding: 0.62rem;
-  border: 2px solid var(--wa-gray-light);
-  border-radius: 6px;
-  background: var(--wa-white);
-  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
-}
-
-.module-card.is-active {
-  border-color: var(--wa-orange);
-  background: var(--wa-cream);
-}
-
-.module-card strong {
-  color: var(--wa-ink);
-  font-size: 0.96rem;
-}
-
-.module-card p {
-  margin: 0;
-  color: var(--wa-ink-light);
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
-
-.register-file {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-
-.alu-box {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.memory-box {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-}
-
-.writeback-box {
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.control-box {
-  grid-column: 1 / span 3;
-  grid-row: 3;
-}
-
-.wire {
-  position: absolute;
-  z-index: 1;
+.dp-svg {
   display: block;
-  border-radius: 999px;
-  background: #cec9bd;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
 }
 
-.wire.is-active {
-  background: var(--wa-orange);
-  box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.14);
+/* --- モジュール（rect / polygon） --- */
+.dp-module {
+  fill: var(--wa-white);
+  stroke: var(--wa-gray-light);
+  stroke-width: 1.5;
 }
 
-.wire-control {
-  left: 11%;
-  right: 11%;
-  bottom: 6.55rem;
-  height: 0.28rem;
+.dp-module.is-active {
+  fill: var(--wa-cream);
+  stroke: var(--wa-orange);
+  stroke-width: 2.5;
 }
 
-.wire-reg-alu-a {
-  left: 10.05rem;
-  top: 4.45rem;
-  width: calc(50% - 13.1rem);
-  height: 0.28rem;
+/* --- レジスタ行 --- */
+.dp-reg {
+  fill: var(--wa-bg);
+  stroke: var(--wa-gray-light);
+  stroke-width: 1.5;
 }
 
-.wire-reg-alu-b {
-  left: 10.05rem;
-  top: 8.6rem;
-  width: calc(50% - 13.1rem);
-  height: 0.28rem;
+.dp-reg.is-selected {
+  fill: var(--wa-orange-pale);
+  stroke: var(--wa-orange);
+  stroke-width: 2;
 }
 
-.wire-alu-memory {
-  right: 10.05rem;
-  top: 4.45rem;
-  width: calc(50% - 13.1rem);
-  height: 0.28rem;
+/* --- データ線（実線） --- */
+.dp-wire {
+  fill: none;
+  stroke: #c8c2b8;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.wire-alu-writeback {
-  left: calc(50% - 0.14rem);
-  top: 6.95rem;
-  width: 0.28rem;
-  height: 3.4rem;
+.dp-wire.is-active {
+  stroke: var(--state-focus);
+  stroke-width: 4;
 }
 
-.wire-memory-writeback {
-  right: 10.05rem;
-  top: 8.6rem;
-  width: calc(50% - 13.1rem);
-  height: 0.28rem;
+/* --- 制御線（点線） --- */
+.dp-ctrl {
+  fill: none;
+  stroke: var(--wa-gray);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
 }
 
-.wire-writeback-register {
-  left: 10.05rem;
-  top: 12.15rem;
-  width: calc(50% - 13.1rem);
-  height: 0.28rem;
+.dp-ctrl.is-active {
+  stroke: var(--state-miss);
+  stroke-width: 2.5;
+}
+
+/* --- WE ランプ --- */
+.dp-lamp {
+  fill: var(--wa-white);
+  stroke: var(--wa-gray);
+  stroke-width: 1.5;
+}
+
+.dp-lamp.is-on {
+  fill: var(--wa-orange);
+  stroke: var(--wa-orange-dark);
+}
+
+/* --- SVG テキスト --- */
+.dp-t {
+  fill: var(--wa-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dp-t-sm {
+  fill: var(--wa-ink-light);
+  font-size: 10px;
+}
+
+.dp-t-val {
+  fill: var(--wa-ink);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+}
+
+.dp-mid {
+  text-anchor: middle;
+}
+
+.dp-end {
+  text-anchor: end;
+}
+
+[hidden] {
+  display: none;
 }
 
 .state-panel {
@@ -462,25 +455,6 @@
     justify-self: start;
   }
 
-  .datapath-diagram {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    min-height: auto;
-  }
-
-  .register-file,
-  .alu-box,
-  .memory-box,
-  .writeback-box,
-  .control-box {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .wire {
-    display: none;
-  }
-
   .register-grid,
   .memory-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -488,7 +462,7 @@
 }
 
 @media (max-width: 560px) {
-  .mode-button,
+  .mode-group .mode-button,
   .step-controls button {
     flex: 1 1 8rem;
   }
