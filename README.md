@@ -105,6 +105,7 @@ python -m http.server 8000
 - `_partials/labsNav.html` が labs 側ナビゲーションリンクのソースです
 - 本体ナビからlabs個別教材への重複リンクは置かず、`labs.wakayama.ninja`への入口だけを置きます
 - `_partials/footer.html` は複雑化を避け、トップ・labsへのリンクとブランド表示だけにしています
+- `_partials/labsFooter.html` はlabsトップ・本体へのリンクとブランド表示を持ち、両サイトをフッターから相互移動できます
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
 - 新しいサイトを公開するときは該当する `sites.json` と、必要に応じてnavを更新します。sitemapは `tools/build-sitemap.js` で両方とも生成します
 - 旧 `/sort`、`/search`、`/tree` は labs 側へ移行済みで、`apps/` 側にはリダイレクト用の受け皿だけを残しています
