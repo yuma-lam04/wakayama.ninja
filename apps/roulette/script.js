@@ -515,7 +515,7 @@ function renderItems() {
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
     deleteButton.textContent = "×";
-    deleteButton.disabled = state.spinning || state.items.length < 2;
+    deleteButton.disabled = state.spinning;
     deleteButton.setAttribute("aria-label", `${item.label || "この項目"} を削除`);
     deleteButton.addEventListener("click", () => removeItem(item.id));
 
@@ -538,7 +538,7 @@ function renderHistory() {
 }
 
 function updateControls() {
-  const canSpin = state.items.length >= 2 && !state.spinning;
+  const canSpin = state.items.length >= 1 && !state.spinning;
   spinButton.disabled = !canSpin;
   addItemButton.disabled = state.spinning || state.items.length >= MAX_ITEMS;
   removeWinnerToggle.disabled = state.spinning;
@@ -548,9 +548,7 @@ function updateControls() {
   if (state.spinning) {
     spinNote.textContent = "みかん回転中...";
   } else if (state.items.length === 0) {
-    spinNote.textContent = "項目を2つ以上設定してください";
-  } else if (state.items.length === 1) {
-    spinNote.textContent = "2つ以上の項目が必要です";
+    spinNote.textContent = "項目を1つ以上設定してください";
   } else {
     spinNote.textContent = "あなたの運命をみかんに委ねよう";
   }
@@ -583,6 +581,8 @@ function addItem() {
     ratio: 1,
     color: pickAvailableColor(getUsedColors()),
   };
+  state.displaySegments = null;
+  state.highlightedId = null;
   item.colorPosition = getGradientPositionFromColor(item.color);
   state.items.push(item);
   saveItems();
@@ -595,9 +595,11 @@ function addItem() {
 }
 
 function removeItem(id) {
-  if (state.items.length < 2 || state.spinning) {
+  if (state.spinning) {
     return;
   }
+  state.displaySegments = null;
+  state.highlightedId = null;
   state.items = state.items.filter((item) => item.id !== id);
   saveItems();
   update();
@@ -619,7 +621,7 @@ function easeRouletteSpin(t, power) {
 }
 
 function spin() {
-  if (state.spinning || state.items.length < 2) {
+  if (state.spinning || state.items.length < 1) {
     return;
   }
 
