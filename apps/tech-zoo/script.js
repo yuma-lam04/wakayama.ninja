@@ -553,8 +553,9 @@ function initPwaDemo() {
     return;
   }
 
-  navigator.serviceWorker.register("sw.js")
-    .then(() => {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then((registration) => {
+      registration.update().catch(() => {});
       status.textContent = "登録済み";
     })
     .catch(() => {

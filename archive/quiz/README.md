@@ -20,6 +20,8 @@ To publish the quiz again on a server-capable host:
 - move `archive/quiz/test_quiz_api.py` and `archive/quiz/test_quiz_seed.py` back to `tests/`
 - move `archive/quiz/run-api-tests.js` back to `tools/run-api-tests.js`
 - restore the `test:api` npm script if API tests should be part of normal verification
-- add `/quiz` back to `apps/top/sites.json`, `_partials/nav.html`, `apps/sitemap.xml`, and README
+- add `/quiz` back to `apps/sites.json` and, if it should be globally navigable, `_partials/nav.html`
+- run `node tools/build-partials.js` and `node tools/build-sitemap.js` to regenerate cards and `apps/sitemap.xml`
+- update README if `/quiz` becomes public again
 
 The original implementation expects FastAPI, SQLite, and `/api/quiz/*` reverse proxying.
