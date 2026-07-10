@@ -2,7 +2,11 @@
 
 和歌山関係の小さなWebサイトやアプリを置いていくリポジトリ。
 
-静的なサブサイトを中心に構成しています。
+純静的なサブサイトを、`wakayama.ninja` と `labs.wakayama.ninja` の2面で公開しています。
+
+- `apps/sites.json`: 本体トップに載る公開サイト（現在9件）
+- `labs/sites.json`: labsトップに載る教材（現在12件）
+- `archive/quiz/`: 公開対象外の旧FastAPIクイズ
 
 ## サイト
 
@@ -51,11 +55,13 @@ wakayama.ninja/
 ├── tools/                          # partial展開、sitemap生成、site作成、metadata検証
 ├── apps/                           # 静的サブサイト
 ├── labs/                           # labs.wakayama.ninja 用の学習・可視化サイト
-├── archive/                        # 現在は公開しない退避済みサイト・API
+├── archive/                        # 現在は公開しない退避済みサイト・API・復元メモ
 └── README.md
 ```
 
-各サブサイトは原則 `apps/<site>/index.html` または `labs/<site>/index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。`tools/` にはこの他、新規サイトの雛形を作る `create-site.js` と、JSの静的チェックを行う `check-js.js` があります。
+各サブサイトは原則 `index.html` / `style.css` / `script.js` の構成です。共通ナビやフッターは `_partials/` と `tools/build-partials.js` で展開します。展開済みHTMLもコミットしますが、生成処理は冪等です。
+
+`tools/create-site.js` は本体の `apps/<site>/` 専用です。labs側は既存の `labs/<site>/` を基準に手動で追加します。
 
 ## よく使うコマンド
 
@@ -97,9 +103,10 @@ python -m http.server 8000
 - `labs/sites.json` が labs トップページカードのソースです
 - `_partials/nav.html` が常設ナビゲーションリンクのソースです
 - `_partials/labsNav.html` が labs 側ナビゲーションリンクのソースです
-- `_partials/footer.html` は複雑化を避けるため、トップページへのリンクとブランド表示だけにしています
+- 本体ナビからlabs個別教材への重複リンクは置かず、`labs.wakayama.ninja`への入口だけを置きます
+- `_partials/footer.html` は複雑化を避け、トップ・labsへのリンクとブランド表示だけにしています
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
-- 新しいサイトを公開するときは該当する `sites.json`、必要に応じて nav、`apps/sitemap.xml` / `labs/sitemap.xml` を同期します
+- 新しいサイトを公開するときは該当する `sites.json` と、必要に応じてnavを更新します。sitemapは `tools/build-sitemap.js` で両方とも生成します
 - 旧 `/sort`、`/search`、`/tree` は labs 側へ移行済みで、`apps/` 側にはリダイレクト用の受け皿だけを残しています
 - `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
 - `mikan-factory` は未公開の作業中サイトです
@@ -111,3 +118,4 @@ python -m http.server 8000
 - `--wa-orange` は背景・装飾専用。文字色には `--wa-orange-text` / `--wa-green-text` / `--wa-sea-text` か `--wa-ink` を使う(WCAG AA対応)
 - スキップリンクは nav パーシャル(`_partials/nav.html` / `_partials/labsNav.html`)から全ページに入るため、各ページの `<main>` には `id="main"` が必要です
 - Codex向けの詳細な構成・運用メモは、このリポジトリ外のローカル作業用コンテキストに分離しています
+- 現在状態を判断するときは、実装、`README.md`、両方の `sites.json`、`tools/` を優先します。外部メモはこれらに追従させます
