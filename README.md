@@ -49,13 +49,17 @@
 
 ```text
 wakayama.ninja/
-├── .github/workflows/deploy.yml   # GitHub Actions: build -> rsync
+├── .github/workflows/
+│   ├── deploy.yml                 # 移行中のVPS本番デプロイ
+│   └── deploy-cloudflare.yml      # 手動実行するCloudflareプレビュー
 ├── _partials/                      # nav/footer/brand の共通HTML
 ├── shared/                         # 共通CSS・JS・画像・404
-├── tools/                          # partial展開、sitemap生成、site作成、metadata検証
+├── tools/                          # partial展開、配信ツリー生成、sitemap、metadata検証
 ├── apps/                           # 静的サブサイト
 ├── labs/                           # labs.wakayama.ninja 用の学習・可視化サイト
 ├── archive/                        # 現在は公開しない退避済みサイト・API・復元メモ
+├── wrangler.main.jsonc             # 本体用Workers Static Assets設定
+├── wrangler.labs.jsonc             # labs用Workers Static Assets設定
 └── README.md
 ```
 
@@ -74,6 +78,31 @@ node tools/build-sitemap.js
 
 まとめて実行する場合は `npm run verify`(`validate:sites` → `check:js` → `build:partials` → `build:sitemap` の順で実行)を使います。
 
+Cloudflareへ送る配信ツリーを生成する場合は次を使います。
+
+Wrangler 4の要件に合わせ、Node.js 22以上を使用します。
+
+```powershell
+npm install
+npm run build:deploy
+```
+
+`dist/main/` には `apps/` と `shared/`、`dist/labs/` には `labs/` と `shared/` が入ります。`dist/` は生成物なのでGit管理しません。Cloudflareの無料枠を超えるファイル数や25 MiB超のファイルがある場合、生成処理は失敗します。
+
+Workers Static Assetsとしてローカル確認する場合は、次のどちらかを実行します。
+
+```powershell
+npm run dev:main
+npm run dev:labs
+```
+
+Cloudflareへ送信せずWrangler設定だけを確認する場合は次を使います。
+
+```powershell
+npm run dry-run:main
+npm run dry-run:labs
+```
+
 ローカル確認はリポジトリルートでサーバーを立てます。
 
 ```powershell
@@ -84,7 +113,14 @@ python -m http.server 8000
 
 ## デプロイ
 
-`main` への push で GitHub Actions が動きます。
+### 移行中
+
+Cloudflareへの切り替えが完了するまでは、2本のGitHub Actionsを使い分けます。
+
+- `.github/workflows/deploy.yml`: `main` pushで現行VPSへデプロイ
+- `.github/workflows/deploy-cloudflare.yml`: Actions画面から手動実行し、`workers.dev`へデプロイ
+
+VPS側は従来どおり次の順で同期します。
 
 1. `node tools/build-partials.js`
 2. `node tools/build-sitemap.js`
@@ -92,6 +128,23 @@ python -m http.server 8000
 4. `shared/` を `/var/www/html/shared/` に rsync
 5. `labs/` を `/var/www/labs/` に rsync
 6. `shared/` を `/var/www/labs/shared/` に rsync
+
+Cloudflare側は次の2つのWorkers Static Assetsプロジェクトへ分けて配信します。
+
+- `wakayama-ninja-main`: `dist/main/`
+- `wakayama-ninja-labs`: `dist/labs/`
+
+Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ次を登録します。
+
+- `CLOUDFLARE_API_TOKEN`: `Edit Cloudflare Workers`権限を持ち、対象アカウントだけに限定したAPIトークン
+- `CLOUDFLARE_ACCOUNT_ID`: 対象CloudflareアカウントのID
+
+`wrangler.*.jsonc` には独自ドメインをまだ設定していません。最初は `workers.dev` で確認し、DNSをCloudflareへ移した後にCloudflare Dashboardの `Settings > Domains & Routes` から以下を接続します。
+
+- `wakayama-ninja-main` → `wakayama.ninja`
+- `wakayama-ninja-labs` → `labs.wakayama.ninja`
+
+独自ドメインで両サイトを確認できた後に、Cloudflareワークフローを `main` pushで動かす本番用へ変更し、VPSワークフローとVPS用Secretsを削除します。それまではVPSの自動デプロイを止めません。
 
 現在の公開対象は静的ファイルだけです。
 

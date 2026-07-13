@@ -5,6 +5,8 @@
 
 # Node tooling
 /node_modules/
+/dist/
+/.wrangler/
 
 # Python tooling and caches
 __pycache__/
