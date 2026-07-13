@@ -12,6 +12,8 @@ const SKIP_DIRS = new Set([
   ".test-tmp",
   ".venv",
   ".venv-api",
+  ".wrangler",
+  "dist",
   "node_modules",
   "vendor_py",
 ]);

@@ -2,7 +2,7 @@
 /**
  * build-partials.js
  *
- * apps/ 配下の各 index.html と、shared/404.html にあるマーカーを
+ * apps/ と labs/ 配下の各 index.html、および404ページにあるマーカーを
  * _partials/ の中身や sites.json のデータで置き換える。
  *
  * 対応マーカー:
@@ -46,6 +46,7 @@ const LABS_DIR = path.join(ROOT, "labs");
 // apps/ 以外で明示的に処理対象に含めるファイル(ROOTからの相対パス)
 const EXTRA_FILES = [
   "shared/404.html",
+  "labs/404.html",
 ];
 
 // _partials/ を読み込んでキャッシュ
