@@ -1,14 +1,16 @@
-name: Deploy preview to Cloudflare Workers
+name: Deploy to Cloudflare Workers
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-cloudflare-preview
-  cancel-in-progress: false
+  group: deploy-cloudflare-production
+  cancel-in-progress: true
 
 jobs:
   deploy:
