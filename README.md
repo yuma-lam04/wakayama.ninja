@@ -113,21 +113,19 @@ python -m http.server 8000
 
 ## デプロイ
 
-### 移行中
+### Cloudflare Workers
 
-Cloudflareへの切り替えが完了するまでは、2本のGitHub Actionsを使い分けます。
+本番配信はCloudflare Workers Static Assetsを使用します。
 
-- `.github/workflows/deploy.yml`: `main` pushで現行VPSへデプロイ
-- `.github/workflows/deploy-cloudflare.yml`: Actions画面から手動実行し、`workers.dev`へデプロイ
+- `.github/workflows/deploy-cloudflare.yml`: `main` pushまたはActions画面からの手動実行でCloudflareへデプロイ
+- `.github/workflows/deploy.yml`: 移行直後のロールバック用。Actions画面から手動実行した場合だけVPSへデプロイ
 
-VPS側は従来どおり次の順で同期します。
+Cloudflare側は次の順で検証・配信します。
 
-1. `node tools/build-partials.js`
-2. `node tools/build-sitemap.js`
-3. `apps/` を `/var/www/html/` に rsync
-4. `shared/` を `/var/www/html/shared/` に rsync
-5. `labs/` を `/var/www/labs/` に rsync
-6. `shared/` を `/var/www/labs/shared/` に rsync
+1. `npm ci`
+2. `npm run build:deploy`で検証と`dist/main/`・`dist/labs/`の生成
+3. `wakayama-ninja-main`へ`dist/main/`をデプロイ
+4. `wakayama-ninja-labs`へ`dist/labs/`をデプロイ
 
 Cloudflare側は次の2つのWorkers Static Assetsプロジェクトへ分けて配信します。
 
@@ -139,12 +137,12 @@ Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ
 - `CLOUDFLARE_API_TOKEN`: `Edit Cloudflare Workers`権限を持ち、対象アカウントだけに限定したAPIトークン
 - `CLOUDFLARE_ACCOUNT_ID`: 対象CloudflareアカウントのID
 
-`wrangler.*.jsonc` には独自ドメインをまだ設定していません。最初は `workers.dev` で確認し、DNSをCloudflareへ移した後にCloudflare Dashboardの `Settings > Domains & Routes` から以下を接続します。
+独自ドメインはCloudflare Dashboardの `Settings > Domains & Routes` から次のように接続します。
 
 - `wakayama-ninja-main` → `wakayama.ninja`
 - `wakayama-ninja-labs` → `labs.wakayama.ninja`
 
-独自ドメインで両サイトを確認できた後に、Cloudflareワークフローを `main` pushで動かす本番用へ変更し、VPSワークフローとVPS用Secretsを削除します。それまではVPSの自動デプロイを止めません。
+VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック期間が終わるまで保持します。VPS廃止時に手動ワークフローと一緒に削除します。
 
 現在の公開対象は静的ファイルだけです。
 
