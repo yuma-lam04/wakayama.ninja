@@ -2,7 +2,8 @@
 
 和歌山関係の小さなWebサイトやアプリを置いていくリポジトリ。
 
-純静的なサブサイトを、`wakayama.ninja` と `labs.wakayama.ninja` の2面で公開しています。
+静的なサブサイトを、`wakayama.ninja` と `labs.wakayama.ninja` の2面で公開しています。
+本体だけは `studybot` 連携用の小さなWorker APIとDurable Objectを併設しています。
 
 - `apps/sites.json`: 本体トップに載る公開サイト（現在9件）
 - `labs/sites.json`: labsトップに載る教材（現在12件）
@@ -24,6 +25,7 @@
 | [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
 | [/waterfall](https://wakayama.ninja/waterfall) | 那智の滝 VR | 那智の滝を実寸スケールで見るWebXRページ |
 | [/tech-zoo](https://wakayama.ninja/tech-zoo) | 技術観測所 | Wappalyzerに見つけてもらうための小さなWeb技術展示室 |
+| [/duck-calendar](https://wakayama.ninja/duck-calendar) | あひる救出カレンダー | studybotの月別判定結果。トップカードには載せずDiscordから案内 |
 
 ### labs.wakayama.ninja
 
@@ -57,8 +59,9 @@ wakayama.ninja/
 ├── tools/                          # partial展開、配信ツリー生成、sitemap、metadata検証
 ├── apps/                           # 静的サブサイト
 ├── labs/                           # labs.wakayama.ninja 用の学習・可視化サイト
+├── worker/main.mjs                 # あひるカレンダー更新・取得APIとDurable Object
 ├── archive/                        # 現在は公開しない退避済みサイト・API・復元メモ
-├── wrangler.main.jsonc             # 本体用Workers Static Assets設定
+├── wrangler.main.jsonc             # 本体用Worker・Durable Object・Static Assets設定
 ├── wrangler.labs.jsonc             # labs用Workers Static Assets設定
 └── README.md
 ```
@@ -129,13 +132,16 @@ Cloudflare側は次の順で検証・配信します。
 
 Cloudflare側は次の2つのWorkers Static Assetsプロジェクトへ分けて配信します。
 
-- `wakayama-ninja-main`: `dist/main/`
+- `wakayama-ninja-main`: `dist/main/` + `/api/duck-calendar` + SQLite-backed Durable Object
 - `wakayama-ninja-labs`: `dist/labs/`
 
 Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ次を登録します。
 
 - `CLOUDFLARE_API_TOKEN`: `Edit Cloudflare Workers`権限を持ち、対象アカウントだけに限定したAPIトークン
 - `CLOUDFLARE_ACCOUNT_ID`: 対象CloudflareアカウントのID
+
+`studybot` 連携では、`wakayama-ninja-main` のWorker secret `DUCK_CALENDAR_TOKEN`をCloudflareへ設定します。
+同じ値をbot側の `STUDYBOT_DUCK_API_TOKEN` に設定し、リポジトリやWrangler設定には秘密値を書きません。
 
 独自ドメインはCloudflare Dashboardの `Settings > Domains & Routes` から次のように接続します。
 
@@ -144,7 +150,7 @@ Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ
 
 VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック期間が終わるまで保持します。VPS廃止時に手動ワークフローと一緒に削除します。
 
-現在の公開対象は静的ファイルだけです。
+公開ページは静的ファイルです。動的処理は本体の `/api/duck-calendar` に限定し、認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。
 
 トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` へのリダイレクト設定は移行時に外しました。
 
@@ -162,6 +168,7 @@ VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック�
 - 旧 `/sort`、`/search`、`/tree` は labs 側へ移行済みで、`apps/` 側にはリダイレクト用の受け皿だけを残しています
 - `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
 - `mikan-factory` は未公開の作業中サイトです
+- `duck-calendar` はトップカード・常設nav・sitemapへ載せず、Discordの結果メッセージから直接案内します
 - 旧 `/quiz` と FastAPI バックエンドは `archive/quiz/` に退避しています
 - ローカル用の `docs/` は Git 管理外です
 - `mikan-calc` は背景 canvas のスクロール挙動を保つため、footer を置かない例外です

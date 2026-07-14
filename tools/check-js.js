@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -27,7 +28,7 @@ function collectJsFiles(dir, files = []) {
       continue;
     }
 
-    if (entry.isFile() && entry.name.endsWith(".js")) {
+    if (entry.isFile() && (entry.name.endsWith(".js") || entry.name.endsWith(".mjs"))) {
       files.push(path.join(dir, entry.name));
     }
   }
@@ -40,7 +41,17 @@ const files = collectJsFiles(ROOT);
 for (const file of files) {
   const source = fs.readFileSync(file, "utf8").replace(/^#!.*\r?\n/, "");
   try {
-    new vm.Script(source, { filename: path.relative(ROOT, file) });
+    if (file.endsWith(".mjs")) {
+      // 原因: vm.ScriptはES moduleのimport/export構文をscriptとして扱い失敗する。
+      // 修正: .mjsだけNode自身の--checkへ渡す。
+      // 理由: 静的ページのscript検査を維持しながらWorker entrypointもverify対象にするため。
+      const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+      if (result.status !== 0) {
+        throw new Error((result.stderr || result.stdout).trim());
+      }
+    } else {
+      new vm.Script(source, { filename: path.relative(ROOT, file) });
+    }
   } catch (error) {
     console.error(error.message);
     process.exit(1);
