@@ -131,10 +131,9 @@
   width: 1.45rem;
   height: 1.45rem;
   place-items: center;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  background: var(--wa-white);
-  font-size: 1rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -315,7 +314,7 @@
     right: -0.5rem;
     width: 1.15rem;
     height: 1.15rem;
-    font-size: 0.78rem;
+    font-size: 1.15rem;
   }
 
   .calendar-day.failed .day-status {
