@@ -26,23 +26,30 @@ function formatDuration(totalSeconds) {
 function createCalendarDay(day, row) {
   const item = document.createElement("li");
   const number = document.createElement("span");
-  const mark = document.createElement("span");
+  const visual = document.createElement("span");
+  const duck = document.createElement("span");
+  const status = document.createElement("span");
   const detail = document.createElement("span");
   item.className = "calendar-day";
   number.className = "day-number";
-  mark.className = "day-mark";
+  visual.className = "duck-visual";
+  duck.className = "duck-icon";
+  status.className = "day-status";
   detail.className = "day-detail";
   number.textContent = String(day);
+  duck.textContent = "🦆";
+  duck.setAttribute("aria-hidden", "true");
+  status.setAttribute("aria-hidden", "true");
 
   if (!row) {
     item.classList.add("undecided");
-    mark.textContent = "－";
+    status.hidden = true;
     detail.textContent = "未判定";
-    item.setAttribute("aria-label", `${day}日、未判定`);
+    item.setAttribute("aria-label", `${day}日、あひるは未判定`);
   } else {
     const probability = `${(row.rescue_probability * 100).toFixed(1)}%`;
     item.classList.add(row.rescued ? "rescued" : "failed");
-    mark.textContent = row.rescued ? "○" : "×";
+    status.textContent = row.rescued ? "○" : "×";
     detail.textContent = `${formatDuration(row.total_seconds)}\n救出率 ${probability}`;
     item.setAttribute(
       "aria-label",
@@ -50,7 +57,8 @@ function createCalendarDay(day, row) {
     );
   }
 
-  item.append(number, mark, detail);
+  visual.append(duck, status);
+  item.append(number, visual, detail);
   return item;
 }
 

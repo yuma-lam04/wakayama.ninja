@@ -120,24 +120,52 @@
   font-size: var(--wa-text-meta);
 }
 
-.day-mark {
+.duck-visual {
+  position: relative;
   display: block;
-  margin: 0.3rem 0 0.15rem;
-  font-size: 1.65rem;
+  width: fit-content;
+  margin: 0.15rem auto 0.25rem;
+}
+
+.duck-icon {
+  display: block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 2.35rem;
+  line-height: 1.15;
+  filter: drop-shadow(0 1px 1px rgb(31 41 55 / 12%));
+}
+
+.day-status {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.65rem;
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--wa-white);
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1;
 }
 
-.calendar-day.rescued .day-mark {
+.calendar-day.rescued .day-status {
   color: var(--wa-green-text);
 }
 
-.calendar-day.failed .day-mark {
-  color: var(--state-miss);
+.calendar-day.failed {
+  background: var(--wa-bg);
 }
 
-.calendar-day.undecided .day-mark {
-  color: var(--wa-gray);
+.calendar-day.failed .duck-icon {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.calendar-day.failed .day-status {
+  color: var(--state-miss);
 }
 
 .day-detail {
@@ -197,16 +225,28 @@
   font-size: var(--wa-text-meta);
 }
 
-.legend-mark {
+.legend-duck {
+  position: relative;
   display: inline-block;
-  width: 1.5rem;
-  font-weight: 700;
+  width: 2.5rem;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.6rem;
+  line-height: 1;
   text-align: center;
+  vertical-align: middle;
 }
 
-.legend-mark.rescued { color: var(--wa-green-text); }
-.legend-mark.failed { color: var(--state-miss); }
-.legend-mark.undecided { color: var(--wa-gray); }
+.legend-duck b {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.2rem;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 0.85rem;
+}
+
+.legend-duck.rescued b { color: var(--wa-green-text); }
+.legend-duck.failed span { display: inline-block; opacity: 0.55; filter: grayscale(1); }
+.legend-duck.failed b { color: var(--state-miss); }
 
 @media (max-width: 560px) {
   .calendar-controls {
@@ -225,8 +265,15 @@
     text-align: center;
   }
 
-  .day-mark {
-    font-size: 1.35rem;
+  .duck-icon {
+    font-size: 1.7rem;
+  }
+
+  .day-status {
+    right: -0.5rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    font-size: 0.78rem;
   }
 
   .day-detail {
