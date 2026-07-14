@@ -52,7 +52,7 @@ function createCalendarDay(day, row) {
     const probability = `${(row.rescue_probability * 100).toFixed(1)}%`;
     item.classList.add(row.rescued ? "rescued" : "failed");
     status.textContent = row.rescued ? "○" : "×";
-    detail.textContent = `${formatDuration(row.total_seconds)}\n救出率 ${probability}`;
+    detail.textContent = `${row.rescued ? "救出成功" : "救出失敗"}\n${formatDuration(row.total_seconds)}\n救出率 ${probability}`;
     item.setAttribute(
       "aria-label",
       `${day}日、${row.rescued ? "救出" : "救出失敗"}、勉強時間${formatDuration(row.total_seconds)}、救出率${probability}`,
