@@ -155,16 +155,41 @@
 }
 
 .calendar-day.failed {
-  background: var(--wa-bg);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent 8px,
+      rgb(31 41 55 / 3%) 8px,
+      rgb(31 41 55 / 3%) 10px
+    ),
+    #e5e7eb;
 }
 
 .calendar-day.failed .duck-icon {
-  opacity: 0.55;
-  filter: grayscale(1);
+  opacity: 0.42;
+  filter: grayscale(1) brightness(0.72) contrast(0.85);
+  transform: translateY(0.2rem) rotate(11deg) scale(0.92);
 }
 
 .calendar-day.failed .day-status {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: transparent;
   color: var(--state-miss);
+  font-size: 3.5rem;
+  line-height: 0.8;
+  text-shadow: 0 1px 0 var(--wa-white), 1px 0 0 var(--wa-white), 0 -1px 0 var(--wa-white), -1px 0 0 var(--wa-white);
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.calendar-day.failed .day-detail {
+  color: #4b5563;
+  font-weight: 700;
 }
 
 .day-detail {
@@ -249,7 +274,14 @@
 
 .legend-duck.rescued b { color: var(--wa-green-text); }
 .legend-duck.failed img { opacity: 0.55; filter: grayscale(1); }
-.legend-duck.failed b { color: var(--state-miss); }
+.legend-duck.failed b {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  color: var(--state-miss);
+  font-size: 1.8rem;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
 
 @media (max-width: 560px) {
   .calendar-controls {
@@ -277,6 +309,10 @@
     width: 1.15rem;
     height: 1.15rem;
     font-size: 0.78rem;
+  }
+
+  .calendar-day.failed .day-status {
+    font-size: 2.7rem;
   }
 
   .day-detail {
