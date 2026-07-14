@@ -24,8 +24,8 @@
 
     <ellipse cx="50" cy="37" rx="5.5" ry="8" fill="#252525"/>
     <ellipse cx="78" cy="37" rx="5.5" ry="8" fill="#252525"/>
-    <circle cx="48.4" cy="34.4" r="1.7" fill="#fff"/>
-    <circle cx="76.4" cy="34.4" r="1.7" fill="#fff"/>
+    <circle cx="50" cy="34.4" r="1.7" fill="#fff"/>
+    <circle cx="78" cy="34.4" r="1.7" fill="#fff"/>
 
     <path d="M49 49c4-5 10-7 15-7s11 2 15 7c-4 4-9 6-15 6s-11-2-15-6z" fill="url(#beak)"/>
     <path d="M49 49c4 2 9 3 15 3s11-1 15-3c-3 6-8 8-15 8s-12-2-15-8z" fill="#e96616" opacity=".88"/>
