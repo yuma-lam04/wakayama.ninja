@@ -1,14 +1,3 @@
-.calendar-header {
-  margin-bottom: 2rem;
-}
-
-.eyebrow {
-  margin-bottom: 0.3rem;
-  color: var(--wa-sea-text);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: var(--wa-text-meta);
-}
-
 .calendar-controls {
   display: grid;
   grid-template-columns: 7rem 1fr 7rem;
