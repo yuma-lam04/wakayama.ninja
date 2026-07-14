@@ -192,6 +192,23 @@
   font-weight: 700;
 }
 
+.calendar-day.no-report {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent 6px,
+      rgb(31 41 55 / 8%) 6px,
+      rgb(31 41 55 / 8%) 9px
+    ),
+    #d1d5db;
+}
+
+.calendar-day.no-report .duck-icon {
+  opacity: 0.28;
+  filter: grayscale(1) brightness(0.58) contrast(0.9);
+}
+
 .day-detail {
   display: block;
   color: var(--wa-ink-light);
@@ -206,7 +223,7 @@
 
 .calendar-summary dl {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin: 0;
   border-top: 1px solid var(--wa-gray-light);
   border-bottom: 1px solid var(--wa-gray-light);
@@ -274,6 +291,7 @@
 
 .legend-duck.rescued b { color: var(--wa-green-text); }
 .legend-duck.failed img { opacity: 0.55; filter: grayscale(1); }
+.legend-duck.no-report img { opacity: 0.3; filter: grayscale(1) brightness(0.65); }
 .legend-duck.failed b {
   top: 50%;
   right: auto;

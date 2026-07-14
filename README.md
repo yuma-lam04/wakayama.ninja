@@ -150,7 +150,7 @@ Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ
 
 VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック期間が終わるまで保持します。VPS廃止時に手動ワークフローと一緒に削除します。
 
-公開ページは静的ファイルです。動的処理は本体の `/api/duck-calendar` に限定し、認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。
+公開ページは静的ファイルです。動的処理は本体の `/api/duck-calendar` に限定し、認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。日別データの`reported`で勉強報告の有無を明示し、未報告日は救出率0%の失敗として表示します。
 
 トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` へのリダイレクト設定は移行時に外しました。
 
