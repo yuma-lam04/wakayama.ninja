@@ -31,7 +31,5 @@
     <path d="M49 49c4 2 9 3 15 3s11-1 15-3c-3 6-8 8-15 8s-12-2-15-8z" fill="#e96616" opacity=".88"/>
     <path d="M53 49c4 1 8 2 11 2s7-1 11-2" fill="none" stroke="#c95012" stroke-linecap="round" stroke-width="1.2" opacity=".65"/>
 
-    <path d="M45 17c-9 6-13 14-14 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5" opacity=".38"/>
-    <ellipse cx="43" cy="70" rx="15" ry="8" fill="#fff" opacity=".16" transform="rotate(-18 43 70)"/>
   </g>
 </svg>
