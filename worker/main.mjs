@@ -27,6 +27,8 @@ function isValidDay(day, year, month) {
   if (!Number.isInteger(day.total_seconds) || day.total_seconds < 0) return false;
   if (typeof day.rescue_probability !== "number" || day.rescue_probability < 0 || day.rescue_probability > 1) return false;
   if (typeof day.rescued !== "boolean") return false;
+  if (typeof day.reported !== "boolean") return false;
+  if (!day.reported && (day.total_seconds !== 0 || day.rescue_probability !== 0 || day.rescued)) return false;
   return typeof day.decided_at === "string";
 }
 

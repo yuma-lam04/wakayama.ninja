@@ -51,11 +51,16 @@ function createCalendarDay(day, row) {
   } else {
     const probability = `${(row.rescue_probability * 100).toFixed(1)}%`;
     item.classList.add(row.rescued ? "rescued" : "failed");
+    if (!row.reported) item.classList.add("no-report");
     status.textContent = row.rescued ? "○" : "×";
-    detail.textContent = `${row.rescued ? "救出成功" : "救出失敗"}\n${formatDuration(row.total_seconds)}\n救出率 ${probability}`;
+    detail.textContent = row.reported
+      ? `${row.rescued ? "救出成功" : "救出失敗"}\n${formatDuration(row.total_seconds)}\n救出率 ${probability}`
+      : "報告なし\n救出失敗";
     item.setAttribute(
       "aria-label",
-      `${day}日、${row.rescued ? "救出" : "救出失敗"}、勉強時間${formatDuration(row.total_seconds)}、救出率${probability}`,
+      row.reported
+        ? `${day}日、${row.rescued ? "救出" : "救出失敗"}、勉強時間${formatDuration(row.total_seconds)}、救出率${probability}`
+        : `${day}日、報告なし、救出失敗`,
     );
   }
 
@@ -90,6 +95,7 @@ function renderCalendar() {
   const lastDay = new Date(payload.year, payload.month, 0).getDate();
   let rescued = 0;
   let failed = 0;
+  let noReport = 0;
   let totalSeconds = 0;
   grid.replaceChildren();
 
@@ -107,12 +113,14 @@ function renderCalendar() {
       totalSeconds += row.total_seconds;
       if (row.rescued) rescued += 1;
       else failed += 1;
+      if (!row.reported) noReport += 1;
     }
     grid.appendChild(createCalendarDay(day, row));
   }
 
   document.getElementById("rescuedCount").textContent = `${rescued}日`;
   document.getElementById("failedCount").textContent = `${failed}日`;
+  document.getElementById("noReportCount").textContent = `${noReport}日`;
   document.getElementById("studyTime").textContent = formatDuration(totalSeconds);
   document.getElementById("updatedAt").textContent = `最終更新: ${new Date(payload.generated_at).toLocaleString("ja-JP")}`;
   document.getElementById("calendarShell").hidden = false;
