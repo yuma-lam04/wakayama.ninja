@@ -27,7 +27,7 @@ function createCalendarDay(day, row) {
   const item = document.createElement("li");
   const number = document.createElement("span");
   const visual = document.createElement("span");
-  const duck = document.createElement("span");
+  const duck = document.createElement("img");
   const status = document.createElement("span");
   const detail = document.createElement("span");
   item.className = "calendar-day";
@@ -37,8 +37,10 @@ function createCalendarDay(day, row) {
   status.className = "day-status";
   detail.className = "day-detail";
   number.textContent = String(day);
-  duck.textContent = "🦆";
-  duck.setAttribute("aria-hidden", "true");
+  duck.src = "duck.svg";
+  duck.alt = "";
+  duck.width = 128;
+  duck.height = 112;
   status.setAttribute("aria-hidden", "true");
 
   if (!row) {
