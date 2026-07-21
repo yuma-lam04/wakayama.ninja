@@ -102,16 +102,23 @@
         <label class="field">
           <span class="field-label">アルゴリズム</span>
           <select id="algorithmSelect">
-            <option value="bubble">バブルソート</option>
-            <option value="cocktail">カクテルソート</option>
-            <option value="selection">選択ソート</option>
-            <option value="insertion">挿入ソート</option>
-            <option value="gnome">ノームソート</option>
-            <option value="shell">シェルソート</option>
-            <option value="merge">マージソート</option>
-            <option value="quick">クイックソート</option>
-            <option value="heap">ヒープソート</option>
-            <option value="bogo">ボゴソート</option>
+            <optgroup label="比較して並べる">
+              <option value="bubble">バブルソート</option>
+              <option value="cocktail">カクテルソート</option>
+              <option value="selection">選択ソート</option>
+              <option value="insertion">挿入ソート</option>
+              <option value="gnome">ノームソート</option>
+              <option value="shell">シェルソート</option>
+              <option value="merge">マージソート</option>
+              <option value="quick">クイックソート</option>
+              <option value="heap">ヒープソート</option>
+              <option value="bogo">ボゴソート</option>
+            </optgroup>
+            <optgroup label="配って並べる">
+              <option value="bucket">バケットソート</option>
+              <option value="radix">基数ソート</option>
+              <option value="counting">計数ソート</option>
+            </optgroup>
           </select>
         </label>
 
@@ -174,11 +181,11 @@
 
     <section class="status-grid" aria-label="ソート状況">
       <article class="status-card">
-        <p class="status-label">比較回数</p>
+        <p class="status-label" id="primaryMetricLabel">比較回数</p>
         <p class="status-value" id="compareCount">0</p>
       </article>
       <article class="status-card">
-        <p class="status-label">入れ替え回数</p>
+        <p class="status-label" id="secondaryMetricLabel">入れ替え回数</p>
         <p class="status-value" id="swapCount">0</p>
       </article>
       <article class="status-card">
@@ -190,10 +197,10 @@
     <section class="chart-card">
       <div class="chart-heading">
         <div>
-          <h2 class="section-title">並べ替えのようす</h2>
+          <h2 class="section-title" id="chartTitle">並べ替えのようす</h2>
           <p id="chartNote">大きいものほど左へ移動します。</p>
         </div>
-        <div class="legend" aria-label="凡例">
+        <div class="legend" id="chartLegend" aria-label="凡例">
           <span class="legend-item"><i class="legend-swatch"></i>通常</span>
           <span class="legend-item"><i class="legend-swatch is-compare"></i>比較中</span>
           <span class="legend-item"><i class="legend-swatch is-swap"></i>入れ替え中</span>
@@ -220,6 +227,22 @@
           </div>
         </div>
         <div class="heap-tree" id="heapTree" aria-live="polite"></div>
+      </section>
+
+      <section class="distribution-panel hidden" id="distributionPanel" aria-label="配列を配る作業領域">
+        <div class="distribution-heading">
+          <div>
+            <p class="distribution-kicker" id="distributionKicker">作業領域</p>
+            <h3 id="distributionTitle">値を配る準備</h3>
+            <p id="distributionNote">再生すると、値が作業領域へ移ります。</p>
+          </div>
+          <p class="distribution-pass" id="distributionPass"></p>
+        </div>
+        <div class="distribution-workspace" id="distributionWorkspace" aria-live="polite"></div>
+        <div class="distribution-output">
+          <span class="distribution-row-label">出力</span>
+          <div class="distribution-output-items" id="distributionOutput"></div>
+        </div>
       </section>
     </section>
   </main>

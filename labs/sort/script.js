@@ -91,6 +91,24 @@ const ALGORITHM_INFO = {
     summary: "並びが整うまで運任せでシャッフルし続ける、説明するとだいたい止められるソートです。",
     average: "O((n+1)!)",
     worst: "終わらないことがあります"
+  },
+  bucket: {
+    title: "バケットソート",
+    summary: "値の範囲ごとにバケットへ配り、各バケットの中を整えてから順番に集め直すソートです。値が均等に散らばるほど効率よく進みます。",
+    average: "O(n + k)",
+    worst: "O(n<sup>2</sup>)"
+  },
+  radix: {
+    title: "基数ソート",
+    summary: "1の位、10の位と桁をひとつずつ見ながら、0〜9の箱へ安定して配り直すソートです。値どうしを直接比較しません。",
+    average: "O(d(n + b))",
+    worst: "O(d(n + b))"
+  },
+  counting: {
+    title: "計数ソート",
+    summary: "値ごとの出現回数を数え、累積した位置情報を使って出力先を決めるソートです。値の範囲が狭いデータに向いています。",
+    average: "O(n + k)",
+    worst: "O(n + k)"
   }
 };
 
@@ -99,6 +117,7 @@ const state = {
   order: "desc",
   algorithm: "bubble",
   count: 24,
+  mikanCount: 24,
   speed: 40,
   items: [],
   baselineItems: [],
@@ -115,13 +134,22 @@ const state = {
   sortedIndices: new Set(),
   pivotIndex: null,
   heapSize: 0,
-  showAllLabels: false
+  showAllLabels: false,
+  distribution: null
 };
 
 const ui = {};
 
 function cloneItems(items) {
   return items.map((item) => ({ ...item }));
+}
+
+function cloneBins(bins) {
+  return bins.map((bin) => bin.map((item) => ({ ...item })));
+}
+
+function isDistributionAlgorithm(name = state.algorithm) {
+  return name === "bucket" || name === "radix" || name === "counting";
 }
 
 function shuffleItems(items) {
@@ -166,6 +194,7 @@ function resetStepState() {
   state.pivotIndex = null;
   state.heapSize = 0;
   state.showAllLabels = false;
+  state.distribution = null;
   clearScheduledWork();
 }
 
@@ -203,14 +232,26 @@ function cacheDom() {
   ui.shuffleButton = document.getElementById("shuffleButton");
   ui.resetButton = document.getElementById("resetButton");
   ui.bogoWarning = document.getElementById("bogoWarning");
+  ui.primaryMetricLabel = document.getElementById("primaryMetricLabel");
+  ui.secondaryMetricLabel = document.getElementById("secondaryMetricLabel");
   ui.compareCount = document.getElementById("compareCount");
   ui.swapCount = document.getElementById("swapCount");
   ui.statusText = document.getElementById("statusText");
+  ui.chartCard = document.querySelector(".chart-card");
+  ui.chartTitle = document.getElementById("chartTitle");
+  ui.chartLegend = document.getElementById("chartLegend");
   ui.chartBars = document.getElementById("chartBars");
   ui.chartNote = document.getElementById("chartNote");
   ui.heapPanel = document.getElementById("heapPanel");
   ui.heapTree = document.getElementById("heapTree");
   ui.heapNote = document.getElementById("heapNote");
+  ui.distributionPanel = document.getElementById("distributionPanel");
+  ui.distributionKicker = document.getElementById("distributionKicker");
+  ui.distributionTitle = document.getElementById("distributionTitle");
+  ui.distributionNote = document.getElementById("distributionNote");
+  ui.distributionPass = document.getElementById("distributionPass");
+  ui.distributionWorkspace = document.getElementById("distributionWorkspace");
+  ui.distributionOutput = document.getElementById("distributionOutput");
 }
 
 function bindEvents() {
@@ -225,7 +266,7 @@ function bindEvents() {
     input.addEventListener("change", () => {
       if (!input.checked) return;
       state.mode = input.value;
-      state.count = state.mode === "mountain" ? MOUNTAIN_ITEMS.length : Number(ui.sizeSlider.value);
+      state.count = state.mode === "mountain" ? MOUNTAIN_ITEMS.length : state.mikanCount;
       setDataset(buildDataset());
       syncControls();
     });
@@ -242,6 +283,7 @@ function bindEvents() {
 
   ui.sizeSlider.addEventListener("input", () => {
     state.count = Number(ui.sizeSlider.value);
+    state.mikanCount = state.count;
     ui.sizeValue.textContent = String(state.count);
     stopAndKeepCurrent();
     setDataset(buildDataset());
@@ -270,13 +312,13 @@ function syncControls() {
   ui.orderInputs.forEach((input) => {
     input.checked = input.value === state.order;
   });
-  ui.sizeSlider.value = String(state.count);
-  ui.sizeValue.textContent = String(state.count);
+  ui.sizeSlider.value = String(state.mikanCount);
+  ui.sizeValue.textContent = String(state.mode === "mountain" ? MOUNTAIN_ITEMS.length : state.mikanCount);
   ui.speedSlider.value = String(state.speed);
   ui.speedValue.textContent = String(state.speed);
   ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
   ui.chartNote.textContent = getChartNote();
-  updateHeapPanelVisibility();
+  updateVisualizationVisibility();
   updateAlgorithmInfo();
   updateBogoWarning();
   updateButtons();
@@ -292,6 +334,18 @@ function updateAlgorithmInfo() {
 }
 
 function getChartNote() {
+  if (state.algorithm === "bucket") {
+    return "上の棒は現在の配列、下の箱は値の範囲ごとに分けたバケットです。";
+  }
+
+  if (state.algorithm === "radix") {
+    return "上の棒は現在の配列、下の箱は注目している桁の0〜9です。";
+  }
+
+  if (state.algorithm === "counting") {
+    return "上の棒は現在の配列、下の表は値ごとの個数と出力位置です。";
+  }
+
   if (state.algorithm === "heap") {
     return state.order === "desc"
       ? "棒グラフは配列順、下の木は最小ヒープとしての親子関係を表示します。"
@@ -315,6 +369,9 @@ function updateButtons() {
 }
 
 function updateCounters() {
+  const distributionMode = isDistributionAlgorithm();
+  ui.primaryMetricLabel.textContent = distributionMode ? "読み取り回数" : "比較回数";
+  ui.secondaryMetricLabel.textContent = distributionMode ? "書き込み回数" : "入れ替え回数";
   ui.compareCount.textContent = String(state.compareCount);
   ui.swapCount.textContent = String(state.swapCount);
   ui.statusText.textContent = SORT_STATUS[state.status];
@@ -326,9 +383,14 @@ function updateBogoWarning() {
   ui.bogoWarning.classList.toggle("hidden", !show);
 }
 
-function updateHeapPanelVisibility() {
-  if (!ui.heapPanel) return;
+function updateVisualizationVisibility() {
+  if (!ui.heapPanel || !ui.distributionPanel) return;
+  const distributionMode = isDistributionAlgorithm();
   ui.heapPanel.classList.toggle("hidden", state.algorithm !== "heap");
+  ui.distributionPanel.classList.toggle("hidden", !distributionMode);
+  ui.chartLegend.classList.toggle("hidden", distributionMode);
+  ui.chartCard.classList.toggle("is-distribution", distributionMode);
+  ui.chartTitle.textContent = distributionMode ? "配列と作業領域" : "並べ替えのようす";
 }
 
 function handleStart() {
@@ -358,6 +420,7 @@ function handleStart() {
   state.pivotIndex = null;
   state.heapSize = state.algorithm === "heap" ? state.items.length : 0;
   state.showAllLabels = false;
+  state.distribution = null;
   updateButtons();
   updateCounters();
   renderChart({ animate: false });
@@ -389,6 +452,7 @@ function stopAndKeepCurrent() {
   state.pivotIndex = null;
   state.heapSize = 0;
   state.showAllLabels = false;
+  state.distribution = null;
   updateButtons();
   updateCounters();
 }
@@ -419,9 +483,20 @@ function finishSort() {
   state.pivotIndex = null;
   state.heapSize = 0;
   state.showAllLabels = state.mode === "mountain";
+  if (state.distribution) {
+    state.distribution = {
+      ...state.distribution,
+      title: "並べ替え完了",
+      note: state.order === "desc" ? "大きい値から順に並びました。" : "小さい値から順に並びました。",
+      passLabel: "完了",
+      activeBin: null,
+      activeItemIds: [],
+      activeValue: null
+    };
+  }
   updateButtons();
   updateCounters();
-  renderChart({ animate: false });
+  renderAll({ animate: false });
 }
 
 function scheduleNextTick(delay) {
@@ -535,6 +610,17 @@ function applyStep(step) {
     state.pivotIndex = null;
   }
 
+  if (step.type === "distribution") {
+    state.compareCount += step.reads || 0;
+    state.swapCount += step.writes || 0;
+    state.distribution = step.workspace;
+    (step.indices || []).forEach((index) => state.activeIndices.add(index));
+    (step.writeIndices || []).forEach((index) => {
+      state.activeIndices.add(index);
+      state.swapIndices.add(index);
+    });
+  }
+
   if (typeof step.heapSize === "number") {
     state.heapSize = step.heapSize;
   }
@@ -548,8 +634,10 @@ function renderAll(options) {
   updateCounters();
   updateBogoWarning();
   ui.chartNote.textContent = getChartNote();
+  updateVisualizationVisibility();
   renderChart(options);
   renderHeapTree();
+  renderDistributionPanel();
 }
 
 function renderChart({ animate }) {
@@ -561,7 +649,7 @@ function renderChart({ animate }) {
   }
 
   const maxValue = Math.max(...state.items.map((item) => item.value), 1);
-  const showMikanTag = state.mode === "mikan" && state.items.length <= 30;
+  const showMikanTag = state.mode === "mikan" && state.items.length <= 30 && !isDistributionAlgorithm();
   ui.chartBars.style.gridTemplateColumns = `repeat(${state.items.length}, minmax(0, 1fr))`;
   ui.chartBars.innerHTML = "";
 
@@ -651,7 +739,7 @@ function renderHeapTree() {
     return;
   }
 
-  updateHeapPanelVisibility();
+  updateVisualizationVisibility();
   const heapSize = state.status === "done" ? 0 : (state.heapSize || state.items.length);
   ui.heapNote.textContent = heapSize > 0
     ? `ヒープとして扱う範囲は先頭から${heapSize}個です。`
@@ -748,6 +836,192 @@ function renderHeapLinks() {
   ui.heapTree.prepend(svg);
 }
 
+function getDistributionDefaults() {
+  if (state.algorithm === "radix") {
+    return {
+      type: "radix",
+      kicker: "桁ごとの箱",
+      title: "1の位から順番に見る",
+      note: "再生すると、現在の桁に従って0〜9の箱へ値を配ります。",
+      passLabel: "",
+      labels: Array.from({ length: 10 }, (_, index) => String(index)),
+      bins: Array.from({ length: 10 }, () => []),
+      output: [],
+      activeBin: null,
+      activeItemIds: [],
+      digitIndex: 0,
+      maxDigits: Math.max(...state.items.map((item) => String(item.value).length), 1)
+    };
+  }
+
+  if (state.algorithm === "counting") {
+    const values = state.items.map((item) => item.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return {
+      type: "counting",
+      kicker: "計数配列",
+      title: "値ごとの個数を数える",
+      note: `値${min}〜${max}の計数配列を使います。再生すると、値が現れるたびに個数が増えます。`,
+      passLabel: `${max - min + 1}マス`,
+      counts: [],
+      output: [],
+      activeValue: null,
+      rangeMin: min,
+      rangeMax: max
+    };
+  }
+
+  return {
+    type: "bucket",
+    kicker: "値の範囲",
+    title: "範囲ごとの箱を用意する",
+    note: "再生すると、値が対応する範囲のバケットへ移ります。",
+    passLabel: "",
+    labels: [],
+    bins: [],
+    output: [],
+    activeBin: null,
+    activeItemIds: []
+  };
+}
+
+function createDistributionChip(item, workspace) {
+  const chip = document.createElement("span");
+  chip.className = "distribution-chip";
+  if ((workspace.activeItemIds || []).includes(item.id)) {
+    chip.classList.add("is-active");
+  }
+  chip.setAttribute("aria-label", item.label ? `${item.label} ${item.value}メートル` : String(item.value));
+
+  if (workspace.type !== "radix") {
+    chip.textContent = state.mode === "mountain" ? `${item.value}m` : String(item.value);
+    return chip;
+  }
+
+  const digits = String(item.value).padStart(workspace.maxDigits, "0").split("");
+  const focusIndex = digits.length - 1 - workspace.digitIndex;
+  digits.forEach((digit, index) => {
+    const span = document.createElement("span");
+    span.textContent = digit;
+    if (index === focusIndex) {
+      span.className = "is-digit-focus";
+    }
+    chip.appendChild(span);
+  });
+  return chip;
+}
+
+function renderDistributionBins(workspace) {
+  const grid = document.createElement("div");
+  grid.className = `distribution-bins is-${workspace.type}`;
+
+  workspace.labels.forEach((label, index) => {
+    const bin = document.createElement("section");
+    bin.className = "distribution-bin";
+    if (workspace.activeBin === index) {
+      bin.classList.add("is-active");
+    }
+
+    const heading = document.createElement("h4");
+    heading.textContent = label;
+    const stack = document.createElement("div");
+    stack.className = "distribution-bin-stack";
+    (workspace.bins[index] || []).forEach((item) => {
+      stack.appendChild(createDistributionChip(item, workspace));
+    });
+    if (!workspace.bins[index] || workspace.bins[index].length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "distribution-empty";
+      empty.textContent = "空";
+      stack.appendChild(empty);
+    }
+    bin.append(heading, stack);
+    grid.appendChild(bin);
+  });
+
+  ui.distributionWorkspace.appendChild(grid);
+}
+
+function renderCountingWorkspace(workspace) {
+  const grid = document.createElement("div");
+  grid.className = "counting-grid";
+  const visibleCounts = workspace.counts.length
+    ? workspace.counts
+    : state.items
+      .map((item) => item.value)
+      .filter((value, index, values) => values.indexOf(value) === index)
+      .sort((left, right) => left - right)
+      .map((value) => ({ value, count: 0, cumulative: null }));
+
+  visibleCounts.forEach((entry) => {
+    const cell = document.createElement("div");
+    cell.className = "counting-cell";
+    if (entry.value === workspace.activeValue) {
+      cell.classList.add("is-active");
+    }
+    const value = document.createElement("span");
+    value.className = "counting-value";
+    value.textContent = String(entry.value);
+    const count = document.createElement("strong");
+    count.textContent = String(entry.count);
+    const position = document.createElement("span");
+    position.className = "counting-position";
+    position.textContent = entry.cumulative === null || entry.cumulative === undefined
+      ? "個"
+      : `末尾 ${entry.cumulative}`;
+    cell.append(value, count, position);
+    grid.appendChild(cell);
+  });
+
+  ui.distributionWorkspace.appendChild(grid);
+}
+
+function renderDistributionOutput(workspace) {
+  ui.distributionOutput.innerHTML = "";
+  const output = workspace.output || [];
+  for (let index = 0; index < state.items.length; index += 1) {
+    const slot = document.createElement("span");
+    slot.className = "distribution-output-slot";
+    const item = output[index];
+    if (item) {
+      slot.classList.add("is-filled");
+      slot.textContent = state.mode === "mountain" ? `${item.value}m` : String(item.value);
+      slot.setAttribute("aria-label", item.label ? `${index + 1}番目 ${item.label} ${item.value}メートル` : `${index + 1}番目 ${item.value}`);
+    } else {
+      slot.textContent = "–";
+      slot.setAttribute("aria-label", `${index + 1}番目 空`);
+    }
+    ui.distributionOutput.appendChild(slot);
+  }
+}
+
+function renderDistributionPanel() {
+  if (!ui.distributionPanel || !isDistributionAlgorithm()) {
+    return;
+  }
+
+  const workspace = state.distribution || getDistributionDefaults();
+  ui.distributionKicker.textContent = workspace.kicker;
+  ui.distributionTitle.textContent = workspace.title;
+  ui.distributionNote.textContent = workspace.note;
+  ui.distributionPass.textContent = workspace.passLabel || "";
+  ui.distributionWorkspace.innerHTML = "";
+
+  if (workspace.type === "counting") {
+    renderCountingWorkspace(workspace);
+  } else if (workspace.labels.length) {
+    renderDistributionBins(workspace);
+  } else {
+    const placeholder = document.createElement("p");
+    placeholder.className = "distribution-placeholder";
+    placeholder.textContent = "再生するとバケットが表示されます。";
+    ui.distributionWorkspace.appendChild(placeholder);
+  }
+
+  renderDistributionOutput(workspace);
+}
+
 function shouldSwapAdjacent(left, right) {
   return state.order === "desc"
     ? left.value < right.value
@@ -802,6 +1076,12 @@ function createGenerator(name, items) {
       return quickSort(items);
     case "heap":
       return heapSort(items);
+    case "bucket":
+      return bucketSort(items);
+    case "radix":
+      return radixSort(items);
+    case "counting":
+      return countingSort(items);
     case "bogo":
       return bogoSort(items);
     case "bubble":
@@ -1152,6 +1432,335 @@ function* partition(items, low, high) {
 
   yield { type: "clearPivot" };
   return storeIndex;
+}
+
+function createBucketWorkspace({ bins, labels, output, activeBin, activeItemIds, title, note, passLabel = "" }) {
+  return {
+    type: "bucket",
+    kicker: "値の範囲",
+    title,
+    note,
+    passLabel,
+    labels,
+    bins: cloneBins(bins),
+    output: cloneItems(output),
+    activeBin,
+    activeItemIds: [...activeItemIds]
+  };
+}
+
+function* bucketSort(items) {
+  if (items.length === 0) return;
+
+  const source = [...items];
+  const minValue = Math.min(...source.map((item) => item.value));
+  const maxValue = Math.max(...source.map((item) => item.value));
+  const desiredBucketCount = Math.min(10, Math.max(4, Math.ceil(Math.sqrt(source.length))));
+  const bucketCount = Math.min(maxValue - minValue + 1, desiredBucketCount);
+  const bucketWidth = Math.max(1, Math.ceil((maxValue - minValue + 1) / bucketCount));
+  const bins = Array.from({ length: bucketCount }, () => []);
+  const labels = bins.map((_, index) => {
+    const start = minValue + (index * bucketWidth);
+    const end = index === bucketCount - 1 ? maxValue : Math.min(maxValue, start + bucketWidth - 1);
+    return start === end ? String(start) : `${start}–${end}`;
+  });
+  const output = [];
+
+  for (let index = 0; index < source.length; index += 1) {
+    const item = source[index];
+    const bucketIndex = Math.min(bucketCount - 1, Math.floor((item.value - minValue) / bucketWidth));
+    bins[bucketIndex].push(item);
+    yield {
+      type: "distribution",
+      reads: 1,
+      writes: 1,
+      indices: [index],
+      workspace: createBucketWorkspace({
+        bins,
+        labels,
+        output,
+        activeBin: bucketIndex,
+        activeItemIds: [item.id],
+        title: `${item.value}を${labels[bucketIndex]}へ配る`,
+        note: "値が収まる範囲のバケットを選び、末尾へ追加します。",
+        passLabel: `${index + 1} / ${source.length}`
+      })
+    };
+  }
+
+  for (let bucketIndex = 0; bucketIndex < bins.length; bucketIndex += 1) {
+    const bin = bins[bucketIndex];
+    for (let index = 1; index < bin.length; index += 1) {
+      const current = bin[index];
+      let position = index - 1;
+
+      while (position >= 0) {
+        yield {
+          type: "distribution",
+          reads: 2,
+          workspace: createBucketWorkspace({
+            bins,
+            labels,
+            output,
+            activeBin: bucketIndex,
+            activeItemIds: [bin[position].id, current.id],
+            title: `${labels[bucketIndex]}の中を整える`,
+            note: "各バケットの中では挿入ソートを使います。",
+            passLabel: `バケット ${bucketIndex + 1} / ${bucketCount}`
+          })
+        };
+        if (!shouldShiftRight(bin[position], current)) {
+          break;
+        }
+        bin[position + 1] = bin[position];
+        position -= 1;
+      }
+
+      if (position + 1 !== index) {
+        bin[position + 1] = current;
+        yield {
+          type: "distribution",
+          writes: 1,
+          workspace: createBucketWorkspace({
+            bins,
+            labels,
+            output,
+            activeBin: bucketIndex,
+            activeItemIds: [current.id],
+            title: `${current.value}をバケット内へ挿入`,
+            note: "バケットの中で正しい位置へ差し込みます。",
+            passLabel: `バケット ${bucketIndex + 1} / ${bucketCount}`
+          })
+        };
+      }
+    }
+  }
+
+  const bucketOrder = Array.from({ length: bucketCount }, (_, index) => index);
+  if (state.order === "desc") bucketOrder.reverse();
+
+  for (const bucketIndex of bucketOrder) {
+    for (const item of bins[bucketIndex]) {
+      const outputIndex = output.length;
+      output.push(item);
+      items[outputIndex] = item;
+      yield {
+        type: "distribution",
+        writes: 1,
+        writeIndices: [outputIndex],
+        workspace: createBucketWorkspace({
+          bins,
+          labels,
+          output,
+          activeBin: bucketIndex,
+          activeItemIds: [item.id],
+          title: `${labels[bucketIndex]}から順に回収`,
+          note: state.order === "desc" ? "大きい範囲のバケットから回収します。" : "小さい範囲のバケットから回収します。",
+          passLabel: `${output.length} / ${source.length}`
+        })
+      };
+    }
+  }
+}
+
+function getDigitLabel(digitIndex) {
+  const place = 10 ** digitIndex;
+  return `${place}の位`;
+}
+
+function createRadixWorkspace({ bins, output, activeBin, activeItemIds, digitIndex, maxDigits, title, note, passLabel }) {
+  return {
+    type: "radix",
+    kicker: `注目する桁: ${getDigitLabel(digitIndex)}`,
+    title,
+    note,
+    passLabel,
+    labels: Array.from({ length: 10 }, (_, index) => String(index)),
+    bins: cloneBins(bins),
+    output: cloneItems(output),
+    activeBin,
+    activeItemIds: [...activeItemIds],
+    digitIndex,
+    maxDigits
+  };
+}
+
+function* radixSort(items) {
+  if (items.length === 0) return;
+
+  let source = [...items];
+  const maxValue = Math.max(...source.map((item) => item.value));
+  const maxDigits = String(maxValue).length;
+
+  for (let digitIndex = 0; digitIndex < maxDigits; digitIndex += 1) {
+    const divisor = 10 ** digitIndex;
+    const bins = Array.from({ length: 10 }, () => []);
+
+    for (let index = 0; index < source.length; index += 1) {
+      const item = source[index];
+      const digit = Math.floor(item.value / divisor) % 10;
+      bins[digit].push(item);
+      yield {
+        type: "distribution",
+        reads: 1,
+        writes: 1,
+        indices: [index],
+        workspace: createRadixWorkspace({
+          bins,
+          output: [],
+          activeBin: digit,
+          activeItemIds: [item.id],
+          digitIndex,
+          maxDigits,
+          title: `${item.value}を「${digit}」の箱へ配る`,
+          note: `${getDigitLabel(digitIndex)}だけを見て、同じ数字の後ろへ追加します。`,
+          passLabel: `${digitIndex + 1} / ${maxDigits}巡目`
+        })
+      };
+    }
+
+    const binOrder = Array.from({ length: 10 }, (_, index) => index);
+    if (state.order === "desc") binOrder.reverse();
+    const ordered = binOrder.flatMap((index) => bins[index]);
+    const output = [];
+
+    for (let index = 0; index < ordered.length; index += 1) {
+      const item = ordered[index];
+      output.push(item);
+      items[index] = item;
+      yield {
+        type: "distribution",
+        writes: 1,
+        writeIndices: [index],
+        workspace: createRadixWorkspace({
+          bins,
+          output,
+          activeBin: Math.floor(item.value / divisor) % 10,
+          activeItemIds: [item.id],
+          digitIndex,
+          maxDigits,
+          title: `${getDigitLabel(digitIndex)}の箱を回収`,
+          note: state.order === "desc" ? "9の箱から0の箱へ、箱の中の順序を保って回収します。" : "0の箱から9の箱へ、箱の中の順序を保って回収します。",
+          passLabel: `${digitIndex + 1} / ${maxDigits}巡目`
+        })
+      };
+    }
+
+    source = [...ordered];
+  }
+}
+
+function createCountingEntries(values, minValue, counts, cumulative = null) {
+  return values.map((value) => ({
+    value,
+    count: counts[value - minValue],
+    cumulative: cumulative ? cumulative[value - minValue] : null
+  }));
+}
+
+function createCountingWorkspace({ values, minValue, maxValue, counts, cumulative, output, activeValue, title, note, passLabel }) {
+  return {
+    type: "counting",
+    kicker: "計数配列",
+    title,
+    note,
+    passLabel,
+    counts: createCountingEntries(values, minValue, counts, cumulative),
+    output: output.map((item) => item ? { ...item } : null),
+    activeValue,
+    activeItemIds: [],
+    rangeMin: minValue,
+    rangeMax: maxValue
+  };
+}
+
+function* countingSort(items) {
+  if (items.length === 0) return;
+
+  const source = [...items];
+  const minValue = Math.min(...source.map((item) => item.value));
+  const maxValue = Math.max(...source.map((item) => item.value));
+  const values = [...new Set(source.map((item) => item.value))].sort((left, right) => left - right);
+  const counts = Array(maxValue - minValue + 1).fill(0);
+  const output = Array(source.length).fill(null);
+
+  for (let index = 0; index < source.length; index += 1) {
+    const item = source[index];
+    counts[item.value - minValue] += 1;
+    yield {
+      type: "distribution",
+      reads: 1,
+      writes: 1,
+      indices: [index],
+      workspace: createCountingWorkspace({
+        values,
+        minValue,
+        maxValue,
+        counts,
+        cumulative: null,
+        output,
+        activeValue: item.value,
+        title: `${item.value}の個数を1増やす`,
+        note: `内部では${maxValue - minValue + 1}マスを確保し、画面には値が存在するマスだけを表示します。`,
+        passLabel: `${index + 1} / ${source.length}`
+      })
+    };
+  }
+
+  const cumulative = Array(counts.length).fill(null);
+  const valueOrder = state.order === "desc" ? [...values].reverse() : [...values];
+  let running = 0;
+  for (const value of valueOrder) {
+    running += counts[value - minValue];
+    cumulative[value - minValue] = running;
+    yield {
+      type: "distribution",
+      reads: 1,
+      writes: 1,
+      workspace: createCountingWorkspace({
+        values,
+        minValue,
+        maxValue,
+        counts,
+        cumulative,
+        output,
+        activeValue: value,
+        title: `${value}までの出力位置を求める`,
+        note: state.order === "desc" ? "大きい値から個数を累積し、各値の末尾位置を決めます。" : "小さい値から個数を累積し、各値の末尾位置を決めます。",
+        passLabel: `累積 ${running} / ${source.length}`
+      })
+    };
+  }
+
+  const positions = [...cumulative];
+  for (let index = source.length - 1; index >= 0; index -= 1) {
+    const item = source[index];
+    const countIndex = item.value - minValue;
+    const outputIndex = positions[countIndex] - 1;
+    output[outputIndex] = item;
+    positions[countIndex] -= 1;
+    yield {
+      type: "distribution",
+      reads: 1,
+      writes: 1,
+      workspace: createCountingWorkspace({
+        values,
+        minValue,
+        maxValue,
+        counts,
+        cumulative,
+        output,
+        activeValue: item.value,
+        title: `${item.value}を出力の${outputIndex + 1}番目へ置く`,
+        note: "同じ値の元の順序を保つため、入力を後ろから読みます。",
+        passLabel: `${source.length - index} / ${source.length}`
+      })
+    };
+  }
+
+  for (let index = 0; index < output.length; index += 1) {
+    items[index] = output[index];
+  }
 }
 
 function* bogoSort(items) {
