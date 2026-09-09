@@ -20,23 +20,42 @@ async function tokensMatch(provided, expected) {
   return crypto.subtle.timingSafeEqual(providedHash, expectedHash);
 }
 
+function isValidDateParts(year, month, day) {
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth[month - 1];
+}
+
+function isValidTimestamp(value) {
+  if (typeof value !== "string") return false;
+  // Date.parseだけでは2月31日などが翌月へ補正されるため、日付と時刻も検証する。
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, year, month, day, hour, minute, second, , offsetHour, offsetMinute] = match;
+  return isValidDateParts(Number(year), Number(month), Number(day))
+    && Number(hour) <= 23 && Number(minute) <= 59 && Number(second) <= 59
+    && (offsetHour === undefined || (Number(offsetHour) <= 23 && Number(offsetMinute) <= 59))
+    && Number.isFinite(Date.parse(value));
+}
+
 function isValidDay(day, year, month) {
   if (!day || typeof day !== "object") return false;
   if (typeof day.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) return false;
   if (!day.date.startsWith(`${year}-${String(month).padStart(2, "0")}-`)) return false;
+  if (!isValidDateParts(year, month, Number(day.date.slice(-2)))) return false;
   if (!Number.isInteger(day.total_seconds) || day.total_seconds < 0) return false;
   if (typeof day.rescue_probability !== "number" || day.rescue_probability < 0 || day.rescue_probability > 1) return false;
   if (typeof day.rescued !== "boolean") return false;
   if (typeof day.reported !== "boolean") return false;
   if (!day.reported && (day.total_seconds !== 0 || day.rescue_probability !== 0 || day.rescued)) return false;
-  return typeof day.decided_at === "string";
+  return isValidTimestamp(day.decided_at);
 }
 
 function validatePayload(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
   if (!Number.isInteger(payload.year) || payload.year < 2020 || payload.year > 2100) return null;
   if (!Number.isInteger(payload.month) || payload.month < 1 || payload.month > 12) return null;
-  if (typeof payload.generated_at !== "string" || !Array.isArray(payload.users)) return null;
+  if (!isValidTimestamp(payload.generated_at) || !Array.isArray(payload.users)) return null;
   if (payload.users.length < 1 || payload.users.length > 20) return null;
 
   const keys = new Set();
@@ -48,6 +67,7 @@ function validatePayload(payload) {
     if (typeof user.display_name !== "string" || user.display_name.length < 1 || user.display_name.length > 40) return null;
     if (!Array.isArray(user.days) || user.days.length > 31) return null;
     if (!user.days.every((day) => isValidDay(day, payload.year, payload.month))) return null;
+    if (new Set(user.days.map((day) => day.date)).size !== user.days.length) return null;
   }
 
   return `${payload.year}-${String(payload.month).padStart(2, "0")}`;
