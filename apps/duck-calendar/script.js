@@ -3,6 +3,7 @@ const state = {
   month: new Date().getMonth() + 1,
   payload: null,
   selectedKey: "",
+  requestId: 0,
 };
 
 function monthKey(year, month) {
@@ -128,6 +129,8 @@ function renderCalendar() {
 }
 
 async function loadCalendar() {
+  // 古い月の応答が現在の表示を上書きしないよう、取得ごとに番号を付ける。
+  const requestId = ++state.requestId;
   const label = document.getElementById("monthLabel");
   const status = document.getElementById("statusMessage");
   const shell = document.getElementById("calendarShell");
@@ -138,11 +141,13 @@ async function loadCalendar() {
   status.textContent = "カレンダーを読み込んでいます。";
   shell.hidden = true;
   summary.hidden = true;
+  document.getElementById("participantRow").hidden = true;
 
   try {
     const response = await fetch(`/api/duck-calendar?month=${encodeURIComponent(targetMonth)}`, {
       headers: { accept: "application/json" },
     });
+    if (requestId !== state.requestId) return;
     if (response.status === 404) {
       state.payload = null;
       document.getElementById("participantRow").hidden = true;
@@ -151,6 +156,7 @@ async function loadCalendar() {
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
+    if (requestId !== state.requestId) return;
     if (!payload || !Array.isArray(payload.users) || payload.users.length === 0) {
       throw new Error("calendar payload is empty");
     }
@@ -159,6 +165,7 @@ async function loadCalendar() {
     renderCalendar();
     status.hidden = true;
   } catch (error) {
+    if (requestId !== state.requestId) return;
     console.error("Failed to load duck calendar", error);
     status.textContent = "カレンダーを読み込めませんでした。時間をおいて再度お試しください。";
   }
