@@ -34,7 +34,6 @@ const {
   LAB_CATEGORY_LABELS,
   LABS_JSON,
   getCategoryLabel,
-  loadSites,
   ROOT,
   SITES_JSON,
 } = require("./site-metadata");
@@ -50,7 +49,7 @@ const EXTRA_FILES = [
 ];
 
 // _partials/ を読み込んでキャッシュ
-const partials = {};
+const partials = Object.create(null);
 for (const file of fs.readdirSync(PARTIALS_DIR)) {
   if (file.endsWith(".html")) {
     const name = path.basename(file, ".html");
@@ -59,8 +58,8 @@ for (const file of fs.readdirSync(PARTIALS_DIR)) {
 }
 
 // sites.json を読み込んでキャッシュ(トップページ用)
-const sites = loadSitesSafely();
-const labs = loadJsonSafely(LABS_JSON, []);
+const sites = loadRequiredSites(SITES_JSON);
+const labs = loadRequiredSites(LABS_JSON);
 
 /**
  * HTMLエスケープ(テキストノード・属性値共通で使える簡易版)
@@ -75,29 +74,15 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function loadSitesSafely() {
-  if (!fs.existsSync(SITES_JSON)) {
-    return [];
-  }
-
+function loadRequiredSites(filePath) {
   try {
-    return loadSites();
+    const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (!Array.isArray(data)) {
+      throw new Error("ルートは配列である必要があります");
+    }
+    return data;
   } catch (e) {
-    console.warn(`  [warn] sites.json parse error: ${e.message}`);
-    return [];
-  }
-}
-
-function loadJsonSafely(filePath, fallback) {
-  if (!fs.existsSync(filePath)) {
-    return fallback;
-  }
-
-  try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
-  } catch (e) {
-    console.warn(`  [warn] json parse error: ${path.relative(ROOT, filePath)}: ${e.message}`);
-    return fallback;
+    throw new Error(`${path.relative(ROOT, filePath)}: ${e.message}`);
   }
 }
 
@@ -189,8 +174,7 @@ function transform(content) {
   let result = content.replace(partialRe, (match, name, attrs) => {
     const partial = partials[name];
     if (partial === undefined) {
-      console.warn(`  [warn] unknown partial: ${name}`);
-      return match;
+      throw new Error(`unknown partial: ${name}`);
     }
     // active=KEY のKEYはハイフンも許可(mikan-calcなど)
     const activeMatch = attrs.match(/active=([\w-]+)/);
@@ -218,20 +202,21 @@ function transform(content) {
 }
 
 /**
- * 1ファイルに対して変換を実行。
+ * 全対象の変換が成功するまで書き込みを保留する。
  */
+const pendingFiles = [];
+
 function processFile(filePath) {
   if (!fs.existsSync(filePath)) {
     console.warn(`  [skip] not found: ${path.relative(ROOT, filePath)}`);
     return;
   }
-  const before = fs.readFileSync(filePath, "utf8");
-  const after = transform(before);
-  if (before !== after) {
-    fs.writeFileSync(filePath, after, "utf8");
-    console.log(`  updated: ${path.relative(ROOT, filePath)}`);
-  } else {
-    console.log(`  no change: ${path.relative(ROOT, filePath)}`);
+  try {
+    const before = fs.readFileSync(filePath, "utf8");
+    const after = transform(before);
+    pendingFiles.push({ filePath, before, after });
+  } catch (e) {
+    throw new Error(`${path.relative(ROOT, filePath)}: ${e.message}`);
   }
 }
 
@@ -261,16 +246,28 @@ console.log(`partials loaded: ${Object.keys(partials).join(", ")}`);
 console.log(`sites loaded: ${sites.length} entries`);
 console.log(`labs loaded: ${labs.length} entries`);
 
-for (const target of targets) {
-  processDir(target);
-}
-
-// 引数なし(=apps/全体処理)の時だけ、EXTRA_FILES も処理する。
-// 個別ディレクトリ指定時は範囲外扱い。
-if (!arg) {
-  for (const rel of EXTRA_FILES) {
-    processFile(path.join(ROOT, rel));
+try {
+  for (const target of targets) {
+    processDir(target);
   }
-}
 
-console.log("done.");
+  // 個別ディレクトリ指定時は、404などの追加ファイルを処理しない。
+  if (!arg) {
+    for (const rel of EXTRA_FILES) {
+      processFile(path.join(ROOT, rel));
+    }
+  }
+
+  for (const { filePath, before, after } of pendingFiles) {
+    if (before !== after) {
+      fs.writeFileSync(filePath, after, "utf8");
+      console.log(`  updated: ${path.relative(ROOT, filePath)}`);
+    } else {
+      console.log(`  no change: ${path.relative(ROOT, filePath)}`);
+    }
+  }
+  console.log("done.");
+} catch (e) {
+  console.error(`[error] ${e.message}`);
+  process.exitCode = 1;
+}
