@@ -116,7 +116,7 @@ function validateEntry(labelPrefix, index, site, allowedCategories, routeOptions
     fail(`${label}.added は YYYY-MM-DD 形式の文字列か null である必要があります`);
   }
 
-  if (site.wip && site.url !== "#" && !site.url.startsWith("/")) {
+  if (site.wip && typeof site.url === "string" && site.url !== "#" && !site.url.startsWith("/")) {
     fail(`${label} は wip=true のとき url を "#" または "/" で始まる内部パスにしてください`);
   }
 
@@ -189,7 +189,7 @@ const labsCount = validateSitesFile({
   routeOptions: {
     baseDir: LABS_DIR,
     navPartial: "labsNav",
-    footerPartial: null,
+    footerPartial: "labsFooter",
   },
   required: true,
 });
