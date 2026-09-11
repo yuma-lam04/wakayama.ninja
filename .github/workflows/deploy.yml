@@ -13,11 +13,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build partials
-        run: node tools/build-partials.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
 
-      - name: Build sitemap
-        run: node tools/build-sitemap.js
+      - name: Verify committed sources
+        run: npm run verify
 
       - name: Setup SSH
         run: |
