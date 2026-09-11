@@ -236,7 +236,8 @@ function processDir(dir) {
 }
 
 // エントリポイント
-const arg = process.argv[2];
+const check = process.argv.includes("--check");
+const arg = process.argv.slice(2).find((value) => value !== "--check");
 const targets = arg
   ? [path.resolve(ROOT, arg)]
   : [APPS_DIR, LABS_DIR].filter((dir) => fs.existsSync(dir));
@@ -259,6 +260,14 @@ try {
   }
 
   for (const { filePath, before, after } of pendingFiles) {
+    if (check) {
+      // Gitの改行変換だけでは生成漏れとせず、ファイル自体は変更しない。
+      if (before.replace(/\r\n/g, "\n") !== after.replace(/\r\n/g, "\n")) {
+        console.error(`[error] ${path.relative(ROOT, filePath)} の生成結果が古いです。npm run generate を実行してください。`);
+        process.exitCode = 1;
+      }
+      continue;
+    }
     if (before !== after) {
       fs.writeFileSync(filePath, after, "utf8");
       console.log(`  updated: ${path.relative(ROOT, filePath)}`);
@@ -266,7 +275,7 @@ try {
       console.log(`  no change: ${path.relative(ROOT, filePath)}`);
     }
   }
-  console.log("done.");
+  if (!process.exitCode) console.log(check ? "ok: partials are up to date" : "done.");
 } catch (e) {
   console.error(`[error] ${e.message}`);
   process.exitCode = 1;

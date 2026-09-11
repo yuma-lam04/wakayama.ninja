@@ -71,12 +71,29 @@ function renderSitemap(entries) {
   ].join("\n");
 }
 
+const check = process.argv.includes("--check");
+
+function saveSitemap(filePath, entries) {
+  const content = renderSitemap(entries);
+  if (check) {
+    const before = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
+    // WindowsのチェックアウトでもLF/CRLFの差だけでは失敗させない。
+    if (before === null || before.replace(/\r\n/g, "\n") !== content) {
+      console.error(`[error] ${path.relative(ROOT, filePath)} が未生成または古いです。npm run generate を実行してください。`);
+      process.exitCode = 1;
+    } else {
+      console.log(`ok: ${path.relative(ROOT, filePath)} is up to date`);
+    }
+    return;
+  }
+  fs.writeFileSync(filePath, content, "utf8");
+  console.log(`build-sitemap: wrote ${path.relative(ROOT, filePath)} (${entries.length} urls)`);
+}
+
 const appEntries = buildEntries(loadSites(), SITE_ORIGIN, "/");
-fs.writeFileSync(SITEMAP_PATH, renderSitemap(appEntries), "utf8");
-console.log(`build-sitemap: wrote ${path.relative(ROOT, SITEMAP_PATH)} (${appEntries.length} urls)`);
+saveSitemap(SITEMAP_PATH, appEntries);
 
 if (fs.existsSync(LABS_JSON)) {
   const labsEntries = buildEntries(loadLabs(), LABS_ORIGIN, "/");
-  fs.writeFileSync(LABS_SITEMAP_PATH, renderSitemap(labsEntries), "utf8");
-  console.log(`build-sitemap: wrote ${path.relative(ROOT, LABS_SITEMAP_PATH)} (${labsEntries.length} urls)`);
+  saveSitemap(LABS_SITEMAP_PATH, labsEntries);
 }
