@@ -313,7 +313,7 @@ function render() {
   });
 }
 
-function step() {
+function advanceStep() {
   const scenario = getScenario();
   if (state.tick >= scenario.maxCycle) {
     pause();
@@ -321,6 +321,10 @@ function step() {
   }
   state.tick += 1;
   render();
+}
+
+function step() {
+  advanceStep();
 }
 
 function reset() {
@@ -336,15 +340,7 @@ function play() {
   }
 
   els.playButton.textContent = "停止";
-  state.timer = window.setInterval(() => {
-    const scenario = getScenario();
-    if (state.tick >= scenario.maxCycle) {
-      pause();
-      return;
-    }
-    state.tick += 1;
-    render();
-  }, 760);
+  state.timer = window.setInterval(advanceStep, 760);
 }
 
 function pause() {
