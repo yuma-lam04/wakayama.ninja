@@ -249,7 +249,7 @@ function render() {
   });
 }
 
-function step() {
+function advanceStep() {
   const addresses = getCurrentSequence().addresses;
   if (state.stepIndex >= addresses.length - 1) {
     pause();
@@ -257,6 +257,10 @@ function step() {
   }
   state.stepIndex += 1;
   render();
+}
+
+function step() {
+  advanceStep();
 }
 
 function reset() {
@@ -272,15 +276,7 @@ function play() {
   }
 
   els.playButton.textContent = "停止";
-  state.timer = window.setInterval(() => {
-    const addresses = getCurrentSequence().addresses;
-    if (state.stepIndex >= addresses.length - 1) {
-      pause();
-      return;
-    }
-    state.stepIndex += 1;
-    render();
-  }, 760);
+  state.timer = window.setInterval(advanceStep, 760);
 }
 
 function pause() {
