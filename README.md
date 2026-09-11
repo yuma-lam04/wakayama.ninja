@@ -79,7 +79,11 @@ node tools/build-partials.js
 node tools/build-sitemap.js
 ```
 
-まとめて実行する場合は `npm run verify`(`validate:sites` → `check:js` → `build:partials` → `build:sitemap` の順で実行)を使います。
+HTML・sitemapを更新する場合は `npm run generate` を実行し、生成結果もコミットします。
+
+`npm run verify` は `validate:sites` → `check:js` → `check:generated` の順で検証し、ファイルを書き換えません。partial・カード・sitemapの生成漏れがあると失敗します。表示された対象を確認し、`npm run generate` で更新してから再検証してください。
+
+生成結果だけを確認する場合は `npm run check:generated` を使います。個別ページは `node tools/build-partials.js --check apps/kenmindo` でも確認できます。LF/CRLFの差だけでは生成漏れと判定しません。
 
 Cloudflareへ送る配信ツリーを生成する場合は次を使います。
 
@@ -91,6 +95,8 @@ npm run build:deploy
 ```
 
 `dist/main/` には `apps/` と `shared/`、`dist/labs/` には `labs/` と `shared/` が入ります。`dist/` は生成物なのでGit管理しません。Cloudflareの無料枠を超えるファイル数や25 MiB超のファイルがある場合、生成処理は失敗します。
+
+`build:deploy` は先に `verify` を実行し、成功した場合だけ配信ツリーを作り直します。ソースの生成漏れは自動補正しません。Cloudflare・VPSのデプロイも、コミット済みの生成結果を検証してから配信します。
 
 Workers Static Assetsとしてローカル確認する場合は、次のどちらかを実行します。
 
