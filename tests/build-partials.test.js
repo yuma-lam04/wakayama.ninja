@@ -105,7 +105,7 @@ test("本体・labsトップのカードをアイコンなしの文字一覧と�
   for (const file of ["apps/index.html", "labs/index.html"]) {
     const html = app.read(file);
     assert.doesNotMatch(html, /class="card-icon"/);
-    assert.match(html, /<p class="card-meta"><span class="card-meta-chip/);
+    assert.match(html, /<div class="card-heading">[\s\S]*?<p class="card-meta">/);
   }
 });
 
