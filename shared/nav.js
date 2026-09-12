@@ -20,10 +20,33 @@
     overlay.dataset.navBound = "true";
 
     toggle.setAttribute("aria-expanded", "false");
+    var navScrollPosition = null;
+    var savedBodyTop = "";
+
+    function lockNavScroll() {
+      if (navScrollPosition !== null) return;
+
+      navScrollPosition = window.scrollY || window.pageYOffset || 0;
+      savedBodyTop = document.body.style.top;
+      document.body.style.top = "-" + navScrollPosition + "px";
+      document.body.classList.add("nav-open");
+    }
+
+    function unlockNavScroll() {
+      if (navScrollPosition === null) return;
+
+      var scrollPosition = navScrollPosition;
+      navScrollPosition = null;
+      document.body.classList.remove("nav-open");
+      document.body.style.top = savedBodyTop;
+      savedBodyTop = "";
+      window.scrollTo(0, scrollPosition);
+    }
 
     function closeNav() {
       if (nav) nav.classList.remove("is-open");
       overlay.classList.remove("is-open");
+      unlockNavScroll();
       toggle.classList.remove("is-hidden");
       toggle.setAttribute("aria-expanded", "false");
       toggle.focus();
@@ -32,6 +55,7 @@
     function openNav() {
       if (nav) nav.classList.add("is-open");
       overlay.classList.add("is-open");
+      lockNavScroll();
       toggle.classList.add("is-hidden");
       toggle.setAttribute("aria-expanded", "true");
       if (close) close.focus();

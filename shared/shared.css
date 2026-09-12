@@ -106,6 +106,14 @@ body.modal-open {
   overflow: hidden;
 }
 
+/* メニュー表示中は本文を固定し、nav.js が開く直前の位置をtopに保持する。 */
+body.nav-open {
+  position: fixed;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* ========== Shared Layout ========== */
 
 .site-header {
