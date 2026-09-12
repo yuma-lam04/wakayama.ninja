@@ -44,7 +44,7 @@
 }
 
 .search-input:focus {
-  outline: 2px solid var(--wa-orange-light);
+  outline: 2px solid var(--wa-orange);
   outline-offset: 2px;
 }
 
