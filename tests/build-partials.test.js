@@ -32,6 +32,7 @@ function fixture(t) {
     write(path.join("tools", file), fs.readFileSync(path.join(ROOT, "tools", file)));
   }
   return {
+    read(relative) { return fs.readFileSync(path.join(root, relative), "utf8"); },
     write,
     remove(relative) { fs.unlinkSync(path.join(root, relative)); },
     snapshot() { return htmlFiles.map((file) => fs.readFileSync(path.join(root, file), "utf8")); },
@@ -94,6 +95,18 @@ test("既存の生成内容を維持し、再生成が冪等である", (t) => {
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(app.snapshot(), expected);
   assert.doesNotMatch(second.stdout, /updated:/);
+});
+
+test("本体・labsトップのカードをアイコンなしの文字一覧として生成する", (t) => {
+  const app = fixture(t);
+  const result = app.run();
+  assert.equal(result.status, 0, result.stderr);
+
+  for (const file of ["apps/index.html", "labs/index.html"]) {
+    const html = app.read(file);
+    assert.doesNotMatch(html, /class="card-icon"/);
+    assert.match(html, /<p class="card-meta"><span class="card-meta-chip/);
+  }
 });
 
 test("個別指定では対象だけ生成し、対象外の不明partialは処理しない", (t) => {

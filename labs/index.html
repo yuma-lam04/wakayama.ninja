@@ -90,110 +90,98 @@
     <section class="sites" aria-label="実験一覧">
       <!-- LABS:cards -->
       <a href="/pipeline" class="site-card" data-key="pipeline" data-category="hardware" data-tags="パイプライン,ハザード,CPU" data-added="2026-06-29">
-        <span class="card-icon">CPU</span>
         <div class="card-body">
           <h2 class="card-title">CPUパイプライン</h2>
           <p class="card-desc">F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--hardware">ハードウェア</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--hardware">ハードウェア</span></p>
         </div>
       </a>
 
       <a href="/datapath" class="site-card" data-key="datapath" data-category="hardware" data-tags="レジスタ,ALU,データパス" data-added="2026-06-30">
-        <span class="card-icon">ALU</span>
         <div class="card-body">
           <h2 class="card-title">データパス</h2>
           <p class="card-desc">レジスタ、ALU、メモリ、制御信号が1命令の中でどうつながるかを追う可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--hardware">ハードウェア</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--hardware">ハードウェア</span></p>
         </div>
       </a>
 
       <a href="/cache" class="site-card" data-key="cache" data-category="memory" data-tags="キャッシュ,タグ,局所性" data-added="2026-06-29">
-        <span class="card-icon">L1</span>
         <div class="card-body">
           <h2 class="card-title">キャッシュ方式</h2>
           <p class="card-desc">ダイレクトマッピング方式で、タグ、インデックス、オフセット、ヒット/ミスを追う可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></p>
         </div>
       </a>
 
       <a href="/virtual-memory" class="site-card" data-key="virtual-memory" data-category="memory" data-tags="仮想記憶,ページング,TLB" data-added="2026-06-30">
-        <span class="card-icon">VM</span>
         <div class="card-body">
           <h2 class="card-title">仮想記憶</h2>
           <p class="card-desc">仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--memory">記憶</span></p>
         </div>
       </a>
 
       <a href="/tree" class="site-card" data-key="tree" data-category="data-structure" data-tags="木構造,探索,走査,ヒープ" data-added="2026-05-27">
-        <span class="card-icon">TREE</span>
         <div class="card-body">
           <h2 class="card-title">和歌山ツリー</h2>
           <p class="card-desc">木構造の探索、走査、式木、ヒープを動かしながら眺める教材です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--data-structure">データ構造</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--data-structure">データ構造</span></p>
         </div>
       </a>
 
       <a href="/search" class="site-card" data-key="search" data-category="algorithm" data-tags="探索,BFS,DFS,二分探索" data-added="2026-05-25">
-        <span class="card-icon">FIND</span>
         <div class="card-body">
           <h2 class="card-title">和歌山探索</h2>
           <p class="card-desc">線形探索、二分探索、迷路探索、木構造探索を同じ操作感で眺める教材です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></p>
         </div>
       </a>
 
       <a href="/hash-table" class="site-card" data-key="hash-table" data-category="data-structure" data-tags="ハッシュ,衝突,連結リスト" data-added="2026-06-30">
-        <span class="card-icon">HASH</span>
         <div class="card-body">
           <h2 class="card-title">ハッシュテーブル</h2>
           <p class="card-desc">キーからハッシュ値を計算し、衝突をチェーン法と線形探索で処理する流れを見る可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--data-structure">データ構造</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--data-structure">データ構造</span></p>
         </div>
       </a>
 
       <a href="/sort" class="site-card" data-key="sort" data-category="algorithm" data-tags="ソート,アルゴリズム,可視化" data-added="2026-04-24">
-        <span class="card-icon">SORT</span>
         <div class="card-body">
           <h2 class="card-title">和歌山ソート</h2>
           <p class="card-desc">配列が入れ替わっていく様子を、複数のソート手法で見比べる可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></p>
         </div>
       </a>
 
       <a href="/knapsack" class="site-card" data-key="knapsack" data-category="algorithm" data-tags="動的計画法,DP,最適化" data-added="2026-06-30">
-        <span class="card-icon">DP</span>
         <div class="card-body">
           <h2 class="card-title">ナップサック問題</h2>
           <p class="card-desc">容量の上限を守りながら価値を最大にする動的計画法の流れを見る可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></p>
         </div>
       </a>
 
       <a href="/dijkstra" class="site-card" data-key="dijkstra" data-category="algorithm" data-tags="グラフ,最短路,ダイクストラ" data-added="2026-06-30">
-        <span class="card-icon">PATH</span>
         <div class="card-body">
           <h2 class="card-title">ダイクストラ法</h2>
           <p class="card-desc">重み付きグラフで、確定済み集合と仮距離を更新しながら最短路を求める可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></p>
         </div>
       </a>
 
       <a href="/string-matching" class="site-card" data-key="string-matching" data-category="algorithm" data-tags="KMP,BM,文字列" data-added="2026-06-30">
-        <span class="card-icon">TEXT</span>
         <div class="card-body">
           <h2 class="card-title">文字列照合</h2>
           <p class="card-desc">力任せ法、KMP法、BM法で、テキストとパターンの比較回数がどう変わるかを見る可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--algorithm">アルゴリズム</span></p>
         </div>
       </a>
 
       <a href="/scheduling" class="site-card" data-key="scheduling" data-category="os" data-tags="OS,プロセス,スケジューリング" data-added="2026-06-30">
-        <span class="card-icon">RR</span>
         <div class="card-body">
           <h2 class="card-title">プロセススケジューリング</h2>
           <p class="card-desc">FCFS、Round Robin、SRTを同じプロセス列で比較する可視化です。</p>
-          <div class="card-meta"><span class="card-meta-chip card-meta-chip--os">OS</span></div>
+          <p class="card-meta"><span class="card-meta-chip card-meta-chip--os">OS</span></p>
         </div>
       </a>
       <!-- /LABS:cards -->

@@ -546,25 +546,26 @@ body.nav-open {
 .sites {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  border-top: 1px solid var(--wa-gray-light);
   margin-bottom: 3rem;
 }
 
 .site-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  background-color: var(--wa-white);
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 6px;
+  display: block;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--wa-gray-light);
   text-decoration: none;
   color: var(--wa-ink);
-  transition: border-color 0.15s;
+  transition: background-color 0.15s;
 }
 
 .site-card:hover {
-  border-color: var(--wa-orange);
+  background-color: var(--wa-white);
+}
+
+.site-card:focus-visible {
+  outline: 2px solid var(--wa-orange);
+  outline-offset: -2px;
 }
 
 .site-card--wip {
@@ -572,14 +573,7 @@ body.nav-open {
 }
 
 .site-card--wip:hover {
-  border-color: var(--wa-gray-light);
-}
-
-.card-icon {
-  font-size: 1.75rem;
-  line-height: 1;
-  flex-shrink: 0;
-  margin-top: 0.15rem;
+  background-color: transparent;
 }
 
 .card-body {
@@ -587,7 +581,7 @@ body.nav-open {
 }
 
 .card-title {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   margin-bottom: 0.25rem;
   line-height: 1.5;
@@ -612,38 +606,26 @@ body.nav-open {
 }
 
 .card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.6rem;
-  align-items: center;
-  margin-top: 0.8rem;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
 .card-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  padding: 0.1rem 0.55rem;
-  border: 1px solid var(--wa-gray-light);
-  border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: inherit;
   font-weight: 700;
   color: var(--wa-ink-light);
-  background-color: var(--wa-bg);
 }
 
 .card-meta-chip--joke {
-  background: var(--wa-orange-pale);
   color: var(--wa-orange-text);
 }
 
 .card-meta-chip--education {
-  background: var(--wa-green-light);
   color: var(--wa-green-text);
 }
 
 .card-meta-chip--vr {
-  background: var(--wa-sea-light);
   color: var(--wa-sea-text);
 }
 

@@ -87,20 +87,11 @@ function loadRequiredSites(filePath) {
 }
 
 function renderCardMeta(site, getLabel = getCategoryLabel) {
-  const metaParts = [];
   const categoryLabel = getLabel(site.category);
 
-  if (categoryLabel) {
-    metaParts.push(
-      `<span class="card-meta-chip card-meta-chip--${escapeHtml(site.category)}">${escapeHtml(categoryLabel)}</span>`
-    );
-  }
+  if (!categoryLabel) return "";
 
-  if (metaParts.length === 0) {
-    return "";
-  }
-
-  return `          <div class="card-meta">${metaParts.join("")}</div>`;
+  return `          <p class="card-meta"><span class="card-meta-chip card-meta-chip--${escapeHtml(site.category)}">${escapeHtml(categoryLabel)}</span></p>`;
 }
 
 /**
@@ -144,7 +135,6 @@ function renderCard(site, getLabel = getCategoryLabel) {
 
   return [
     `      <a ${hrefAttr} class="${classes.join(" ")}" ${dataAttrs}${disabledAttrs}>`,
-    `        <span class="card-icon">${escapeHtml(site.icon || "")}</span>`,
     `        <div class="card-body">`,
     `          <h2 class="card-title">${escapeHtml(site.title)}${wipBadge}</h2>`,
     `          <p class="card-desc">${escapeHtml(site.description)}</p>`,
