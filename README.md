@@ -52,8 +52,8 @@
 ```text
 wakayama.ninja/
 ├── .github/workflows/
-│   ├── deploy.yml                 # 移行中のVPS本番デプロイ
-│   └── deploy-cloudflare.yml      # 手動実行するCloudflareプレビュー
+│   ├── deploy-cloudflare.yml      # main push／手動実行のCloudflare本番配信
+│   └── deploy.yml                 # 手動実行するVPSロールバック
 ├── _partials/                      # nav/footer/brand の共通HTML
 ├── shared/                         # 共通CSS・JS・画像・404
 ├── tools/                          # partial展開、配信ツリー生成、sitemap、metadata検証
@@ -122,12 +122,15 @@ python -m http.server 8000
 
 ## デプロイ
 
-### Cloudflare Workers
+### Cloudflare Workers（本番配信）
 
 本番配信はCloudflare Workers Static Assetsを使用します。
 
 - `.github/workflows/deploy-cloudflare.yml`: `main` pushまたはActions画面からの手動実行でCloudflareへデプロイ
-- `.github/workflows/deploy.yml`: 移行直後のロールバック用。Actions画面から手動実行した場合だけVPSへデプロイ
+
+### VPS（手動ロールバック）
+
+`.github/workflows/deploy.yml` はActions画面から手動実行した場合だけVPSへデプロイします。Cloudflareの本番配信に問題がある場合のロールバック先として、VPS用Secretsを保持しています。
 
 Cloudflare側は次の順で検証・配信します。
 
