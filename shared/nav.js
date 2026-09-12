@@ -9,11 +9,53 @@
     }
   }
 
+  function getFocusableElements(container) {
+    if (!container || typeof container.querySelectorAll !== "function") return [];
+
+    return Array.prototype.filter.call(
+      container.querySelectorAll(
+        'a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+      ),
+      function (element) {
+        return element.getAttribute("aria-hidden") !== "true";
+      }
+    );
+  }
+
+  function trapFocus(event, container, fallbackTarget) {
+    if (event.key !== "Tab") return;
+
+    var focusable = getFocusableElements(container);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      if (fallbackTarget && typeof fallbackTarget.focus === "function") {
+        fallbackTarget.focus();
+      }
+      return;
+    }
+
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    var activeElement = document.activeElement;
+    var isInside = typeof container.contains === "function" && container.contains(activeElement);
+
+    if (event.shiftKey && (activeElement === first || !isInside)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (activeElement === last || !isInside)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function initGlobalNav() {
     var nav = document.getElementById("globalNav");
     var toggle = document.getElementById("navToggle");
     var overlay = document.getElementById("navOverlay");
     var close = document.getElementById("navClose");
+    var panel = overlay && typeof overlay.querySelector === "function"
+      ? overlay.querySelector(".nav-panel")
+      : null;
 
     if (!toggle || !overlay) return;
     if (overlay.dataset.navBound === "true") return;
@@ -74,9 +116,14 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && overlay.classList.contains("is-open")) {
+      if (!overlay.classList.contains("is-open")) return;
+
+      if (e.key === "Escape") {
         closeNav();
+        return;
       }
+
+      trapFocus(e, panel, close);
     });
   }
 
@@ -140,9 +187,14 @@
       closeButton.addEventListener("click", close);
     }
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && isOpen()) {
+      if (!isOpen()) return;
+
+      if (e.key === "Escape") {
         close();
+        return;
       }
+
+      trapFocus(e, panel, focusTarget);
     });
 
     return { open: open, close: close, isOpen: isOpen };

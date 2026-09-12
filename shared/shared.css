@@ -707,6 +707,8 @@ body.nav-open {
 
 .skip-link:focus-visible {
   transform: translateY(0.5rem) translateX(0.5rem);
+  outline: none;
+  box-shadow: none;
 }
 
 /* キーボード操作時のみ見える控えめなフォーカスリング。
