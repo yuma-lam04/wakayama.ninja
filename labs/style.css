@@ -1,19 +1,7 @@
-.card-meta-chip--hardware {
-  color: var(--wa-orange-text);
-}
-
 .card-meta-chip--algorithm {
   color: var(--wa-sea-text);
 }
 
 .card-meta-chip--data-structure {
   color: var(--wa-green-text);
-}
-
-.card-meta-chip--memory {
-  color: var(--wa-ink);
-}
-
-.card-meta-chip--os {
-  color: var(--wa-gray);
 }

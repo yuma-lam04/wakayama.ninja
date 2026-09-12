@@ -54,7 +54,7 @@ function fixture(t) {
 test("現行の本体・labsとmikan-calcのfooter省略を受け入れる", (t) => {
   const result = fixture(t).run();
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /9 entries validated \(apps\), 12 entries \(labs\)/);
+  assert.match(result.stdout, /9 entries validated \(apps\), 4 entries \(labs\)/);
 });
 
 for (const wip of [true, false]) {
@@ -87,7 +87,7 @@ for (const [wip, url, expected] of [[true, "#", 0], [true, "/panda", 0], [true, 
   });
 }
 
-for (const [relative, partial] of [["apps/panda", "footer"], ["labs/pipeline", "labsFooter"]]) {
+for (const [relative, partial] of [["apps/panda", "footer"], ["labs/tree", "labsFooter"]]) {
   test(`${relative}のfooter欠落を検出する`, (t) => {
     const app = fixture(t);
     app.removeFooter(relative, partial);
