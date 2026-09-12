@@ -1,0 +1,137 @@
+const GENRES = {
+  it: {
+    label: "IT系",
+    type: "DIGITAL SERVICE",
+    places: ["紀州夜更かし", "湯浅信号", "熊野雲上", "南紀記録", "港町演算"],
+    subjects: ["クラウド", "接続", "記録", "演算", "通知"],
+    endings: ["ラボ", "ネットワーク", "基盤室", "サービスデスク", "技術連絡所"],
+    templates: ["{place}{subject}{ending}", "{place}の{subject}{ending}", "{subject}処理 {place}{ending}"],
+    descriptions: [
+      "日々の記録と小さな通知を、静かに預かるための架空サービスです。",
+      "必要な接続だけを、必要な時間だけ扱うことを掲げる架空の技術窓口です。",
+      "まだ名前のない仕事を整えるための、会員制の架空基盤です。",
+    ],
+    guides: ["利用者IDを発行します", "登録後に案内をお送りします", "個別の利用枠を準備します"],
+    flows: ["メールアドレスから開始", "短い入力フォーム", "確認画面つき"],
+    themes: [
+      { accent: "#256A8A", soft: "#E3F2F8", logo: "logo-grid" },
+      { accent: "#40704F", soft: "#E8F0EA", logo: "logo-bars" },
+      { accent: "#5B6475", soft: "#EEF0F4", logo: "logo-grid" },
+    ],
+  },
+  finance: {
+    label: "金融系",
+    type: "MEMBERSHIP DESK",
+    places: ["紀州月見", "白浜深夜", "熊野遠回り", "湯浅小舟", "紀ノ川余白"],
+    subjects: ["積立", "暮らし", "会計", "循環", "手元"],
+    endings: ["会員窓口", "相談室", "記帳会", "積立案内所", "利用者会"],
+    templates: ["{place}{subject}{ending}", "{place}の{subject}{ending}", "{subject}のための{place}{ending}"],
+    descriptions: [
+      "毎月の小さな予定を、少しだけ丁寧に扱うという架空の会員窓口です。",
+      "数字を見る時間を落ち着かせるために作られた、架空の利用者会です。",
+      "遠い予定を近くに置いておくための、会員制の架空相談室です。",
+    ],
+    guides: ["利用者番号を準備します", "登録内容を確認します", "会員向けの案内を発行します"],
+    flows: ["同意してから入力", "確認画面を経由", "利用者番号を発行"],
+    themes: [
+      { accent: "#7A5C33", soft: "#F7F0E5", logo: "logo-seal" },
+      { accent: "#4A6A60", soft: "#EAF1EE", logo: "logo-bars" },
+      { accent: "#6A566E", soft: "#F2EDF3", logo: "logo-seal" },
+    ],
+  },
+  public: {
+    label: "公的機関風",
+    type: "PUBLIC-STYLE OFFICE",
+    places: ["月面紀州", "白浜午前二時", "熊野架空線", "港町未明", "紀ノ川雲上"],
+    subjects: ["利用", "記録", "案内", "連絡", "手続き"],
+    endings: ["運営事務局", "管理機構", "利用者窓口", "手続き室", "案内センター"],
+    templates: ["{place}{subject}{ending}", "{place} {subject}{ending}", "{place}の{subject}{ending}"],
+    descriptions: [
+      "存在しない手続きのために、丁寧な案内だけを用意する架空の事務局です。",
+      "利用者への連絡を、過不足なく届けることを目指す架空の案内窓口です。",
+      "少し不思議な会員手続きを受け付ける、架空の管理機構です。",
+    ],
+    guides: ["利用申請を受け付けます", "受付番号をお渡しします", "確認のご案内を送ります"],
+    flows: ["申請内容を確認", "受付の後に認証", "段階ごとの案内"],
+    themes: [
+      { accent: "#52667B", soft: "#EBEFF3", logo: "logo-seal" },
+      { accent: "#6C6652", soft: "#F2F0E9", logo: "logo-bars" },
+      { accent: "#6D5B5B", soft: "#F4EEEE", logo: "logo-seal" },
+    ],
+  },
+};
+
+const genreKeys = Object.keys(GENRES);
+
+function randomIndex(length) {
+  if (window.crypto?.getRandomValues) {
+    const values = new Uint32Array(1);
+    window.crypto.getRandomValues(values);
+    return values[0] % length;
+  }
+  return Math.floor(Math.random() * length);
+}
+
+function choose(values) {
+  return values[randomIndex(values.length)];
+}
+
+function selectedGenre() {
+  const value = document.querySelector('input[name="genre"]:checked')?.value || "random";
+  return value === "random" ? choose(genreKeys) : value;
+}
+
+function renderTemplate(template, values) {
+  return template.replace(/\{(place|subject|ending)\}/g, (_, key) => values[key]);
+}
+
+function buildService() {
+  const key = selectedGenre();
+  const genre = GENRES[key];
+  const values = {
+    place: choose(genre.places),
+    subject: choose(genre.subjects),
+    ending: choose(genre.endings),
+  };
+
+  return {
+    genre: genre.label,
+    type: genre.type,
+    name: renderTemplate(choose(genre.templates), values),
+    description: choose(genre.descriptions),
+    guide: choose(genre.guides),
+    flow: choose(genre.flows),
+    theme: choose(genre.themes),
+  };
+}
+
+function renderService(service) {
+  const card = document.getElementById("serviceCard");
+  const logo = document.getElementById("serviceLogo");
+  document.getElementById("genreLabel").textContent = service.genre;
+  document.getElementById("serviceType").textContent = service.type;
+  document.getElementById("serviceName").textContent = service.name;
+  document.getElementById("serviceDescription").textContent = service.description;
+  document.getElementById("serviceGuide").textContent = service.guide;
+  document.getElementById("serviceFlow").textContent = service.flow;
+  card.style.setProperty("--service-accent", service.theme.accent);
+  card.style.setProperty("--service-soft", service.theme.soft);
+  logo.className = `service-logo ${service.theme.logo}`;
+  document.getElementById("selectionMessage").hidden = true;
+}
+
+function generateService() {
+  renderService(buildService());
+}
+
+function initAccountarium() {
+  document.getElementById("generateButton")?.addEventListener("click", generateService);
+  document.getElementById("selectButton")?.addEventListener("click", () => {
+    const message = document.getElementById("selectionMessage");
+    message.textContent = "このサービスを選びました。保存と登録は、次の実装で追加します。";
+    message.hidden = false;
+  });
+  generateService();
+}
+
+onReady(initAccountarium);

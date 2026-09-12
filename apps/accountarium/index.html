@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accountarium | wakayama.ninja</title>
+  <meta name="description" content="架空の会員登録先を、ジャンルごとに組み立てるところです。">
+  <meta property="og:title" content="Accountarium">
+  <meta property="og:description" content="架空の会員登録先を、ジャンルごとに組み立てるところです。">
+  <meta property="og:url" content="https://wakayama.ninja/accountarium">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://wakayama.ninja/accountarium">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Accountarium",
+    "description": "架空の会員登録先を、ジャンルごとに組み立てるところです。",
+    "url": "https://wakayama.ninja/accountarium",
+    "applicationCategory": "EntertainmentApplication",
+    "operatingSystem": "Any",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "wakayama.ninja",
+      "url": "https://wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=accountarium -->
+<a class="skip-link" href="#main">本文へスキップ</a>
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
+        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
+        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
+        <li data-key="roulette"><a href="/roulette">みかんルーレット</a></li>
+        <li data-key="tech-zoo"><a href="/tech-zoo">技術観測所</a></li>
+        <li data-key="labs"><a href="https://labs.wakayama.ninja/">labs.wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:nav -->
+
+  <main id="main">
+    <header class="site-header accountarium-header">
+<!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
+<!-- /PARTIAL:brand -->
+      <p class="accountarium-kicker">ACCOUNTARIUM</p>
+      <h1>架空会員登録館</h1>
+      <p class="subtitle">登録してみたくなる架空サービスを、ジャンルごとに組み立てます。</p>
+    </header>
+
+    <section class="accountarium-note" aria-label="このページについて">
+      <p>ここで表示するサービスはすべて架空です。実在する企業・団体・行政機関とは関係ありません。</p>
+    </section>
+
+    <section class="generator" aria-labelledby="generatorHeading">
+      <div class="generator-heading">
+        <div>
+          <p class="section-kicker">GENERATOR</p>
+          <h2 id="generatorHeading">どんな登録先にしますか</h2>
+        </div>
+        <p>ジャンルを選ぶと、名前、見た目、案内文をまとめて組み立てます。</p>
+      </div>
+
+      <fieldset class="genre-picker">
+        <legend>ジャンル</legend>
+        <div class="genre-options">
+          <label class="genre-option">
+            <input type="radio" name="genre" value="random" checked>
+            <span>おまかせ</span>
+          </label>
+          <label class="genre-option">
+            <input type="radio" name="genre" value="it">
+            <span>IT系</span>
+          </label>
+          <label class="genre-option">
+            <input type="radio" name="genre" value="finance">
+            <span>金融系</span>
+          </label>
+          <label class="genre-option">
+            <input type="radio" name="genre" value="public">
+            <span>公的機関風</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button class="btn-primary generate-button" id="generateButton" type="button">新しいサービスを組み立てる</button>
+    </section>
+
+    <section class="service-preview" aria-labelledby="previewHeading" aria-live="polite">
+      <div class="preview-heading">
+        <div>
+          <p class="section-kicker">PREVIEW</p>
+          <h2 id="previewHeading">今回の登録先</h2>
+        </div>
+        <p class="genre-label" id="genreLabel"></p>
+      </div>
+
+      <article class="service-card" id="serviceCard">
+        <div class="service-brand">
+          <div class="service-logo" id="serviceLogo" aria-hidden="true"><span></span></div>
+          <div>
+            <p class="service-type" id="serviceType"></p>
+            <h3 id="serviceName"></h3>
+          </div>
+        </div>
+        <p class="service-description" id="serviceDescription"></p>
+        <dl class="service-details">
+          <div>
+            <dt>ご案内</dt>
+            <dd id="serviceGuide"></dd>
+          </div>
+          <div>
+            <dt>登録の雰囲気</dt>
+            <dd id="serviceFlow"></dd>
+          </div>
+        </dl>
+        <div class="service-card-footer">
+          <p>登録画面と保存は、次の段階で追加します。</p>
+          <button class="btn-secondary select-button" id="selectButton" type="button">このサービスを選ぶ</button>
+        </div>
+        <p class="selection-message" id="selectionMessage" hidden></p>
+      </article>
+    </section>
+
+    <section class="how-it-works" aria-labelledby="howHeading">
+      <h2 id="howHeading">この先の予定</h2>
+      <ol>
+        <li>気に入った架空サービスを選ぶ</li>
+        <li>サービスの見た目を固定し、同じURLで再訪できるようにする</li>
+        <li>メールアドレスと専用パスワードで会員登録する</li>
+      </ol>
+      <p>本物のサービスで使っているパスワードは入力しないでください。</p>
+    </section>
+  </main>
+
+<!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">トップへ</a> / <a href="https://labs.wakayama.ninja/">labsへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
