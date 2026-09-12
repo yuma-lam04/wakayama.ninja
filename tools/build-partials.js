@@ -91,7 +91,7 @@ function renderCardMeta(site, getLabel = getCategoryLabel) {
 
   if (!categoryLabel) return "";
 
-  return `          <p class="card-meta"><span class="card-meta-chip card-meta-chip--${escapeHtml(site.category)}">${escapeHtml(categoryLabel)}</span></p>`;
+  return `            <p class="card-meta">${escapeHtml(categoryLabel)}</p>`;
 }
 
 /**
@@ -136,9 +136,11 @@ function renderCard(site, getLabel = getCategoryLabel) {
   return [
     `      <a ${hrefAttr} class="${classes.join(" ")}" ${dataAttrs}${disabledAttrs}>`,
     `        <div class="card-body">`,
-    `          <h2 class="card-title">${escapeHtml(site.title)}${wipBadge}</h2>`,
-    `          <p class="card-desc">${escapeHtml(site.description)}</p>`,
+    `          <div class="card-heading">`,
+    `            <h2 class="card-title">${escapeHtml(site.title)}${wipBadge}</h2>`,
     metaHtml,
+    `          </div>`,
+    `          <p class="card-desc">${escapeHtml(site.description)}</p>`,
     `        </div>`,
     `      </a>`,
   ].join("\n");
