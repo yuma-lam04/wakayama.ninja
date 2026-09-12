@@ -1,37 +1,19 @@
-.card-icon {
-  display: grid;
-  place-items: center;
-  min-width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 8px;
-  background: var(--wa-orange-pale);
-  color: var(--wa-orange-text);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
 .card-meta-chip--hardware {
-  background: var(--wa-orange-pale);
   color: var(--wa-orange-text);
 }
 
 .card-meta-chip--algorithm {
-  background: var(--wa-sea-light);
   color: var(--wa-sea-text);
 }
 
 .card-meta-chip--data-structure {
-  background: var(--wa-green-light);
   color: var(--wa-green-text);
 }
 
 .card-meta-chip--memory {
-  background: var(--wa-orange-light);
   color: var(--wa-ink);
 }
 
 .card-meta-chip--os {
-  background: var(--wa-bg);
   color: var(--wa-gray);
 }
