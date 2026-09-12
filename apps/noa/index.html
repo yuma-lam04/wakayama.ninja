@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noa | wakayama.ninja</title>
+  <meta name="description" content="Noa は Google Calendar などと連携する個人利用のアシスタントシステムです。">
+  <link rel="canonical" href="https://wakayama.ninja/noa/">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:nav active=noa -->
+<a class="skip-link" href="#main">本文へスキップ</a>
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">トップ</a></li>
+        <li data-key="panda"><a href="/panda">パンダチェッカー</a></li>
+        <li data-key="fortune"><a href="/fortune">今日の和歌山おみくじ</a></li>
+        <li data-key="kenmindo"><a href="/kenmindo">和歌山県民度診断</a></li>
+        <li data-key="mikan-calc"><a href="/mikan-calc">みかん電卓</a></li>
+        <li data-key="citrus-tree"><a href="/citrus-tree">柑橘交配ツリー</a></li>
+        <li data-key="flashcards"><a href="/flashcards">資格単語帳</a></li>
+        <li data-key="waterfall"><a href="/waterfall">那智の滝 VR</a></li>
+        <li data-key="roulette"><a href="/roulette">みかんルーレット</a></li>
+        <li data-key="tech-zoo"><a href="/tech-zoo">技術観測所</a></li>
+        <li data-key="labs"><a href="https://labs.wakayama.ninja/">labs.wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:nav -->
+  <main id="main">
+    <header class="site-header">
+      <!-- PARTIAL:brand -->
+<p class="site-label">wakayama.ninja</p>
+<!-- /PARTIAL:brand -->
+      <h1>Noa</h1>
+      <p class="subtitle">個人利用のアシスタントシステム</p>
+    </header>
+    <div class="noa-content">
+      <section aria-labelledby="noa-about">
+        <h2 id="noa-about" class="section-title">Noaについて</h2>
+        <p>Noa は、日々の予定を扱うための個人利用のアシスタントシステムです。</p>
+      </section>
+      <section aria-labelledby="noa-uses">
+        <h2 id="noa-uses" class="section-title">主な用途</h2>
+        <ul>
+          <li>Google Calendar から予定を取得</li>
+          <li>勤務時間と給与見込みを計算</li>
+          <li>予定や計算結果を Discord へ通知</li>
+        </ul>
+      </section>
+      <p><a class="btn-secondary" href="/noa/privacy/">Privacy Policy</a></p>
+    </div>
+  </main>
+<!-- PARTIAL:footer -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">トップへ</a> / <a href="https://labs.wakayama.ninja/">labsへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:footer -->
+  <script src="/shared/nav.js" defer></script>
+</body>
+</html>

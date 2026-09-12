@@ -1,0 +1,26 @@
+.noa-content {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.noa-content section {
+  padding: 1.25rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+}
+
+.noa-content h2 {
+  margin-bottom: 0.75rem;
+}
+
+.noa-content p,
+.noa-content li {
+  color: var(--wa-ink-light);
+  line-height: 1.8;
+}
+
+.noa-content ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
