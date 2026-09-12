@@ -544,23 +544,25 @@ body.nav-open {
 /* ========== Site Cards ========== */
 
 .sites {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--wa-gray-light);
+  display: grid;
+  gap: 0.75rem;
   margin-bottom: 3rem;
 }
 
 .site-card {
   display: block;
-  padding: 0.75rem;
-  border-bottom: 1px solid var(--wa-gray-light);
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background-color: var(--wa-white);
   text-decoration: none;
   color: var(--wa-ink);
-  transition: background-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
 .site-card:hover {
-  background-color: var(--wa-white);
+  border-color: var(--wa-orange-light);
+  background-color: var(--wa-orange-pale);
 }
 
 .site-card:focus-visible {
@@ -580,10 +582,16 @@ body.nav-open {
   min-width: 0;
 }
 
+.card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .card-title {
   font-size: 1.05rem;
   font-weight: 700;
-  margin-bottom: 0.25rem;
   line-height: 1.5;
 }
 
@@ -600,38 +608,35 @@ body.nav-open {
 }
 
 .card-desc {
+  margin-top: 0.35rem;
   font-size: 0.85rem;
   color: var(--wa-ink-light);
   line-height: 1.7;
 }
 
 .card-meta {
-  margin-top: 0.3rem;
+  margin: 0;
   font-size: 0.72rem;
   line-height: 1.5;
-}
-
-.card-meta-chip {
-  font-size: inherit;
-  font-weight: 700;
-  color: var(--wa-ink-light);
-}
-
-.card-meta-chip--joke {
-  color: var(--wa-orange-text);
-}
-
-.card-meta-chip--education {
-  color: var(--wa-green-text);
-}
-
-.card-meta-chip--vr {
-  color: var(--wa-sea-text);
+  color: var(--wa-gray);
+  white-space: nowrap;
 }
 
 .card-meta-date {
   font-size: 0.72rem;
   color: var(--wa-gray);
+}
+
+@media (max-width: 560px) {
+  .site-card {
+    padding: 1rem;
+  }
+
+  .card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
 }
 
 /* ========== Global Footer ========== */
