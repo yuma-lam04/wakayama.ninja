@@ -698,10 +698,9 @@ body.nav-open {
   box-shadow: none;
 }
 
-/* キーボード操作時のみ見える控えめなフォーカスリング。
-   ブランドのオレンジ背景上でも視認できるよう、濃い海色に白い縁取りを添える。 */
+/* キーボード操作時のフォーカスリング。通常背景ではブランドのオレンジを使う。 */
 :focus-visible {
-  outline: 2px solid var(--wa-sea);
+  outline: 2px solid var(--wa-orange);
   outline-offset: 2px;
 }
 
@@ -711,13 +710,11 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--wa-sea);
+  outline: 2px solid var(--wa-orange);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65);
 }
 
-/* オレンジ面（フッターや主ボタン）の上では海色リングのコントラストが
-   不足するため、墨色に上書きする（オレンジ上で 8.1:1）。 */
+/* オレンジ面ではオレンジの枠が埋もれるため、墨色に上書きする。 */
 .global-footer :focus-visible,
 .btn-primary:focus-visible {
   outline-color: var(--wa-ink);

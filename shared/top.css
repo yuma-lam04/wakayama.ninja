@@ -35,10 +35,9 @@
   font-size: 0.9rem;
 }
 
-.site-filter-select:focus {
-  outline: 2px solid var(--wa-orange-light);
+.site-filter-select:focus-visible {
+  outline: 2px solid var(--wa-orange);
   outline-offset: 2px;
-  border-color: var(--wa-orange);
 }
 
 @media (max-width: 560px) {

@@ -208,9 +208,8 @@ main {
 }
 
 .item-row input:focus {
-  outline: 2px solid var(--wa-orange-light);
+  outline: 2px solid var(--wa-orange);
   outline-offset: 1px;
-  border-color: var(--wa-orange);
 }
 
 .ratio-input {
@@ -322,7 +321,7 @@ main {
 }
 
 .color-wheel:focus-visible {
-  outline: 2px solid var(--wa-ink);
+  outline: 2px solid var(--wa-orange);
   outline-offset: 2px;
 }
 
