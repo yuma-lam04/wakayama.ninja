@@ -169,25 +169,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--wa-gray-light);
+  background-color: var(--wa-gray);
   transform: translateX(-50%);
   border: 2px solid var(--wa-bg);
-}
-
-.tl-dot.dot-birth {
-  background-color: var(--wa-green);
-}
-
-.tl-dot.dot-arrival {
-  background-color: var(--wa-sea);
-}
-
-.tl-dot.dot-departure {
-  background-color: var(--wa-orange);
-}
-
-.tl-dot.dot-death {
-  background-color: var(--wa-ink-light);
 }
 
 .tl-year {
@@ -212,31 +196,16 @@
 .tl-tag {
   display: inline-block;
   font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--wa-ink-light);
+  background-color: var(--wa-white);
+  border: 1px solid var(--wa-gray-light);
   padding: 0.1rem 0.4rem;
   border-radius: 3px;
   margin-right: 0.25rem;
   margin-top: 0.25rem;
 }
 
-.tag-male {
-  background-color: var(--wa-sea-light);
-  color: var(--wa-sea-text);
-}
-
-.tag-female {
-  background-color: var(--wa-orange-pale);
-  color: var(--wa-orange-text);
-}
-
-.tag-status {
-  background-color: var(--wa-green-light);
-  color: var(--wa-green-text);
-}
-
-.tag-passed {
-  background-color: #F3F4F6;
-  color: var(--wa-gray);
-}
 
 /* ========== Trivia ========== */
 
@@ -251,7 +220,6 @@
 .trivia-card {
   background-color: var(--wa-white);
   border: 1px solid var(--wa-gray-light);
-  border-left: 3px solid var(--wa-sea);
   border-radius: 6px;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
