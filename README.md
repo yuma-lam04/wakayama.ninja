@@ -6,8 +6,9 @@
 本体だけは `studybot` 連携用の小さなWorker APIとDurable Objectを併設しています。
 
 - `apps/sites.json`: 本体トップに載る公開サイト（現在9件）
-- `labs/sites.json`: labsトップに載る教材（現在12件）
+- `labs/sites.json`: labsトップに載る教材（現在4件）
 - `archive/quiz/`: 公開対象外の旧FastAPIクイズ
+- `archive/labs/`: 公開対象外へ退避したlabs教材
 
 ## サイト
 
@@ -35,15 +36,7 @@
 | [/sort](https://labs.wakayama.ninja/sort) | 和歌山ソート | 複数のソート手法で配列の入れ替わりを見比べる可視化 |
 | [/search](https://labs.wakayama.ninja/search) | 和歌山探索 | 線形探索・二分探索・迷路探索・木構造探索を同じ操作感で眺める教材 |
 | [/tree](https://labs.wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・式木・ヒープを動かして眺める教材 |
-| [/pipeline](https://labs.wakayama.ninja/pipeline) | CPUパイプライン | F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める可視化 |
-| [/datapath](https://labs.wakayama.ninja/datapath) | データパス | レジスタ・ALU・メモリ・制御信号が1命令の中でどうつながるかを追う可視化 |
-| [/cache](https://labs.wakayama.ninja/cache) | キャッシュ方式 | ダイレクトマッピング方式でタグ・インデックス・オフセット・ヒット/ミスを追う可視化 |
-| [/virtual-memory](https://labs.wakayama.ninja/virtual-memory) | 仮想記憶 | 仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る可視化 |
-| [/hash-table](https://labs.wakayama.ninja/hash-table) | ハッシュテーブル | ハッシュ値の計算と、チェーン法・線形探索による衝突処理の流れを見る可視化 |
-| [/knapsack](https://labs.wakayama.ninja/knapsack) | ナップサック問題 | 容量の上限を守りながら価値を最大にする動的計画法の流れを見る可視化 |
 | [/dijkstra](https://labs.wakayama.ninja/dijkstra) | ダイクストラ法 | 重み付きグラフで確定済み集合と仮距離を更新しながら最短路を求める可視化 |
-| [/string-matching](https://labs.wakayama.ninja/string-matching) | 文字列照合 | 力任せ法・KMP法・BM法で比較回数がどう変わるかを見る可視化 |
-| [/scheduling](https://labs.wakayama.ninja/scheduling) | プロセススケジューリング | FCFS・Round Robin・SRTを同じプロセス列で比較する可視化 |
 
 `https://wakayama.ninja/` がトップページです。
 

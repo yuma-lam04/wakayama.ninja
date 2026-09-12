@@ -24,9 +24,6 @@ const CATEGORY_CHANGEFREQ = {
 const LAB_CATEGORY_LABELS = {
   algorithm: "アルゴリズム",
   "data-structure": "データ構造",
-  hardware: "ハードウェア",
-  memory: "記憶",
-  os: "OS",
 };
 
 const ALLOWED_CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));

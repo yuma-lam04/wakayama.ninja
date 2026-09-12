@@ -1,49 +1,5 @@
 [
   {
-    "key": "pipeline",
-    "title": "CPUパイプライン",
-    "icon": "CPU",
-    "description": "F/D/E/W、ハザード、フォワーディング、分岐予測を時間軸で眺める可視化です。",
-    "url": "/pipeline",
-    "category": "hardware",
-    "tags": ["パイプライン", "ハザード", "CPU"],
-    "added": "2026-06-29",
-    "wip": false
-  },
-  {
-    "key": "datapath",
-    "title": "データパス",
-    "icon": "ALU",
-    "description": "レジスタ、ALU、メモリ、制御信号が1命令の中でどうつながるかを追う可視化です。",
-    "url": "/datapath",
-    "category": "hardware",
-    "tags": ["レジスタ", "ALU", "データパス"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
-    "key": "cache",
-    "title": "キャッシュ方式",
-    "icon": "L1",
-    "description": "ダイレクトマッピング方式で、タグ、インデックス、オフセット、ヒット/ミスを追う可視化です。",
-    "url": "/cache",
-    "category": "memory",
-    "tags": ["キャッシュ", "タグ", "局所性"],
-    "added": "2026-06-29",
-    "wip": false
-  },
-  {
-    "key": "virtual-memory",
-    "title": "仮想記憶",
-    "icon": "VM",
-    "description": "仮想アドレスがTLBとページテーブルを通って物理アドレスになる流れを見る可視化です。",
-    "url": "/virtual-memory",
-    "category": "memory",
-    "tags": ["仮想記憶", "ページング", "TLB"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
     "key": "tree",
     "title": "和歌山ツリー",
     "icon": "TREE",
@@ -66,17 +22,6 @@
     "wip": false
   },
   {
-    "key": "hash-table",
-    "title": "ハッシュテーブル",
-    "icon": "HASH",
-    "description": "キーからハッシュ値を計算し、衝突をチェーン法と線形探索で処理する流れを見る可視化です。",
-    "url": "/hash-table",
-    "category": "data-structure",
-    "tags": ["ハッシュ", "衝突", "連結リスト"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
     "key": "sort",
     "title": "和歌山ソート",
     "icon": "SORT",
@@ -88,17 +33,6 @@
     "wip": false
   },
   {
-    "key": "knapsack",
-    "title": "ナップサック問題",
-    "icon": "DP",
-    "description": "容量の上限を守りながら価値を最大にする動的計画法の流れを見る可視化です。",
-    "url": "/knapsack",
-    "category": "algorithm",
-    "tags": ["動的計画法", "DP", "最適化"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
     "key": "dijkstra",
     "title": "ダイクストラ法",
     "icon": "PATH",
@@ -106,28 +40,6 @@
     "url": "/dijkstra",
     "category": "algorithm",
     "tags": ["グラフ", "最短路", "ダイクストラ"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
-    "key": "string-matching",
-    "title": "文字列照合",
-    "icon": "TEXT",
-    "description": "力任せ法、KMP法、BM法で、テキストとパターンの比較回数がどう変わるかを見る可視化です。",
-    "url": "/string-matching",
-    "category": "algorithm",
-    "tags": ["KMP", "BM", "文字列"],
-    "added": "2026-06-30",
-    "wip": false
-  },
-  {
-    "key": "scheduling",
-    "title": "プロセススケジューリング",
-    "icon": "RR",
-    "description": "FCFS、Round Robin、SRTを同じプロセス列で比較する可視化です。",
-    "url": "/scheduling",
-    "category": "os",
-    "tags": ["OS", "プロセス", "スケジューリング"],
     "added": "2026-06-30",
     "wip": false
   }
