@@ -123,6 +123,7 @@ function renderService(service) {
 let currentService;
 let saveRequestId;
 let savedServiceId;
+let turnstileToken;
 
 function generateService() {
   saveRequestId = undefined;
@@ -166,9 +167,32 @@ async function loadSavedService(id) {
   message.hidden = false;
   savedServiceId = id;
   document.getElementById("authPanel").hidden = false;
+  const codeMode = (currentService.registration?.verification || "link") === "code";
+  setupTurnstile(currentService.registration);
+  document.getElementById("codeForm").hidden = !codeMode;
+  document.getElementById("authHeading").textContent = codeMode ? "会員申請" : "会員登録";
   await loadSession();
   const token = new URLSearchParams(window.location.hash.slice(1)).get("confirm");
   if (token) await confirmRegistration(token);
+}
+
+function setupTurnstile(registration) {
+  const container = document.getElementById("turnstileWidget");
+  if (!registration?.captcha || !registration.turnstileSiteKey) return;
+  container.hidden = false;
+  const render = () => window.turnstile.render(container, {
+    sitekey: registration.turnstileSiteKey, size: "flexible", action: "accountarium_signup",
+    callback: (token) => { turnstileToken = token; },
+    "expired-callback": () => { turnstileToken = undefined; },
+  });
+  if (window.turnstile) render();
+  else {
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = render;
+    document.head.append(script);
+  }
 }
 
 function authEndpoint(action) {
@@ -203,10 +227,10 @@ async function loadSession() {
   else showForms();
 }
 
-async function confirmRegistration(token) {
+async function confirmRegistration(token, email) {
   try {
     const result = await authRequest("confirm", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, email }),
     });
     window.history.replaceState(null, "", window.location.pathname);
     showMember(result);
@@ -216,6 +240,12 @@ async function confirmRegistration(token) {
   }
 }
 
+function submitCode(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  confirmRegistration(form.get("code"), form.get("email"));
+}
+
 async function submitSignup(event) {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
@@ -223,7 +253,7 @@ async function submitSignup(event) {
     const result = await authRequest("signup", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        email: form.get("email"), password: form.get("password"), passwordConfirmation: form.get("passwordConfirmation"), agreed: form.get("agreed") === "on",
+        email: form.get("email"), password: form.get("password"), passwordConfirmation: form.get("passwordConfirmation"), agreed: form.get("agreed") === "on", turnstileToken,
       }),
     });
     setAuthStatus(result.message);
@@ -282,6 +312,7 @@ function initAuthControls() {
   document.getElementById("resendButton").addEventListener("click", resendVerification);
   document.getElementById("logoutButton").addEventListener("click", logout);
   document.getElementById("deleteAccountButton").addEventListener("click", deleteAccount);
+  document.getElementById("codeForm").addEventListener("submit", submitCode);
 }
 
 function initAccountarium() {

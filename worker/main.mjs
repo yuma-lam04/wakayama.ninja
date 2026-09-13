@@ -26,6 +26,12 @@ const ACCOUNTARIUM_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const ACCOUNTARIUM_TOKEN_MS = 30 * 60 * 1000;
 const ACCOUNTARIUM_PENDING_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_REGISTRATION = { flow: "basic", verification: "link", captcha: false };
+const REGISTRATION_PATTERNS = {
+  it: [{ flow: "steps", verification: "link", captcha: false }, { flow: "steps", verification: "code", captcha: false }],
+  finance: [{ flow: "review", verification: "link", captcha: false }, { flow: "review", verification: "code", captcha: false }],
+  public: [{ flow: "application", verification: "code", captcha: false }, { flow: "application", verification: "link", captcha: false }],
+};
 
 function jsonResponse(payload, init = {}) {
   const headers = new Headers(init.headers);
@@ -163,6 +169,7 @@ export class AccountariumServiceStore extends DurableObject {
           expires_at INTEGER NOT NULL
         )
       `);
+      this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS verification_attempts (email_hash TEXT PRIMARY KEY, attempts INTEGER NOT NULL)");
     });
   }
 
@@ -243,11 +250,19 @@ export class AccountariumServiceStore extends DurableObject {
        verification_expires_at = NULL WHERE email_hash = ?`,
       account.email_hash,
     );
+    this.ctx.storage.sql.exec("DELETE FROM verification_attempts WHERE email_hash = ?", account.email_hash);
     this.ctx.storage.sql.exec(
       "INSERT INTO sessions (token_hash, email_hash, expires_at) VALUES (?, ?, ?)",
       sessionHash, account.email_hash, sessionExpiresAt,
     );
     return { memberNumber: account.member_number };
+  }
+
+  consumeVerificationAttempt(emailHash) {
+    const rows = this.ctx.storage.sql.exec("SELECT attempts FROM verification_attempts WHERE email_hash = ?", emailHash).toArray();
+    const attempts = rows.length === 0 ? 1 : rows[0].attempts + 1;
+    this.ctx.storage.sql.exec("INSERT INTO verification_attempts (email_hash, attempts) VALUES (?, ?) ON CONFLICT(email_hash) DO UPDATE SET attempts = excluded.attempts", emailHash, attempts);
+    return attempts <= 5;
   }
 
   createSession(emailHash, sessionHash, sessionExpiresAt, now) {
@@ -452,6 +467,7 @@ async function readSmallJson(request) {
 
 async function sendVerificationEmail(env, service, serviceId, email, token) {
   if (!env.RESEND_API_KEY) return false;
+  const isCode = (service.registration || DEFAULT_REGISTRATION).verification === "code";
   const link = `https://wakayama.ninja/accountarium/s/${serviceId}/#confirm=${encodeURIComponent(token)}`;
   const serviceName = escapeHtml(service.name);
   const response = await fetch("https://api.resend.com/emails", {
@@ -465,11 +481,25 @@ async function sendVerificationEmail(env, service, serviceId, email, token) {
     body: JSON.stringify({
       from: `${serviceName} <noreply@accounts.wakayama.ninja>`, to: [email],
       subject: `${service.name} のメールアドレスを確認してください`,
-      html: `<p>${serviceName} への登録を確認します。</p><p><a href="${link}">メールアドレスを確認する</a></p><p>このリンクは30分間、一度だけ使えます。</p>`,
-      text: `${service.name} への登録を確認します。\n${link}\nこのリンクは30分間、一度だけ使えます。`,
+      html: isCode ? `<p>${serviceName} の確認コード: <strong>${token}</strong></p><p>10分間、一度だけ使えます。</p>` : `<p>${serviceName} への登録を確認します。</p><p><a href="${link}">メールアドレスを確認する</a></p><p>30分間、一度だけ使えます。</p>`,
+      text: isCode ? `${service.name} の確認コード: ${token}\n10分間、一度だけ使えます。` : `${service.name} への登録を確認します。\n${link}\n30分間、一度だけ使えます。`,
     }),
   });
   return response.ok;
+}
+
+function verificationValue(service) {
+  return (service.registration || DEFAULT_REGISTRATION).verification === "code" ? String(randomIndex(1000000)).padStart(6, "0") : randomSecret();
+}
+
+async function verifyTurnstile(env, request, token) {
+  if (!env.TURNSTILE_SECRET || typeof token !== "string" || token.length < 1 || token.length > 2048) return false;
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get("CF-Connecting-IP") || undefined }),
+  });
+  const result = response.ok ? await response.json() : null;
+  return result?.success === true && result.action === "accountarium_signup" && result.hostname === "wakayama.ninja";
 }
 
 function isAccountariumText(value, maxLength) {
@@ -498,6 +528,22 @@ function createAccountariumId() {
   const values = new Uint8Array(12);
   crypto.getRandomValues(values);
   return Array.from(values, (value) => ACCOUNTARIUM_ALPHABET[value % ACCOUNTARIUM_ALPHABET.length]).join("");
+}
+
+function randomIndex(length) {
+  const value = new Uint32Array(1);
+  crypto.getRandomValues(value);
+  return value[0] % length;
+}
+
+function chooseRegistration(genre, env) {
+  const patterns = REGISTRATION_PATTERNS[genre] || [DEFAULT_REGISTRATION];
+  const selected = { ...patterns[randomIndex(patterns.length)] };
+  if (env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && randomIndex(3) === 0) {
+    selected.captcha = true;
+    selected.turnstileSiteKey = env.TURNSTILE_SITE_KEY;
+  }
+  return selected;
 }
 
 async function clientKey(request) {
@@ -557,7 +603,10 @@ async function handleAccountariumApi(request, env) {
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const id = createAccountariumId();
-    const savedService = { id, createdAt: new Date().toISOString(), templateVersion: 1, ...service };
+    const savedService = {
+      id, createdAt: new Date().toISOString(), templateVersion: 2, ...service,
+      registration: chooseRegistration(service.genre, env),
+    };
     const created = await env.ACCOUNTARIUM_SERVICE_STORE
       .getByName(id)
       .createService(JSON.stringify(savedService), savedService.createdAt);
@@ -610,12 +659,16 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
 
   if (action === "confirm" && request.method === "POST") {
     const body = await readSmallJson(request);
-    if (!body || typeof body.token !== "string" || body.token.length < 32 || body.token.length > 128) {
+    const codeMode = (service.registration || DEFAULT_REGISTRATION).verification === "code";
+    if (!body || typeof body.token !== "string" || (codeMode ? !/^\d{6}$/.test(body.token) : body.token.length < 32 || body.token.length > 128)) {
       return accountariumJson({ error: "invalid confirmation" }, { status: 400 });
     }
+    const verificationHash = await sha256(body.token);
+    const codeEmail = codeMode ? normalizeEmail(body.email) : null;
+    if (codeMode && (!codeEmail || !(await serviceStore.consumeVerificationAttempt(await sha256(codeEmail))))) return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
     const sessionToken = randomSecret();
     const expiresAt = now + ACCOUNTARIUM_SESSION_MS;
-    const confirmed = await serviceStore.confirmVerification(await sha256(body.token), await sha256(sessionToken), expiresAt, now);
+    const confirmed = await serviceStore.confirmVerification(verificationHash, await sha256(sessionToken), expiresAt, now);
     if (!confirmed) return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
     return accountariumJson({ signedIn: true, memberNumber: confirmed.memberNumber }, {
       headers: { "set-cookie": sessionCookie(serviceId, sessionToken, expiresAt) },
@@ -637,12 +690,15 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
     if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("signup", now, 5, 10 * 60 * 1000))) {
       return accountariumJson({ error: "try again later" }, { status: 429 });
     }
+    if ((service.registration || DEFAULT_REGISTRATION).captcha && !(await verifyTurnstile(env, request, body.turnstileToken))) {
+      return accountariumJson({ error: "verification is required" }, { status: 400 });
+    }
     const salt = randomSecret(16);
-    const verificationToken = randomSecret();
+    const verificationToken = verificationValue(service);
     const started = await serviceStore.beginSignup({
       email, emailHash, passwordSalt: salt, passwordHash: await passwordHash(body.password, salt),
       memberNumber: `AC-${randomSecret(8).toUpperCase()}`, verificationHash: await sha256(verificationToken),
-      verificationExpiresAt: now + ACCOUNTARIUM_TOKEN_MS, now,
+      verificationExpiresAt: now + (service.registration?.verification === "code" ? 10 * 60 * 1000 : ACCOUNTARIUM_TOKEN_MS), now,
     });
     if (started.created && !(await sendVerificationEmail(env, service, serviceId, email, verificationToken))) {
       return accountariumJson({ error: "verification email is unavailable" }, { status: 503 });
@@ -654,8 +710,8 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
     if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("resend", now, 5, 10 * 60 * 1000))) {
       return accountariumJson({ error: "try again later" }, { status: 429 });
     }
-    const verificationToken = randomSecret();
-    const result = await serviceStore.renewVerification(emailHash, await sha256(verificationToken), now + ACCOUNTARIUM_TOKEN_MS, now);
+    const verificationToken = verificationValue(service);
+    const result = await serviceStore.renewVerification(emailHash, await sha256(verificationToken), now + (service.registration?.verification === "code" ? 10 * 60 * 1000 : ACCOUNTARIUM_TOKEN_MS), now);
     if (result?.email && !(await sendVerificationEmail(env, service, serviceId, result.email, verificationToken))) {
       return accountariumJson({ error: "verification email is unavailable" }, { status: 503 });
     }
