@@ -122,6 +122,7 @@ function renderService(service) {
 
 let currentService;
 let saveRequestId;
+let savedServiceId;
 
 function generateService() {
   saveRequestId = undefined;
@@ -163,9 +164,128 @@ async function loadSavedService(id) {
   const message = document.getElementById("selectionMessage");
   message.textContent = "このサービスは保存されています。会員登録は次の段階で追加します。";
   message.hidden = false;
+  savedServiceId = id;
+  document.getElementById("authPanel").hidden = false;
+  await loadSession();
+  const token = new URLSearchParams(window.location.hash.slice(1)).get("confirm");
+  if (token) await confirmRegistration(token);
+}
+
+function authEndpoint(action) {
+  return `/api/accountarium/services/${savedServiceId}/${action}`;
+}
+
+function setAuthStatus(message) {
+  document.getElementById("authStatus").textContent = message;
+}
+
+async function authRequest(action, options = {}) {
+  const response = await fetch(authEndpoint(action), { credentials: "same-origin", ...options });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "処理できませんでした。");
+  return result;
+}
+
+function showMember(session) {
+  document.getElementById("authForms").hidden = true;
+  document.getElementById("memberPanel").hidden = false;
+  document.getElementById("memberNumber").textContent = session.memberNumber;
+}
+
+function showForms() {
+  document.getElementById("authForms").hidden = false;
+  document.getElementById("memberPanel").hidden = true;
+}
+
+async function loadSession() {
+  const session = await authRequest("session");
+  if (session.signedIn) showMember(session);
+  else showForms();
+}
+
+async function confirmRegistration(token) {
+  try {
+    const result = await authRequest("confirm", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
+    });
+    window.history.replaceState(null, "", window.location.pathname);
+    showMember(result);
+    setAuthStatus("メールアドレスを確認し、登録が完了しました。");
+  } catch (error) {
+    setAuthStatus(error instanceof Error ? error.message : "確認できませんでした。");
+  }
+}
+
+async function submitSignup(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    const result = await authRequest("signup", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: form.get("email"), password: form.get("password"), passwordConfirmation: form.get("passwordConfirmation"), agreed: form.get("agreed") === "on",
+      }),
+    });
+    setAuthStatus(result.message);
+  } catch (error) {
+    setAuthStatus(error instanceof Error ? error.message : "登録を開始できませんでした。");
+  }
+}
+
+async function submitLogin(event) {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    const result = await authRequest("login", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+    });
+    showMember(result);
+    setAuthStatus("ログインしました。");
+  } catch (error) {
+    setAuthStatus(error instanceof Error ? "メールアドレスまたはパスワードを確認してください。" : "ログインできませんでした。");
+  }
+}
+
+async function resendVerification() {
+  const email = new FormData(document.getElementById("loginForm")).get("email");
+  try {
+    const result = await authRequest("resend", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }),
+    });
+    setAuthStatus(result.message);
+  } catch (error) {
+    setAuthStatus(error instanceof Error ? error.message : "再送できませんでした。");
+  }
+}
+
+async function logout() {
+  await authRequest("logout", { method: "POST" });
+  showForms();
+  setAuthStatus("ログアウトしました。");
+}
+
+async function deleteAccount() {
+  if (!window.confirm("このサービスでの登録情報を削除します。続けますか？")) return;
+  try {
+    await authRequest("account", { method: "DELETE" });
+    showForms();
+    setAuthStatus("このサービスから退会しました。");
+  } catch (error) {
+    setAuthStatus(error instanceof Error ? error.message : "退会できませんでした。");
+  }
+}
+
+function initAuthControls() {
+  document.getElementById("signupForm").addEventListener("submit", submitSignup);
+  document.getElementById("loginForm").addEventListener("submit", submitLogin);
+  document.getElementById("resendButton").addEventListener("click", resendVerification);
+  document.getElementById("logoutButton").addEventListener("click", logout);
+  document.getElementById("deleteAccountButton").addEventListener("click", deleteAccount);
 }
 
 function initAccountarium() {
+  initAuthControls();
   document.getElementById("generateButton")?.addEventListener("click", generateService);
   document.getElementById("selectButton")?.addEventListener("click", saveService);
   const savedRoute = /^\/accountarium\/s\/([abcdefghjkmnpqrstuvwxyz23456789]{12})\/?$/.exec(window.location.pathname);

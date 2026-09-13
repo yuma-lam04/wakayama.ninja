@@ -322,6 +322,84 @@ main {
   font-weight: 700;
 }
 
+.accountarium-auth {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--wa-gray-light);
+  background: var(--wa-white);
+}
+
+.auth-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.auth-forms form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.auth-forms h3,
+#memberPanel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.auth-forms label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--wa-ink-light);
+  font-size: 0.86rem;
+}
+
+.auth-forms input {
+  min-width: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid var(--wa-gray);
+  border-radius: 4px;
+  color: var(--wa-ink);
+  font: inherit;
+}
+
+.auth-forms .auth-consent {
+  display: flex;
+  align-items: start;
+}
+
+.auth-consent input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0.2rem 0.45rem 0 0;
+}
+
+.text-button {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--wa-orange-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#memberPanel {
+  margin-top: 1.25rem;
+}
+
+.auth-notice {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--wa-gray-light);
+  color: var(--wa-gray);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
 .how-it-works {
   padding: 1.5rem;
 }
@@ -352,7 +430,8 @@ main {
   }
 
   .generator,
-  .how-it-works {
+  .how-it-works,
+  .accountarium-auth {
     padding: 1.1rem;
   }
 
@@ -370,6 +449,10 @@ main {
 
   .genre-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .auth-forms {
+    grid-template-columns: 1fr;
   }
 
   .service-brand,
