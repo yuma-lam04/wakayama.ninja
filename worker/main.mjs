@@ -20,6 +20,12 @@ const ACCOUNTARIUM_THEMES = new Set([
 ]);
 const ACCOUNTARIUM_RATE_LIMIT = { limit: 8, windowMs: 10 * 60 * 1000 };
 const ACCOUNTARIUM_REQUEST_ID_PATTERN = /^[a-z0-9-]{16,64}$/i;
+const ACCOUNTARIUM_AUTH_PATH = "/api/accountarium/services";
+const ACCOUNTARIUM_PASSWORD_ITERATIONS = 600000;
+const ACCOUNTARIUM_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const ACCOUNTARIUM_TOKEN_MS = 30 * 60 * 1000;
+const ACCOUNTARIUM_PENDING_MS = 7 * 24 * 60 * 60 * 1000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function jsonResponse(payload, init = {}) {
   const headers = new Headers(init.headers);
@@ -136,6 +142,27 @@ export class AccountariumServiceStore extends DurableObject {
           created_at TEXT NOT NULL
         )
       `);
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS accounts (
+          email_hash TEXT PRIMARY KEY,
+          email TEXT NOT NULL,
+          password_salt TEXT NOT NULL,
+          password_hash TEXT NOT NULL,
+          status TEXT NOT NULL,
+          member_number TEXT NOT NULL UNIQUE,
+          verification_hash TEXT,
+          verification_expires_at INTEGER,
+          verification_sent_at INTEGER,
+          created_at INTEGER NOT NULL
+        )
+      `);
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS sessions (
+          token_hash TEXT PRIMARY KEY,
+          email_hash TEXT NOT NULL,
+          expires_at INTEGER NOT NULL
+        )
+      `);
     });
   }
 
@@ -152,6 +179,138 @@ export class AccountariumServiceStore extends DurableObject {
       payload,
       createdAt,
     );
+    return true;
+  }
+
+  cleanExpired(now) {
+    this.ctx.storage.sql.exec("DELETE FROM sessions WHERE expires_at <= ?", now);
+    this.ctx.storage.sql.exec("DELETE FROM accounts WHERE status = 'pending' AND created_at <= ?", now - ACCOUNTARIUM_PENDING_MS);
+  }
+
+  beginSignup(account) {
+    this.cleanExpired(account.now);
+    const rows = this.ctx.storage.sql.exec(
+      "SELECT status FROM accounts WHERE email_hash = ?", account.emailHash,
+    ).toArray();
+    if (rows.length > 0) return { created: false, status: rows[0].status };
+    this.ctx.storage.sql.exec(
+      `INSERT INTO accounts (
+        email_hash, email, password_salt, password_hash, status, member_number,
+        verification_hash, verification_expires_at, verification_sent_at, created_at
+      ) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)`,
+      account.emailHash, account.email, account.passwordSalt, account.passwordHash,
+      account.memberNumber, account.verificationHash, account.verificationExpiresAt,
+      account.now, account.now,
+    );
+    return { created: true, status: "pending", email: account.email };
+  }
+
+  renewVerification(emailHash, verificationHash, verificationExpiresAt, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec(
+      "SELECT email, status, verification_sent_at FROM accounts WHERE email_hash = ?", emailHash,
+    ).toArray();
+    if (rows.length === 0 || rows[0].status !== "pending") return null;
+    if (rows[0].verification_sent_at > now - 60 * 1000) return { retryAfter: 60 };
+    this.ctx.storage.sql.exec(
+      `UPDATE accounts
+       SET verification_hash = ?, verification_expires_at = ?, verification_sent_at = ?
+       WHERE email_hash = ?`,
+      verificationHash, verificationExpiresAt, now, emailHash,
+    );
+    return { email: rows[0].email };
+  }
+
+  getAccount(emailHash, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec(
+      "SELECT email_hash, password_salt, password_hash, status, member_number FROM accounts WHERE email_hash = ?", emailHash,
+    ).toArray();
+    return rows.length === 0 ? null : rows[0];
+  }
+
+  confirmVerification(verificationHash, sessionHash, sessionExpiresAt, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec(
+      `SELECT email_hash, member_number FROM accounts
+       WHERE status = 'pending' AND verification_hash = ? AND verification_expires_at > ?`,
+      verificationHash, now,
+    ).toArray();
+    if (rows.length === 0) return null;
+    const account = rows[0];
+    this.ctx.storage.sql.exec(
+      `UPDATE accounts SET status = 'verified', verification_hash = NULL,
+       verification_expires_at = NULL WHERE email_hash = ?`,
+      account.email_hash,
+    );
+    this.ctx.storage.sql.exec(
+      "INSERT INTO sessions (token_hash, email_hash, expires_at) VALUES (?, ?, ?)",
+      sessionHash, account.email_hash, sessionExpiresAt,
+    );
+    return { memberNumber: account.member_number };
+  }
+
+  createSession(emailHash, sessionHash, sessionExpiresAt, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec(
+      "SELECT member_number FROM accounts WHERE email_hash = ? AND status = 'verified'", emailHash,
+    ).toArray();
+    if (rows.length === 0) return null;
+    this.ctx.storage.sql.exec(
+      "INSERT INTO sessions (token_hash, email_hash, expires_at) VALUES (?, ?, ?)", sessionHash, emailHash, sessionExpiresAt,
+    );
+    return { memberNumber: rows[0].member_number };
+  }
+
+  getSession(sessionHash, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec(
+      `SELECT accounts.member_number FROM sessions JOIN accounts USING(email_hash)
+       WHERE sessions.token_hash = ? AND accounts.status = 'verified'`, sessionHash,
+    ).toArray();
+    return rows.length === 0 ? null : { memberNumber: rows[0].member_number };
+  }
+
+  deleteSession(sessionHash) {
+    this.ctx.storage.sql.exec("DELETE FROM sessions WHERE token_hash = ?", sessionHash);
+  }
+
+  deleteAccount(sessionHash, now) {
+    this.cleanExpired(now);
+    const rows = this.ctx.storage.sql.exec("SELECT email_hash FROM sessions WHERE token_hash = ?", sessionHash).toArray();
+    if (rows.length === 0) return false;
+    this.ctx.storage.sql.exec("DELETE FROM sessions WHERE email_hash = ?", rows[0].email_hash);
+    this.ctx.storage.sql.exec("DELETE FROM accounts WHERE email_hash = ?", rows[0].email_hash);
+    return true;
+  }
+}
+
+export class AccountariumAuthRateLimit extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS attempts (
+          action TEXT PRIMARY KEY,
+          window_started INTEGER NOT NULL,
+          requests INTEGER NOT NULL
+        )
+      `);
+    });
+  }
+
+  consume(action, now, limit, windowMs) {
+    const windowStarted = now - (now % windowMs);
+    const rows = this.ctx.storage.sql.exec("SELECT window_started, requests FROM attempts WHERE action = ?", action).toArray();
+    if (rows.length === 0 || rows[0].window_started !== windowStarted) {
+      this.ctx.storage.sql.exec(
+        `INSERT INTO attempts (action, window_started, requests) VALUES (?, ?, 1)
+         ON CONFLICT(action) DO UPDATE SET window_started = excluded.window_started, requests = excluded.requests`, action, windowStarted,
+      );
+      return true;
+    }
+    if (rows[0].requests >= limit) return false;
+    this.ctx.storage.sql.exec("UPDATE attempts SET requests = requests + 1 WHERE action = ?", action);
     return true;
   }
 }
@@ -207,6 +366,110 @@ function accountariumJson(payload, init = {}) {
     ...init,
     headers: { "cache-control": "no-store", ...init.headers },
   });
+}
+
+function base64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function randomSecret(bytes = 32) {
+  const value = new Uint8Array(bytes);
+  crypto.getRandomValues(value);
+  return base64Url(value);
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return base64Url(new Uint8Array(digest));
+}
+
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const derived = await crypto.subtle.deriveBits({
+    name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: ACCOUNTARIUM_PASSWORD_ITERATIONS,
+  }, key, 256);
+  return base64Url(new Uint8Array(derived));
+}
+
+function secureTextMatch(left, right) {
+  const encoder = new TextEncoder();
+  const leftBytes = encoder.encode(left);
+  const rightBytes = encoder.encode(right);
+  return leftBytes.byteLength === rightBytes.byteLength && crypto.subtle.timingSafeEqual(leftBytes, rightBytes);
+}
+
+function normalizeEmail(value) {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  return email.length <= 254 && EMAIL_PATTERN.test(email) ? email : null;
+}
+
+function validPassword(value) {
+  return typeof value === "string" && value.length >= 12 && value.length <= 128;
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+}
+
+function cookieName(serviceId) {
+  return `accountarium_session_${serviceId}`;
+}
+
+function readCookie(request, name) {
+  const cookies = request.headers.get("cookie") || "";
+  const found = cookies.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith(`${name}=`));
+  return found ? decodeURIComponent(found.slice(name.length + 1)) : null;
+}
+
+function sessionCookie(serviceId, value, expiresAt) {
+  return `${cookieName(serviceId)}=${encodeURIComponent(value)}; Path=/; Max-Age=${Math.floor((expiresAt - Date.now()) / 1000)}; Secure; HttpOnly; SameSite=Strict`;
+}
+
+function clearSessionCookie(serviceId) {
+  return `${cookieName(serviceId)}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict`;
+}
+
+function requiresSameOrigin(request) {
+  const origin = request.headers.get("origin");
+  return origin === new URL(request.url).origin;
+}
+
+async function readSmallJson(request) {
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > ACCOUNTARIUM_MAX_PAYLOAD_BYTES) return null;
+  const body = await request.arrayBuffer();
+  if (body.byteLength > ACCOUNTARIUM_MAX_PAYLOAD_BYTES) return null;
+  try {
+    const value = JSON.parse(new TextDecoder().decode(body));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sendVerificationEmail(env, service, serviceId, email, token) {
+  if (!env.RESEND_API_KEY) return false;
+  const link = `https://wakayama.ninja/accountarium/s/${serviceId}/#confirm=${encodeURIComponent(token)}`;
+  const serviceName = escapeHtml(service.name);
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "content-type": "application/json",
+      "user-agent": "wakayama.ninja-accountarium",
+      "idempotency-key": `accountarium-${serviceId}-${await sha256(token)}`,
+    },
+    body: JSON.stringify({
+      from: `${serviceName} <noreply@accounts.wakayama.ninja>`, to: [email],
+      subject: `${service.name} のメールアドレスを確認してください`,
+      html: `<p>${serviceName} への登録を確認します。</p><p><a href="${link}">メールアドレスを確認する</a></p><p>このリンクは30分間、一度だけ使えます。</p>`,
+      text: `${service.name} への登録を確認します。\n${link}\nこのリンクは30分間、一度だけ使えます。`,
+    }),
+  });
+  return response.ok;
 }
 
 function isAccountariumText(value, maxLength) {
@@ -316,6 +579,108 @@ async function handleAccountariumServicePage(request, env, serviceId) {
   return env.ASSETS.fetch(new Request(assetUrl, request));
 }
 
+async function handleAccountariumAuth(request, env, serviceId, action) {
+  const serviceStore = env.ACCOUNTARIUM_SERVICE_STORE.getByName(serviceId);
+  const storedService = await serviceStore.getService();
+  if (storedService === null) return accountariumJson({ error: "service not found" }, { status: 404 });
+  const service = JSON.parse(storedService);
+  const now = Date.now();
+
+  if (action === "session" && request.method === "GET") {
+    const token = readCookie(request, cookieName(serviceId));
+    if (!token) return accountariumJson({ signedIn: false });
+    const session = await serviceStore.getSession(await sha256(token), now);
+    return accountariumJson(session ? { signedIn: true, memberNumber: session.memberNumber } : { signedIn: false });
+  }
+
+  if (!requiresSameOrigin(request)) return accountariumJson({ error: "invalid origin" }, { status: 403 });
+  if (action === "logout" && request.method === "POST") {
+    const token = readCookie(request, cookieName(serviceId));
+    if (token) await serviceStore.deleteSession(await sha256(token));
+    return accountariumJson({ signedOut: true }, { headers: { "set-cookie": clearSessionCookie(serviceId) } });
+  }
+
+  if (action === "account" && request.method === "DELETE") {
+    const token = readCookie(request, cookieName(serviceId));
+    if (!token || !(await serviceStore.deleteAccount(await sha256(token), now))) {
+      return accountariumJson({ error: "authentication required" }, { status: 401 });
+    }
+    return accountariumJson({ deleted: true }, { headers: { "set-cookie": clearSessionCookie(serviceId) } });
+  }
+
+  if (action === "confirm" && request.method === "POST") {
+    const body = await readSmallJson(request);
+    if (!body || typeof body.token !== "string" || body.token.length < 32 || body.token.length > 128) {
+      return accountariumJson({ error: "invalid confirmation" }, { status: 400 });
+    }
+    const sessionToken = randomSecret();
+    const expiresAt = now + ACCOUNTARIUM_SESSION_MS;
+    const confirmed = await serviceStore.confirmVerification(await sha256(body.token), await sha256(sessionToken), expiresAt, now);
+    if (!confirmed) return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
+    return accountariumJson({ signedIn: true, memberNumber: confirmed.memberNumber }, {
+      headers: { "set-cookie": sessionCookie(serviceId, sessionToken, expiresAt) },
+    });
+  }
+
+  const body = await readSmallJson(request);
+  if (!body) return accountariumJson({ error: "invalid request" }, { status: 400 });
+  const email = normalizeEmail(body.email);
+  if (!email) return accountariumJson({ error: "invalid request" }, { status: 400 });
+  const emailHash = await sha256(email);
+  const emailLimit = env.ACCOUNTARIUM_AUTH_RATE_LIMIT.getByName(`email-${emailHash}`);
+  const ipLimit = env.ACCOUNTARIUM_AUTH_RATE_LIMIT.getByName(`ip-${await clientKey(request)}`);
+
+  if (action === "signup" && request.method === "POST") {
+    if (!validPassword(body.password) || body.password !== body.passwordConfirmation || body.agreed !== true) {
+      return accountariumJson({ error: "invalid request" }, { status: 400 });
+    }
+    if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("signup", now, 5, 10 * 60 * 1000))) {
+      return accountariumJson({ error: "try again later" }, { status: 429 });
+    }
+    const salt = randomSecret(16);
+    const verificationToken = randomSecret();
+    const started = await serviceStore.beginSignup({
+      email, emailHash, passwordSalt: salt, passwordHash: await passwordHash(body.password, salt),
+      memberNumber: `AC-${randomSecret(8).toUpperCase()}`, verificationHash: await sha256(verificationToken),
+      verificationExpiresAt: now + ACCOUNTARIUM_TOKEN_MS, now,
+    });
+    if (started.created && !(await sendVerificationEmail(env, service, serviceId, email, verificationToken))) {
+      return accountariumJson({ error: "verification email is unavailable" }, { status: 503 });
+    }
+    return accountariumJson({ accepted: true, message: "確認メールを送信しました。届かない場合は再送してください。" }, { status: 202 });
+  }
+
+  if (action === "resend" && request.method === "POST") {
+    if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("resend", now, 5, 10 * 60 * 1000))) {
+      return accountariumJson({ error: "try again later" }, { status: 429 });
+    }
+    const verificationToken = randomSecret();
+    const result = await serviceStore.renewVerification(emailHash, await sha256(verificationToken), now + ACCOUNTARIUM_TOKEN_MS, now);
+    if (result?.email && !(await sendVerificationEmail(env, service, serviceId, result.email, verificationToken))) {
+      return accountariumJson({ error: "verification email is unavailable" }, { status: 503 });
+    }
+    return accountariumJson({ accepted: true, message: "確認メールを送信しました。届かない場合は少し待ってから再送してください。" }, { status: 202 });
+  }
+
+  if (action === "login" && request.method === "POST") {
+    if (!validPassword(body.password) || !(await ipLimit.consume("login", now, 10, 10 * 60 * 1000))) {
+      return accountariumJson({ error: "invalid credentials" }, { status: 401 });
+    }
+    const account = await serviceStore.getAccount(emailHash, now);
+    if (!account || account.status !== "verified" || !secureTextMatch(await passwordHash(body.password, account.password_salt), account.password_hash)) {
+      return accountariumJson({ error: "invalid credentials" }, { status: 401 });
+    }
+    const sessionToken = randomSecret();
+    const expiresAt = now + ACCOUNTARIUM_SESSION_MS;
+    const session = await serviceStore.createSession(emailHash, await sha256(sessionToken), expiresAt, now);
+    return accountariumJson({ signedIn: true, memberNumber: session.memberNumber }, {
+      headers: { "set-cookie": sessionCookie(serviceId, sessionToken, expiresAt) },
+    });
+  }
+
+  return accountariumJson({ error: "method not allowed" }, { status: 405 });
+}
+
 async function handleCalendarApi(request, env) {
   const url = new URL(request.url);
   const stub = env.DUCK_CALENDAR_STORE.getByName("public-calendar");
@@ -388,6 +753,8 @@ export default {
     if (pathname === API_PATH) {
       return handleCalendarApi(request, env);
     }
+    const authMatch = /^\/api\/accountarium\/services\/([abcdefghjkmnpqrstuvwxyz23456789]{12})\/(signup|resend|confirm|login|logout|session|account)$/.exec(pathname);
+    if (authMatch) return handleAccountariumAuth(request, env, authMatch[1], authMatch[2]);
     if (pathname === ACCOUNTARIUM_API_PATH || pathname.startsWith(`${ACCOUNTARIUM_API_PATH}/`)) {
       return handleAccountariumApi(request, env);
     }

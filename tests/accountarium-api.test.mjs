@@ -4,15 +4,22 @@ import { webcrypto, timingSafeEqual } from "node:crypto";
 import { test } from "node:test";
 import vm from "node:vm";
 
+const deliveredEmails = [];
 const context = vm.createContext({
-  Headers, Request, Response, URL, TextEncoder, TextDecoder,
+  Headers, Request, Response, URL, TextEncoder, TextDecoder, btoa,
   console: { log() {}, error() {} },
   crypto: {
     subtle: {
       digest: (...args) => webcrypto.subtle.digest(...args),
       timingSafeEqual: (left, right) => timingSafeEqual(Buffer.from(left), Buffer.from(right)),
+      importKey: (...args) => webcrypto.subtle.importKey(...args),
+      deriveBits: (...args) => webcrypto.subtle.deriveBits(...args),
     },
     getRandomValues(values) { return webcrypto.getRandomValues(values); },
+  },
+  fetch: async (_url, options) => {
+    deliveredEmails.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ id: "mail-1" }), { status: 200 });
   },
 });
 const worker = new vm.SourceTextModule(await readFile(new URL("../worker/main.mjs", import.meta.url), "utf8"), { context });
@@ -47,6 +54,7 @@ function storage() {
           saved.set(id, payload);
           return true;
         },
+        beginSignup: (account) => ({ created: true, status: "pending", email: account.email }),
       }; } },
       ACCOUNTARIUM_RATE_LIMIT: { getByName(id) { return {
         consume: (_now, limit) => {
@@ -58,6 +66,7 @@ function storage() {
         getSavedServiceId: (requestId) => idempotency.get(`${id}:${requestId}`) ?? null,
         saveServiceId: (requestId, serviceId) => idempotency.set(`${id}:${requestId}`, serviceId),
       }; } },
+      ACCOUNTARIUM_AUTH_RATE_LIMIT: { getByName() { return { consume: () => true }; } },
       ASSETS: { fetch: async (request) => new Response(request.url) },
     },
   };
@@ -120,4 +129,19 @@ test("保存済みサービスの固定URLはAccountariumの静的画面を返�
   const page = await worker.namespace.default.fetch(new Request(`https://test.invalid/accountarium/s/${id}/`), state.env);
   assert.equal(page.status, 200);
   assert.equal(await page.text(), "https://test.invalid/accountarium/");
+});
+
+test("登録開始は確認メールを送れた場合だけ受理し、URLフラグメント用のリンクを作る", async () => {
+  const state = storage();
+  const created = await create(service(), state);
+  const { id } = await created.json();
+  deliveredEmails.length = 0;
+  const response = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.1" },
+    body: JSON.stringify({ email: "member@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(response.status, 202);
+  assert.equal(deliveredEmails.length, 1);
+  assert.match(deliveredEmails[0].html, /#confirm=/);
 });
