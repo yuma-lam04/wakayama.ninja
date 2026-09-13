@@ -157,6 +157,40 @@
       </article>
     </section>
 
+    <section class="accountarium-auth" id="authPanel" hidden aria-labelledby="authHeading">
+      <div class="preview-heading">
+        <div>
+          <p class="section-kicker">MEMBERSHIP</p>
+          <h2 id="authHeading">会員登録</h2>
+        </div>
+        <p id="authStatus" aria-live="polite"></p>
+      </div>
+      <div class="auth-forms" id="authForms">
+        <form id="signupForm">
+          <h3>はじめて登録する</h3>
+          <label>メールアドレス<input name="email" type="email" autocomplete="username" required></label>
+          <label>パスワード（12〜128文字）<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+          <label>パスワードをもう一度<input name="passwordConfirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+          <label class="auth-consent"><input name="agreed" type="checkbox" required> 架空サービスであること、保存情報、退会方法を確認しました。</label>
+          <button class="btn-primary" type="submit">確認メールを送る</button>
+        </form>
+        <form id="loginForm">
+          <h3>登録済みの方</h3>
+          <label>メールアドレス<input name="email" type="email" autocomplete="username" required></label>
+          <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn-secondary" type="submit">ログイン</button>
+          <button class="text-button" id="resendButton" type="button">確認メールを再送する</button>
+        </form>
+      </div>
+      <section id="memberPanel" hidden>
+        <h3>登録が完了しました</h3>
+        <p>会員番号: <strong id="memberNumber"></strong></p>
+        <button class="btn-secondary" id="logoutButton" type="button">ログアウト</button>
+        <button class="text-button" id="deleteAccountButton" type="button">このサービスから退会する</button>
+      </section>
+      <p class="auth-notice">メールアドレス、パスワードのハッシュ、会員番号、認証・セッション情報を登録とログインのために保存します。確認メールはResend経由で送信します。未認証の登録は7日後に削除され、退会するとこのサービスでの登録情報を削除します。本物のサービスで使っているパスワードは入力しないでください。</p>
+    </section>
+
     <section class="how-it-works" aria-labelledby="howHeading">
       <h2 id="howHeading">この先の予定</h2>
       <ol>

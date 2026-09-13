@@ -28,6 +28,10 @@
       {
         "name": "ACCOUNTARIUM_RATE_LIMIT",
         "class_name": "AccountariumRateLimit"
+      },
+      {
+        "name": "ACCOUNTARIUM_AUTH_RATE_LIMIT",
+        "class_name": "AccountariumAuthRateLimit"
       }
     ]
   },
@@ -39,6 +43,10 @@
     {
       "tag": "accountarium-v1",
       "new_sqlite_classes": ["AccountariumServiceStore", "AccountariumRateLimit"]
+    },
+    {
+      "tag": "accountarium-auth-v1",
+      "new_sqlite_classes": ["AccountariumAuthRateLimit"]
     }
   ],
   "observability": {
