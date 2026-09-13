@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/accountarium/style.css">
 </head>
 <body>
 <!-- PARTIAL:nav active=accountarium -->
@@ -86,7 +86,7 @@
       <p>ここで表示するサービスはすべて架空です。実在する企業・団体・行政機関とは関係ありません。</p>
     </section>
 
-    <section class="generator" aria-labelledby="generatorHeading">
+    <section class="generator" id="generatorSection" aria-labelledby="generatorHeading">
       <div class="generator-heading">
         <div>
           <p class="section-kicker">GENERATOR</p>
@@ -149,8 +149,9 @@
           </div>
         </dl>
         <div class="service-card-footer">
-          <p>登録画面と保存は、次の段階で追加します。</p>
-          <button class="btn-secondary select-button" id="selectButton" type="button">このサービスを選ぶ</button>
+          <p>気に入ったサービスを保存すると、同じURLで再訪できます。</p>
+          <button class="btn-secondary select-button" id="selectButton" type="button">このサービスを保存する</button>
+          <a class="btn-secondary select-button" id="savedServiceLink" href="/accountarium/" hidden>別のサービスを組み立てる</a>
         </div>
         <p class="selection-message" id="selectionMessage" hidden></p>
       </article>
@@ -176,6 +177,6 @@
 </footer>
 <!-- /PARTIAL:footer -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="/accountarium/script.js" defer></script>
 </body>
 </html>
