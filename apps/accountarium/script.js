@@ -95,7 +95,7 @@ function buildService() {
   };
 
   return {
-    genre: genre.label,
+    genre: key,
     type: genre.type,
     name: renderTemplate(choose(genre.templates), values),
     description: choose(genre.descriptions),
@@ -108,7 +108,7 @@ function buildService() {
 function renderService(service) {
   const card = document.getElementById("serviceCard");
   const logo = document.getElementById("serviceLogo");
-  document.getElementById("genreLabel").textContent = service.genre;
+  document.getElementById("genreLabel").textContent = GENRES[service.genre]?.label || "架空サービス";
   document.getElementById("serviceType").textContent = service.type;
   document.getElementById("serviceName").textContent = service.name;
   document.getElementById("serviceDescription").textContent = service.description;
@@ -120,17 +120,63 @@ function renderService(service) {
   document.getElementById("selectionMessage").hidden = true;
 }
 
+let currentService;
+let saveRequestId;
+
 function generateService() {
-  renderService(buildService());
+  saveRequestId = undefined;
+  currentService = buildService();
+  renderService(currentService);
+}
+
+async function saveService() {
+  const button = document.getElementById("selectButton");
+  const message = document.getElementById("selectionMessage");
+  button.disabled = true;
+  message.hidden = false;
+  message.textContent = "サービスを保存しています。";
+
+  try {
+    saveRequestId ||= window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const response = await fetch("/api/accountarium/services", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-accountarium-request-id": saveRequestId },
+      body: JSON.stringify(currentService),
+    });
+    const result = await response.json();
+    if (!response.ok || typeof result.url !== "string") throw new Error(result.error || "保存に失敗しました。");
+    window.location.assign(result.url);
+  } catch (error) {
+    message.textContent = error instanceof Error ? `保存できませんでした: ${error.message}` : "保存できませんでした。";
+    button.disabled = false;
+  }
+}
+
+async function loadSavedService(id) {
+  const response = await fetch(`/api/accountarium/services/${id}`);
+  if (!response.ok) throw new Error("保存済みサービスが見つかりませんでした。");
+  currentService = await response.json();
+  renderService(currentService);
+  document.getElementById("generatorSection").hidden = true;
+  document.getElementById("selectButton").hidden = true;
+  document.getElementById("savedServiceLink").hidden = false;
+  const message = document.getElementById("selectionMessage");
+  message.textContent = "このサービスは保存されています。会員登録は次の段階で追加します。";
+  message.hidden = false;
 }
 
 function initAccountarium() {
   document.getElementById("generateButton")?.addEventListener("click", generateService);
-  document.getElementById("selectButton")?.addEventListener("click", () => {
-    const message = document.getElementById("selectionMessage");
-    message.textContent = "このサービスを選びました。保存と登録は、次の実装で追加します。";
-    message.hidden = false;
-  });
+  document.getElementById("selectButton")?.addEventListener("click", saveService);
+  const savedRoute = /^\/accountarium\/s\/([abcdefghjkmnpqrstuvwxyz23456789]{12})\/?$/.exec(window.location.pathname);
+  if (savedRoute) {
+    loadSavedService(savedRoute[1]).catch((error) => {
+      const message = document.getElementById("selectionMessage");
+      message.textContent = error instanceof Error ? error.message : "保存済みサービスを読み込めませんでした。";
+      message.hidden = false;
+    });
+    return;
+  }
   generateService();
 }
 
