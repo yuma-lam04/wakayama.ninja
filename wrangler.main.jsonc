@@ -11,7 +11,7 @@
   "assets": {
     "directory": "./dist/main",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api/*", "/accountarium/s/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
@@ -20,6 +20,14 @@
       {
         "name": "DUCK_CALENDAR_STORE",
         "class_name": "DuckCalendarStore"
+      },
+      {
+        "name": "ACCOUNTARIUM_SERVICE_STORE",
+        "class_name": "AccountariumServiceStore"
+      },
+      {
+        "name": "ACCOUNTARIUM_RATE_LIMIT",
+        "class_name": "AccountariumRateLimit"
       }
     ]
   },
@@ -27,6 +35,10 @@
     {
       "tag": "duck-calendar-v1",
       "new_sqlite_classes": ["DuckCalendarStore"]
+    },
+    {
+      "tag": "accountarium-v1",
+      "new_sqlite_classes": ["AccountariumServiceStore", "AccountariumRateLimit"]
     }
   ],
   "observability": {
