@@ -172,6 +172,7 @@
           <label>パスワード（12〜128文字）<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
           <label>パスワードをもう一度<input name="passwordConfirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
           <label class="auth-consent"><input name="agreed" type="checkbox" required> 架空サービスであること、保存情報、退会方法を確認しました。</label>
+          <div id="turnstileWidget" hidden></div>
           <button class="btn-primary" type="submit">確認メールを送る</button>
         </form>
         <form id="loginForm">
@@ -182,6 +183,12 @@
           <button class="text-button" id="resendButton" type="button">確認メールを再送する</button>
         </form>
       </div>
+      <form id="codeForm" hidden>
+        <h3>確認コードを入力</h3>
+        <label>メールアドレス<input name="email" type="email" autocomplete="username" required></label>
+        <label>6桁の確認コード<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>
+        <button class="btn-primary" type="submit">登録を確認する</button>
+      </form>
       <section id="memberPanel" hidden>
         <h3>登録が完了しました</h3>
         <p>会員番号: <strong id="memberNumber"></strong></p>
