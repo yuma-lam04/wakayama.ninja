@@ -91,8 +91,10 @@ test("サービスを保存し、固定URLのIDで同じ内容を取得できる
   const savedService = await read.json();
   assert.equal(savedService.id, result.id);
   assert.match(savedService.createdAt, /^\d{4}-\d{2}-\d{2}T/);
-  assert.equal(savedService.templateVersion, 1);
-  assert.deepEqual({ ...savedService, id: undefined, createdAt: undefined, templateVersion: undefined }, { ...service(), id: undefined, createdAt: undefined, templateVersion: undefined });
+  assert.equal(savedService.templateVersion, 2);
+  assert.match(savedService.registration.flow, /^(steps|review|application)$/);
+  assert.match(savedService.registration.verification, /^(link|code)$/);
+  assert.deepEqual({ ...savedService, id: undefined, createdAt: undefined, templateVersion: undefined, registration: undefined }, { ...service(), id: undefined, createdAt: undefined, templateVersion: undefined, registration: undefined });
 });
 
 test("同じ保存要求の再試行は同じ固定URLを返し、複製しない", async () => {
@@ -143,5 +145,5 @@ test("登録開始は確認メールを送れた場合だけ受理し、URLフ�
   }), { ...state.env, RESEND_API_KEY: "test-key" });
   assert.equal(response.status, 202);
   assert.equal(deliveredEmails.length, 1);
-  assert.match(deliveredEmails[0].html, /#confirm=/);
+  assert.match(deliveredEmails[0].html, /#confirm=|確認コード/);
 });
