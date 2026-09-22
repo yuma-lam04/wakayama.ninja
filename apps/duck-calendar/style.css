@@ -50,9 +50,12 @@
   font: inherit;
 }
 
+.participant-row[hidden] {
+  display: none;
+}
+
 .status-message {
   padding: 1rem;
-  border-left: 3px solid var(--wa-orange);
   background: var(--wa-white);
   color: var(--wa-ink-light);
 }
