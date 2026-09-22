@@ -40,16 +40,18 @@ function createCalendarDay(day, row) {
   number.textContent = String(day);
   duck.src = "duck.svg";
   duck.alt = "";
-  duck.width = 128;
-  duck.height = 112;
+  duck.width = 335;
+  duck.height = 350;
   status.setAttribute("aria-hidden", "true");
 
   if (!row) {
+    duck.src = "duck-sleep.svg";
     item.classList.add("undecided");
     status.hidden = true;
     detail.textContent = "未判定";
     item.setAttribute("aria-label", `${day}日、あひるは未判定`);
   } else {
+    duck.src = row.rescued ? "duck-smile.svg" : "duck.svg";
     const probability = `${(row.rescue_probability * 100).toFixed(1)}%`;
     item.classList.add(row.rescued ? "rescued" : "failed");
     if (!row.reported) item.classList.add("no-report");
@@ -89,11 +91,13 @@ function renderParticipantOptions(users) {
 
 function renderCalendar() {
   const payload = state.payload;
-  const user = payload.users.find((candidate) => candidate.key === state.selectedKey) || payload.users[0];
-  const rows = new Map(user.days.map((day) => [day.date, day]));
+  const user = payload?.users.find((candidate) => candidate.key === state.selectedKey) || payload?.users[0];
+  const year = payload?.year ?? state.year;
+  const month = payload?.month ?? state.month;
+  const rows = new Map((user?.days ?? []).map((day) => [day.date, day]));
   const grid = document.getElementById("calendarGrid");
-  const firstWeekday = new Date(payload.year, payload.month - 1, 1).getDay();
-  const lastDay = new Date(payload.year, payload.month, 0).getDate();
+  const firstWeekday = new Date(year, month - 1, 1).getDay();
+  const lastDay = new Date(year, month, 0).getDate();
   let rescued = 0;
   let failed = 0;
   let noReport = 0;
@@ -108,7 +112,7 @@ function renderCalendar() {
   }
 
   for (let day = 1; day <= lastDay; day += 1) {
-    const date = `${monthKey(payload.year, payload.month)}-${String(day).padStart(2, "0")}`;
+    const date = `${monthKey(year, month)}-${String(day).padStart(2, "0")}`;
     const row = rows.get(date);
     if (row) {
       totalSeconds += row.total_seconds;
@@ -123,9 +127,11 @@ function renderCalendar() {
   document.getElementById("failedCount").textContent = `${failed}日`;
   document.getElementById("noReportCount").textContent = `${noReport}日`;
   document.getElementById("studyTime").textContent = formatDuration(totalSeconds);
-  document.getElementById("updatedAt").textContent = `最終更新: ${new Date(payload.generated_at).toLocaleString("ja-JP")}`;
+  document.getElementById("updatedAt").textContent = payload
+    ? `最終更新: ${new Date(payload.generated_at).toLocaleString("ja-JP")}`
+    : "";
   document.getElementById("calendarShell").hidden = false;
-  document.getElementById("calendarSummary").hidden = false;
+  document.getElementById("calendarSummary").hidden = !payload;
 }
 
 async function loadCalendar() {
@@ -151,6 +157,12 @@ async function loadCalendar() {
     if (response.status === 404) {
       state.payload = null;
       document.getElementById("participantRow").hidden = true;
+      const today = new Date();
+      if (targetMonth >= monthKey(today.getFullYear(), today.getMonth() + 1)) {
+        renderCalendar();
+        status.hidden = true;
+        return;
+      }
       status.textContent = `${state.year}年${state.month}月の記録はまだありません。`;
       return;
     }
