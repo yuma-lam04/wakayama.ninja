@@ -1,6 +1,16 @@
+function todayInJapan() {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+const initialToday = todayInJapan();
 const state = {
-  year: new Date().getFullYear(),
-  month: new Date().getMonth() + 1,
+  year: Number(initialToday.slice(0, 4)),
+  month: Number(initialToday.slice(5, 7)),
+  today: initialToday,
   payload: null,
   selectedKey: "",
   requestId: 0,
@@ -24,7 +34,7 @@ function formatDuration(totalSeconds) {
   return `${minutes}分`;
 }
 
-function createCalendarDay(day, row) {
+function createCalendarDay(day, row, isToday = false) {
   const item = document.createElement("li");
   const number = document.createElement("span");
   const visual = document.createElement("span");
@@ -45,11 +55,11 @@ function createCalendarDay(day, row) {
   status.setAttribute("aria-hidden", "true");
 
   if (!row) {
-    duck.src = "duck-sleep.svg";
+    duck.src = isToday ? "duck.svg" : "duck-sleep.svg";
     item.classList.add("undecided");
     status.hidden = true;
-    detail.textContent = "未判定";
-    item.setAttribute("aria-label", `${day}日、あひるは未判定`);
+    detail.textContent = isToday ? "判定待ち" : "未判定";
+    item.setAttribute("aria-label", `${day}日、あひるは${detail.textContent}`);
   } else {
     duck.src = row.rescued ? "duck-smile.svg" : "duck.svg";
     const probability = `${(row.rescue_probability * 100).toFixed(1)}%`;
@@ -95,6 +105,7 @@ function renderCalendar() {
   const year = payload?.year ?? state.year;
   const month = payload?.month ?? state.month;
   const rows = new Map((user?.days ?? []).map((day) => [day.date, day]));
+  const today = todayInJapan();
   const grid = document.getElementById("calendarGrid");
   const firstWeekday = new Date(year, month - 1, 1).getDay();
   const lastDay = new Date(year, month, 0).getDate();
@@ -120,7 +131,7 @@ function renderCalendar() {
       else failed += 1;
       if (!row.reported) noReport += 1;
     }
-    grid.appendChild(createCalendarDay(day, row));
+    grid.appendChild(createCalendarDay(day, row, date === today));
   }
 
   document.getElementById("rescuedCount").textContent = `${rescued}日`;
@@ -157,8 +168,7 @@ async function loadCalendar() {
     if (response.status === 404) {
       state.payload = null;
       document.getElementById("participantRow").hidden = true;
-      const today = new Date();
-      if (targetMonth >= monthKey(today.getFullYear(), today.getMonth() + 1)) {
+      if (targetMonth >= todayInJapan().slice(0, 7)) {
         renderCalendar();
         status.hidden = true;
         return;
@@ -183,6 +193,13 @@ async function loadCalendar() {
   }
 }
 
+function refreshOnDateChange() {
+  const today = todayInJapan();
+  if (today === state.today) return;
+  state.today = today;
+  loadCalendar();
+}
+
 function initPage() {
   document.getElementById("previousMonth").addEventListener("click", () => moveMonth(-1));
   document.getElementById("nextMonth").addEventListener("click", () => moveMonth(1));
@@ -191,6 +208,10 @@ function initPage() {
     renderCalendar();
   });
   loadCalendar();
+  setInterval(refreshOnDateChange, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshOnDateChange();
+  });
 }
 
 onReady(initPage);
