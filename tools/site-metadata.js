@@ -24,6 +24,7 @@ const CATEGORY_CHANGEFREQ = {
 const LAB_CATEGORY_LABELS = {
   algorithm: "アルゴリズム",
   "data-structure": "データ構造",
+  hardware: "ハードウェア",
 };
 
 const ALLOWED_CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));
@@ -32,6 +33,9 @@ const OPTIONAL_FOOTER_SITE_KEYS = new Set([
   // The Matter.js background canvas on mikan-calc is intentionally full-page.
   // Adding a footer changes scroll behavior and breaks the visual effect.
   "mikan-calc",
+  // Keep the circuit canvas full-height; navigation is in the toolbar and
+  // copyright is in the help card instead of a page footer.
+  "logic-circuit",
 ]);
 
 function loadJson(filePath) {

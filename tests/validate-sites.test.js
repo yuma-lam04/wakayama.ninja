@@ -51,10 +51,10 @@ function fixture(t) {
   };
 }
 
-test("現行の本体・labsとmikan-calcのfooter省略を受け入れる", (t) => {
+test("現行の本体・labsとmikan-calc・logic-circuitのfooter省略を受け入れる", (t) => {
   const result = fixture(t).run();
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /9 entries validated \(apps\), 4 entries \(labs\)/);
+  assert.match(result.stdout, /9 entries validated \(apps\), 5 entries \(labs\)/);
 });
 
 for (const wip of [true, false]) {

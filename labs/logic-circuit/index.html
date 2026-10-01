@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja" class="logic-document">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>論理回路 | labs.wakayama.ninja</title>
+  <meta name="description" content="ゲートを配置して配線し、入力の変化が回路を伝わる過程を追う論理回路の教材です。">
+  <meta property="og:title" content="論理回路 | labs.wakayama.ninja">
+  <meta property="og:description" content="ゲートを配置して配線し、入力の変化が回路を伝わる過程を追う論理回路の教材です。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/logic-circuit">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/logic-circuit">
+  <link rel="icon" href="/shared/favicon.png" type="image/png">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "論理回路",
+    "description": "ゲートを配置して配線し、入力の変化が回路を伝わる過程を追う論理回路の教材です。",
+    "url": "https://labs.wakayama.ninja/logic-circuit",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="logic-page">
+<!-- PARTIAL:labsNav active=logic-circuit -->
+<a class="skip-link" href="#main">本文へスキップ</a>
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="tree"><a href="/tree">和歌山ツリー</a></li>
+        <li data-key="search"><a href="/search">和歌山探索</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="dijkstra"><a href="/dijkstra">ダイクストラ法</a></li>
+        <li data-key="logic-circuit" class="nav-active"><a aria-current="page" href="/logic-circuit">論理回路</a></li>
+        <li data-key="wakayama-main"><a href="https://wakayama.ninja/">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+  <main id="main" class="logic-app">
+    <div class="editor-toolbar" aria-label="回路の操作">
+      <div class="brand"><span class="brand-mark">01</span><h1>論理回路</h1><a class="brand-labs" href="../">labs トップへ</a></div>
+      <label class="sample-picker"><span>回路</span> <select id="sampleSelect" aria-label="回路を選択"><option value="half-adder">半加算器</option><option value="full-adder">全加算器</option><option value="empty">空の回路</option></select></label>
+      <div class="edit-actions"><button id="undoButton" type="button" title="直前の操作を1つ戻す（Ctrl+Z）" disabled>1つ戻す</button><button id="deleteButton" type="button" disabled>削除</button><button id="helpButton" type="button">使い方</button></div>
+    </div>
+    <section class="workspace" aria-label="回路の編集と信号の伝播">
+      <div class="canvas-info"><span class="legend"><span class="signal-one">● 1</span><span>○ 0</span><span>? 未接続</span><span class="signal-change">● 変化</span></span></div>
+      <svg id="circuitCanvas" class="circuit-canvas" tabindex="0" aria-label="部品を配置し、端子をつないで回路を作る盤面。部品を選んでEnterで中央に配置できます。">
+        <defs><pattern id="gridDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="grid-dot"/></pattern></defs>
+        <rect class="canvas-background" width="100%" height="100%" fill="url(#gridDots)"/>
+        <g id="world"><g id="wireLayer"></g><g id="nodeLayer"></g><g id="animationLayer" aria-hidden="true"></g><path id="connectionPreview" class="connection-preview" hidden/></g>
+      </svg>
+      <div class="viewport-tools" aria-label="表示範囲"><button id="zoomOut" class="zoom-button" type="button" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19"/></svg></button><span id="zoomValue">100%</span><button id="zoomIn" class="zoom-button" type="button" aria-label="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M12 5V19"/></svg></button><button id="fitButton" type="button">全体</button></div>
+      <aside id="selectionDetail" class="selection-detail" aria-label="選択した部品の説明" hidden><button id="closeDetail" type="button" aria-label="説明を閉じる">×</button><div id="detailContent"></div></aside>
+      <p id="statusText" class="sr-only" role="status"></p><p id="errorText" class="canvas-error" role="alert" hidden></p>
+    </section>
+    <section class="logic-dock" aria-label="部品と再生操作"><div id="palette" class="palette" aria-label="配置する部品"></div><div class="playback"><button id="playButton" type="button">再生</button><button id="stepButton" type="button">1段進む</button><span id="timeText">t = 0</span><label>速さ <select id="speedSelect"><option value="800">ゆっくり</option><option value="400">標準</option><option value="180">速い</option></select></label></div></section>
+    <div class="panel-tabs"><button id="signalsTab" type="button" aria-expanded="false" aria-controls="signalsPanel">信号の変化 <span aria-hidden="true">▴</span></button><span id="partCount">部品 0 ／ 配線 0</span></div>
+    <section id="signalsPanel" class="signals-panel" aria-label="信号の変化" aria-hidden="true" inert><div class="signals-content"><div class="trace-heading"><span>入力と出力の履歴</span><span>学習用の時間</span></div><div id="waveforms" class="waveforms"></div></div></section>
+  </main>
+  <section id="helpModal" class="info-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div id="helpBackdrop" class="info-modal-backdrop"></div>
+    <div class="info-modal-panel">
+      <div class="info-modal-header">
+        <h2 id="helpTitle">使い方</h2>
+        <button id="helpClose" class="info-modal-close" type="button" aria-label="使い方を閉じる">×</button>
+      </div>
+      <div class="info-modal-body">
+        <ul>
+          <li>部品をドラッグするか、部品を選んで盤面をクリックすると配置できます。</li>
+          <li>出力端子から入力端子へドラッグして配線します。端子を順にクリックしてもつなげられます。</li>
+          <li>入力の中央を押すと0／1が変わります。「再生」か「1段進む」で変化を追えます。</li>
+          <li>部品はドラッグで移動、部品や線を選んで「削除」で取り除けます。</li>
+          <li>Ctrl＋Zで操作を1つ戻し、Ctrl＋Yでやり直せます。</li>
+          <li>伝播が終わると「再生」が「もう一度」に変わり、同じ入力の変化を再生できます。</li>
+          <li>空白をドラッグすると盤面が移動します。ホイールや＋／−で拡大・縮小できます。</li>
+        </ul>
+        <p>線は1がオレンジ、0が灰色です。動く点は値の変化を表し、通った部分から線の色が変わります。未接続・未確定は「?」で表示します。</p>
+        <p>配線とゲートの処理を1目盛ずつ進める学習用の表示です。実際の電子部品の遅延時間とは異なります。組合せ回路を扱い、フリップフロップや循環回路には対応していません。</p>
+        <p id="storageNote">回路はこのブラウザーに保存されます。</p>
+        <p class="help-copyright">© <span id="footerYear">2026</span> <a href="https://wakayama.ninja/">wakayama.ninja</a></p>
+      </div>
+    </div>
+  </section>
+  <script src="/shared/nav.js" defer></script>
+  <script type="module" src="script.mjs"></script>
+</body>
+</html>
