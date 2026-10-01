@@ -42,5 +42,16 @@
     "tags": ["グラフ", "最短路", "ダイクストラ"],
     "added": "2026-06-30",
     "wip": false
+  },
+  {
+    "key": "logic-circuit",
+    "title": "論理回路",
+    "icon": "01",
+    "description": "ゲートを配置して配線し、入力の変化が回路を伝わる過程を追う教材です。",
+    "url": "/logic-circuit",
+    "category": "hardware",
+    "tags": ["論理回路", "論理ゲート", "信号", "半加算器"],
+    "added": "2026-10-01",
+    "wip": false
   }
 ]
