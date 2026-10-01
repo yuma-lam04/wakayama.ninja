@@ -6,7 +6,7 @@
 本体だけは `studybot` 連携用の小さなWorker APIとDurable Objectを併設しています。
 
 - `apps/sites.json`: 本体トップに載る公開サイト（現在9件）
-- `labs/sites.json`: labsトップに載る教材（現在4件）
+- `labs/sites.json`: labsトップに載る教材（現在5件）
 - `archive/quiz/`: 公開対象外の旧FastAPIクイズ
 - `archive/labs/`: 公開対象外へ退避したlabs教材
 
@@ -37,6 +37,7 @@
 | [/search](https://labs.wakayama.ninja/search) | 和歌山探索 | 線形探索・二分探索・迷路探索・木構造探索を同じ操作感で眺める教材 |
 | [/tree](https://labs.wakayama.ninja/tree) | 和歌山ツリー | 木構造の探索・走査・式木・ヒープを動かして眺める教材 |
 | [/dijkstra](https://labs.wakayama.ninja/dijkstra) | ダイクストラ法 | 重み付きグラフで確定済み集合と仮距離を更新しながら最短路を求める可視化 |
+| [/logic-circuit](https://labs.wakayama.ninja/logic-circuit) | 論理回路 | 自由に配置・配線した回路で、入力の変化が伝わる過程を追う教材 |
 
 `https://wakayama.ninja/` がトップページです。
 
