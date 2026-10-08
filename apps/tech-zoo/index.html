@@ -49,6 +49,10 @@
   <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/swiper@11.1.4/swiper-bundle.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/3.1.3/css/dataTables.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.tailwindcss.com" defer></script>
@@ -147,10 +151,38 @@
         <button class="mini-button jquery-button" type="button">テキスト更新</button>
       </article>
 
+      <article class="tech-card" data-category="ui" data-tech="SweetAlert2">
+        <h2 class="section-title">SweetAlert2</h2>
+        <p>確認ダイアログを開きます。</p>
+        <button class="mini-button" id="sweetAlertButton" type="button">みかんを収穫</button>
+        <p id="sweetAlertStatus" aria-live="polite">未収穫</p>
+      </article>
+
       <article class="tech-card wide" data-category="ui" data-tech="Prism.js">
         <h2 class="section-title">Prism.js</h2>
         <pre class="code-sample"><code class="language-js">const site = "wakayama.ninja";
 console.log(site);</code></pre>
+      </article>
+
+      <article class="tech-card wide" data-category="ui" data-tech="Quill">
+        <h2 class="section-title">Quill</h2>
+        <p>文章を編集して、太字や箇条書きを試せます。</p>
+        <div id="quillDemo"><p>今日のみかんは<strong>甘い</strong>です。</p></div>
+      </article>
+
+      <article class="tech-card" data-category="ui" data-tech="Select2">
+        <h2 class="section-title">Select2</h2>
+        <p>品種を検索して選べます。</p>
+        <div class="select-demo">
+          <label for="select2Demo">みかんの品種</label>
+          <select id="select2Demo">
+            <option value="unshu">温州みかん</option>
+            <option value="hassaku">はっさく</option>
+            <option value="ponkan">ポンカン</option>
+            <option value="kiyomi">清見</option>
+          </select>
+        </div>
+        <p id="select2Status" aria-live="polite">選択中: 温州みかん</p>
       </article>
 
       <article class="tech-card" data-category="data" data-tech="Day.js">
@@ -184,6 +216,12 @@ flowchart LR
         </pre>
       </article>
 
+      <article class="tech-card wide" data-category="data" data-tech="MathJax">
+        <h2 class="section-title">MathJax</h2>
+        <p>みかんを球として扱ったときの体積です。</p>
+        <div class="math-demo">\[ V = \frac{4}{3}\pi r^3 \]</div>
+      </article>
+
       <article class="tech-card wide" data-category="data" data-tech="Chart.js">
         <h2 class="section-title">Chart.js</h2>
         <canvas id="chartDemo" aria-label="技術検出数の棒グラフ"></canvas>
@@ -202,6 +240,42 @@ flowchart LR
       <article class="tech-card" data-category="data" data-tech="Lodash">
         <h2 class="section-title">Lodash</h2>
         <p id="lodashDemo">候補を整列中です。</p>
+      </article>
+
+      <article class="tech-card wide" data-category="data" data-tech="DataTables">
+        <h2 class="section-title">DataTables</h2>
+        <p>品種別の在庫サンプルを検索・並べ替えます。</p>
+        <div class="table-demo">
+          <table id="dataTableDemo">
+            <thead><tr><th scope="col">品種</th><th scope="col">箱数</th></tr></thead>
+            <tbody>
+              <tr><td>温州みかん</td><td>8</td></tr>
+              <tr><td>はっさく</td><td>3</td></tr>
+              <tr><td>ポンカン</td><td>5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="tech-card" data-category="data" data-tech="Handlebars">
+        <h2 class="section-title">Handlebars</h2>
+        <p>入力した内容から紹介文を作ります。</p>
+        <form class="demo-form" id="handlebarsForm">
+          <label for="handlebarsName">名前
+            <input id="handlebarsName" type="text" value="みかん好き" maxlength="40" required>
+          </label>
+          <label for="handlebarsCount">みかんの個数
+            <input id="handlebarsCount" type="number" value="3" min="1" max="99" step="1" required>
+          </label>
+          <button class="mini-button" type="submit">紹介文を作る</button>
+        </form>
+        <p id="handlebarsDemo" aria-live="polite">紹介文を作れます。</p>
+      </article>
+
+      <article class="tech-card" data-category="browser" data-tech="Modernizr">
+        <h2 class="section-title">Modernizr</h2>
+        <p>このブラウザが使える機能を調べます。</p>
+        <ul class="feature-list" id="modernizrDemo"><li>判定中</li></ul>
       </article>
 
       <article class="tech-card wide" data-category="browser" data-tech="Leaflet">
@@ -292,6 +366,13 @@ flowchart LR
   <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.4/swiper-bundle.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.js" defer></script>
+  <script src="https://cdn.datatables.net/3.1.3/js/dataTables.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.10/dist/handlebars.min.js" defer></script>
+  <script src="modernizr-custom.js" defer></script>
   <script src="/shared/nav.js" defer></script>
   <script src="script.js" defer></script>
 </body>

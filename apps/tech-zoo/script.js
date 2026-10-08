@@ -7,17 +7,24 @@ const techItems = [
   "Alpine.js",
   "htmx",
   "jQuery",
+  "SweetAlert2",
   "Prism.js",
+  "Quill",
+  "Select2",
   "Day.js",
   "Axios",
   "Fuse.js",
   "Clipboard.js",
   "Mermaid",
+  "MathJax",
   "Lodash",
+  "DataTables",
+  "Handlebars",
   "Chart.js",
   "ECharts",
   "D3.js",
   "Leaflet",
+  "Modernizr",
   "Three.js",
   "Swiper",
   "GLightbox",
@@ -65,6 +72,21 @@ const techInfo = {
     summary: "コードブロックにシンタックスハイライトを付けるライブラリです。",
     detail: "HTML内のcode要素を解析し、言語ごとに色分けします。このページではJavaScriptの短いコード例をハイライトしています。"
   },
+  "SweetAlert2": {
+    title: "SweetAlert2",
+    summary: "確認や通知のダイアログを作るJavaScriptライブラリです。",
+    detail: "タイトル、本文、確認・キャンセルボタンを設定できます。このページではみかんの収穫を確認し、選択結果を表示しています。"
+  },
+  "Quill": {
+    title: "Quill",
+    summary: "文章を編集しながら書式を付けられるリッチテキストエディターです。",
+    detail: "太字や箇条書きをツールバーから設定できます。このページでは短い観察メモを編集できます。編集内容は保存しません。"
+  },
+  "Select2": {
+    title: "Select2",
+    summary: "選択欄に検索などの機能を追加するjQueryプラグインです。",
+    detail: "選択肢が多い場合でも、文字を入力して候補を絞れます。このページでは4つのみかんの品種を検索して選べます。"
+  },
   "Day.js": {
     title: "Day.js",
     summary: "日付と時刻を軽量に扱うJavaScriptライブラリです。",
@@ -95,6 +117,21 @@ const techInfo = {
     summary: "配列やオブジェクト処理を補助するユーティリティライブラリです。",
     detail: "並べ替え、抽出、グループ化などの処理を短く書けます。このページでは技術名を並べ替えて先頭の候補を表示しています。"
   },
+  "MathJax": {
+    title: "MathJax",
+    summary: "LaTeXなどの記法で書いた数式をブラウザで表示するライブラリです。",
+    detail: "分数や指数を含む数式を読みやすく描画できます。このページでは球の体積の式をSVGで表示しています。"
+  },
+  "DataTables": {
+    title: "DataTables",
+    summary: "HTMLの表に検索や並べ替えを追加するJavaScriptライブラリです。",
+    detail: "入力した文字列で行を絞り込み、見出しから並べ替えられます。このページでは架空の在庫3件をブラウザ内だけで操作しています。"
+  },
+  "Handlebars": {
+    title: "Handlebars",
+    summary: "テンプレートとデータを組み合わせてHTMLや文章を作るライブラリです。",
+    detail: "テンプレート内の式を入力データで置き換えます。このページでは名前とみかんの個数から紹介文を生成します。入力内容は保存しません。"
+  },
   "Chart.js": {
     title: "Chart.js",
     summary: "Canvasベースのグラフ描画ライブラリです。",
@@ -114,6 +151,11 @@ const techInfo = {
     title: "Leaflet",
     summary: "軽量なインタラクティブ地図ライブラリです。",
     detail: "地図タイル、マーカー、ポップアップを扱えます。このページでは和歌山市周辺の地図を表示しています。"
+  },
+  "Modernizr": {
+    title: "Modernizr",
+    summary: "ブラウザが対応している機能を判定するライブラリです。",
+    detail: "ブラウザ名ではなく、実際に使える機能を調べます。このページではCanvas、CSS Grid、ローカル保存の3項目だけを判定しています。"
   },
   "Three.js": {
     title: "Three.js",
@@ -255,6 +297,122 @@ function initPrismDemo() {
   }
 }
 
+function initSweetAlertDemo() {
+  const button = document.getElementById("sweetAlertButton");
+  const status = document.getElementById("sweetAlertStatus");
+  if (!button || !status || !window.Swal) {
+    return;
+  }
+
+  button.addEventListener("click", async () => {
+    const result = await Swal.fire({
+      title: "みかんを収穫しますか？",
+      showCancelButton: true,
+      confirmButtonText: "収穫する",
+      cancelButtonText: "やめる",
+      buttonsStyling: false,
+      customClass: {
+        popup: "tech-alert",
+        confirmButton: "mini-button",
+        cancelButton: "mini-button"
+      }
+    });
+    status.textContent = result.isConfirmed ? "収穫しました。" : "収穫を見送りました。";
+  });
+}
+
+function initQuillDemo() {
+  const editor = document.getElementById("quillDemo");
+  if (!editor || !window.Quill) {
+    return;
+  }
+
+  const quill = new Quill(editor, {
+    theme: "snow",
+    modules: {
+      toolbar: ["bold", "italic", { list: "bullet" }]
+    }
+  });
+  quill.root.setAttribute("aria-label", "みかんの観察メモ");
+}
+
+function initDataTableDemo() {
+  if (!document.getElementById("dataTableDemo") || !window.DataTable) {
+    return;
+  }
+
+  new DataTable("#dataTableDemo", {
+    paging: false,
+    info: false,
+    order: [[1, "desc"]],
+    language: {
+      search: "品種を検索:",
+      zeroRecords: "一致する品種はありません。",
+      emptyTable: "在庫がありません。"
+    }
+  });
+}
+
+function initSelect2Demo() {
+  const select = document.getElementById("select2Demo");
+  const status = document.getElementById("select2Status");
+  if (!select || !status || !window.jQuery?.fn.select2) {
+    return;
+  }
+
+  const updateSelection = () => {
+    status.textContent = `選択中: ${select.selectedOptions[0].textContent}`;
+  };
+  jQuery(select).select2({
+    width: "100%",
+    language: {
+      noResults: () => "該当する品種はありません。"
+    }
+  }).on("change", updateSelection);
+  updateSelection();
+}
+
+function initHandlebarsDemo() {
+  const form = document.getElementById("handlebarsForm");
+  const name = document.getElementById("handlebarsName");
+  const count = document.getElementById("handlebarsCount");
+  const target = document.getElementById("handlebarsDemo");
+  if (!form || !name || !count || !target || !window.Handlebars) {
+    return;
+  }
+
+  const template = Handlebars.compile("<strong>{{name}}</strong>さんは、みかんを<strong>{{count}}</strong>個収穫しました。");
+  const renderIntroduction = () => {
+    target.innerHTML = template({
+      name: name.value.trim() || "みかん好き",
+      count: count.value
+    });
+  };
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderIntroduction();
+  });
+  renderIntroduction();
+}
+
+function initModernizrDemo() {
+  const target = document.getElementById("modernizrDemo");
+  if (!target || !window.Modernizr) {
+    return;
+  }
+
+  const features = [
+    ["Canvas", Modernizr.canvas],
+    ["CSS Grid", Modernizr.cssgrid],
+    ["ローカル保存", Modernizr.localstorage]
+  ];
+  target.replaceChildren(...features.map(([name, supported]) => {
+    const item = document.createElement("li");
+    item.textContent = `${name}: ${supported ? "対応" : "非対応"}`;
+    return item;
+  }));
+}
+
 function initDayjsDemo() {
   const target = document.getElementById("dayjsDemo");
   if (!target || !window.dayjs) {
@@ -329,7 +487,7 @@ function initChartDemo() {
       labels: ["UI", "Data", "Browser", "Meta"],
       datasets: [{
         label: "展示数",
-        data: [10, 7, 7, 2],
+        data: [13, 10, 8, 2],
         backgroundColor: ["#FF9900", "#2B7A9E", "#4A7C59", "#CC7A00"],
         borderWidth: 0
       }]
@@ -369,7 +527,7 @@ function initEchartsDemo() {
     },
     series: [{
       type: "bar",
-      data: [10, 7, 7],
+      data: [13, 10, 8],
       itemStyle: { color: "#2B7A9E" }
     }]
   });
@@ -569,6 +727,12 @@ function initPage() {
   initTechInfoButtons();
   initJqueryDemo();
   initPrismDemo();
+  initSweetAlertDemo();
+  initQuillDemo();
+  initDataTableDemo();
+  initSelect2Demo();
+  initHandlebarsDemo();
+  initModernizrDemo();
   initDayjsDemo();
   initAxiosDemo();
   initFuseDemo();

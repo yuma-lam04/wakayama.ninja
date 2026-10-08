@@ -178,6 +178,86 @@ main {
   font-size: 0.85rem;
 }
 
+.select-demo,
+.demo-form {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#select2Demo,
+.demo-form input {
+  width: 100%;
+  min-width: 0;
+}
+
+.select-demo .select2-container {
+  max-width: 100%;
+}
+
+.demo-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.demo-form input {
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 4px;
+  padding: 0.4rem;
+  background: var(--wa-white);
+  color: var(--wa-ink);
+  font: inherit;
+}
+
+.feature-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#quillDemo {
+  height: auto;
+  min-height: 8rem;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.tech-card .ql-toolbar,
+.tech-card .ql-container {
+  border-color: var(--wa-gray-light);
+}
+
+.tech-card .ql-editor {
+  min-height: 8rem;
+}
+
+.table-demo,
+.math-demo {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#dataTableDemo {
+  width: 100%;
+  font-size: 0.86rem;
+}
+
+.table-demo input[type="search"] {
+  max-width: 100%;
+}
+
+.math-demo {
+  text-align: center;
+}
+
+.tech-alert {
+  color: var(--wa-ink);
+  font: inherit;
+}
+
+.tech-alert .swal2-actions {
+  gap: 0.75rem;
+}
+
 #chartDemo {
   width: 100%;
   height: 13rem !important;
