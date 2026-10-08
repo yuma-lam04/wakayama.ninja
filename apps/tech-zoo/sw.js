@@ -1,10 +1,11 @@
 const CACHE_PREFIX = "tech-zoo-";
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const SHELL_FILES = [
   "./",
   "index.html",
   "style.css",
   "script.js",
+  "modernizr-custom.js",
   "manifest.webmanifest"
 ];
 
