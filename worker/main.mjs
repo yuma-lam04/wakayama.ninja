@@ -21,7 +21,8 @@ const ACCOUNTARIUM_THEMES = new Set([
 const ACCOUNTARIUM_RATE_LIMIT = { limit: 8, windowMs: 10 * 60 * 1000 };
 const ACCOUNTARIUM_REQUEST_ID_PATTERN = /^[a-z0-9-]{16,64}$/i;
 const ACCOUNTARIUM_AUTH_PATH = "/api/accountarium/services";
-const ACCOUNTARIUM_PASSWORD_ITERATIONS = 600000;
+// Cloudflare Workers の WebCrypto API は PBKDF2 の反復回数上限が 100,000 回のため上限値に合わせる。
+const ACCOUNTARIUM_PASSWORD_ITERATIONS = 100000;
 const ACCOUNTARIUM_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const ACCOUNTARIUM_TOKEN_MS = 30 * 60 * 1000;
 const ACCOUNTARIUM_PENDING_MS = 7 * 24 * 60 * 60 * 1000;

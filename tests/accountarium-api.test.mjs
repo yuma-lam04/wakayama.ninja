@@ -13,7 +13,13 @@ const context = vm.createContext({
       digest: (...args) => webcrypto.subtle.digest(...args),
       timingSafeEqual: (left, right) => timingSafeEqual(Buffer.from(left), Buffer.from(right)),
       importKey: (...args) => webcrypto.subtle.importKey(...args),
-      deriveBits: (...args) => webcrypto.subtle.deriveBits(...args),
+      deriveBits: async (algorithm, ...args) => {
+        // Cloudflare Workers の WebCrypto 上限（100,000 回）を超える PBKDF2 呼び出しを再現して検知する。
+        if (algorithm?.name === "PBKDF2" && algorithm.iterations > 100000) {
+          throw new DOMException("PBKDF2 iterations exceed 100000", "NotSupportedError");
+        }
+        return webcrypto.subtle.deriveBits(algorithm, ...args);
+      },
     },
     getRandomValues(values) { return webcrypto.getRandomValues(values); },
   },
@@ -42,10 +48,12 @@ function service() {
 
 function storage() {
   const saved = new Map();
+  const accounts = new Map();
   const rateRequests = new Map();
   const idempotency = new Map();
   return {
     saved,
+    accounts,
     env: {
       ACCOUNTARIUM_SERVICE_STORE: { getByName(id) { return {
         getService: () => saved.get(id) ?? null,
@@ -54,7 +62,23 @@ function storage() {
           saved.set(id, payload);
           return true;
         },
-        beginSignup: (account) => ({ created: true, status: "pending", email: account.email }),
+        beginSignup: (account) => {
+          accounts.set(`${id}:${account.emailHash}`, {
+            email_hash: account.emailHash,
+            email: account.email,
+            password_salt: account.passwordSalt,
+            password_hash: account.passwordHash,
+            status: "pending",
+            member_number: account.memberNumber,
+            verification_hash: account.verificationHash,
+          });
+          return { created: true, status: "pending", email: account.email };
+        },
+        getAccount: (emailHash) => accounts.get(`${id}:${emailHash}`) ?? null,
+        createSession: (emailHash) => {
+          const account = accounts.get(`${id}:${emailHash}`);
+          return account && account.status === "verified" ? { memberNumber: account.member_number } : null;
+        },
       }; } },
       ACCOUNTARIUM_RATE_LIMIT: { getByName(id) { return {
         consume: (_now, limit) => {
@@ -146,4 +170,40 @@ test("登録開始は確認メールを送れた場合だけ受理し、URLフ�
   assert.equal(response.status, 202);
   assert.equal(deliveredEmails.length, 1);
   assert.match(deliveredEmails[0].html, /#confirm=|確認コード/);
+});
+
+test("PBKDF2反復回数がCloudflare Workers上限（100,000回以下）に収まりsignupとloginが成功する", async () => {
+  const state = storage();
+  const created = await create(service(), state);
+  const { id } = await created.json();
+  deliveredEmails.length = 0;
+
+  const signup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.1" },
+    body: JSON.stringify({ email: "member@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(signup.status, 202);
+
+  // 登録されたアカウントを認証済みにして login 経路の PBKDF2 照合も上限内で通ることを確認する。
+  const storedAccount = [...state.accounts.values()][0];
+  assert.ok(storedAccount);
+  storedAccount.status = "verified";
+
+  const login = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/login`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.1" },
+    body: JSON.stringify({ email: "member@example.test", password: "long-password-123" }),
+  }), state.env);
+  assert.equal(login.status, 200);
+  const loginBody = await login.json();
+  assert.equal(loginBody.signedIn, true);
+  assert.equal(loginBody.memberNumber, storedAccount.member_number);
+
+  const wrongPassword = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/login`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.1" },
+    body: JSON.stringify({ email: "member@example.test", password: "wrong-password-123" }),
+  }), state.env);
+  assert.equal(wrongPassword.status, 401);
 });
