@@ -72,6 +72,8 @@ function validateOutput(target) {
   const requiredFiles = [
     path.join(target.output, "index.html"),
     path.join(target.output, "404.html"),
+    // Static Assets向けの保護・キャッシュヘッダ定義が両配信ツリーに含まれることを検証する。
+    path.join(target.output, "_headers"),
     path.join(target.output, "shared", "shared.css"),
     path.join(target.output, "shared", "nav.js"),
   ];

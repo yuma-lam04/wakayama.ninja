@@ -78,6 +78,45 @@ test("旧HTML転送ページ 4 件が削除済みである", () => {
   }
 });
 
+/**
+ * _headers のブロックを { pattern, headers: [{ name, value }] } の配列へ解析する。
+ * 空行と # コメント行は無視する。
+ */
+function parseHeaders(content) {
+  const rules = [];
+  let current = null;
+
+  for (const rawLine of content.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (trimmed === "" || trimmed.startsWith("#")) {
+      continue;
+    }
+
+    if (/^\s/.test(rawLine)) {
+      assert.ok(current, `パターン行より前にヘッダ行が出現しました: ${rawLine}`);
+      const colonIndex = trimmed.indexOf(":");
+      assert.ok(colonIndex > 0, `ヘッダ形式が不正です: ${rawLine}`);
+      current.headers.push({
+        name: trimmed.slice(0, colonIndex).trim(),
+        value: trimmed.slice(colonIndex + 1).trim(),
+      });
+    } else {
+      current = { pattern: trimmed, headers: [] };
+      rules.push(current);
+    }
+  }
+
+  return rules;
+}
+
+/**
+ * Cloudflare _headers のスプラット (*) パターンをパス照合用の正規表現へ変換する。
+ */
+function matchesHeaderPattern(pattern, requestPath) {
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  return new RegExp(`^${escaped}$`).test(requestPath);
+}
+
 test("build-deploy.js 実行で dist/main/_redirects が生成される", (t) => {
   const tempRoot = runBuildDeployInTemp(t);
   const builtRedirects = path.join(tempRoot, "dist", "main", "_redirects");
@@ -86,4 +125,88 @@ test("build-deploy.js 実行で dist/main/_redirects が生成される", (t) =>
     fs.readFileSync(builtRedirects, "utf8"),
     fs.readFileSync(path.join(ROOT, "apps", "_redirects"), "utf8")
   );
+});
+
+test("apps/_headers と labs/_headers に基本保護・キャッシュ設定があり Cache-Control が重複マッチしない", () => {
+  const expectedByPattern = new Map([
+    [
+      "/*",
+      [
+        { name: "X-Content-Type-Options", value: "nosniff" },
+        { name: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { name: "X-Frame-Options", value: "SAMEORIGIN" },
+      ],
+    ],
+    [
+      "/shared/*.png",
+      [{ name: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+    ],
+    [
+      "/*.css",
+      [{ name: "Cache-Control", value: "public, max-age=300, must-revalidate" }],
+    ],
+    [
+      "/*.js",
+      [{ name: "Cache-Control", value: "public, max-age=300, must-revalidate" }],
+    ],
+  ]);
+
+  // どの公開パスに対しても Cache-Control が複数ルールに重複一致しないことを確認する。
+  const samplePaths = [
+    "/",
+    "/index.html",
+    "/shared/og-image.png",
+    "/shared/favicon.png",
+    "/shared/shared.css",
+    "/shared/nav.js",
+    "/panda/style.css",
+    "/panda/script.js",
+    "/sort/script.js",
+  ];
+
+  for (const relPath of ["apps/_headers", "labs/_headers"]) {
+    const filePath = path.join(ROOT, relPath);
+    assert.ok(fs.existsSync(filePath), `${relPath} が存在する`);
+
+    const rules = parseHeaders(fs.readFileSync(filePath, "utf8"));
+    assert.deepEqual(
+      rules.map((rule) => rule.pattern),
+      Array.from(expectedByPattern.keys()),
+      `${relPath} のパターン構成が一致する`
+    );
+
+    for (const rule of rules) {
+      assert.deepEqual(
+        rule.headers,
+        expectedByPattern.get(rule.pattern),
+        `${relPath} の ${rule.pattern} ヘッダ内容が一致する`
+      );
+    }
+
+    for (const samplePath of samplePaths) {
+      const matchedCacheControls = rules
+        .filter((rule) => matchesHeaderPattern(rule.pattern, samplePath))
+        .flatMap((rule) => rule.headers)
+        .filter((header) => header.name.toLowerCase() === "cache-control");
+      assert.ok(
+        matchedCacheControls.length <= 1,
+        `${relPath}: ${samplePath} に Cache-Control が重複マッチしています (${matchedCacheControls.length}件)`
+      );
+    }
+  }
+});
+
+test("build-deploy.js 実行で dist/main/_headers と dist/labs/_headers が生成される", (t) => {
+  const tempRoot = runBuildDeployInTemp(t);
+  for (const [surface, sourceRel] of [
+    ["main", "apps/_headers"],
+    ["labs", "labs/_headers"],
+  ]) {
+    const builtHeaders = path.join(tempRoot, "dist", surface, "_headers");
+    assert.ok(fs.existsSync(builtHeaders), `dist/${surface}/_headers が生成される`);
+    assert.equal(
+      fs.readFileSync(builtHeaders, "utf8"),
+      fs.readFileSync(path.join(ROOT, sourceRel), "utf8")
+    );
+  }
 });

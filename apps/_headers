@@ -1,0 +1,15 @@
+# 全レスポンスの基本保護ヘッダ（外部CDN・API・WebXR・Turnstileを妨げるCSP/COEPは置かない）
+# Cache-Controlは複数ルール一致時のヘッダ連結を防ぐため、互いに重複しない拡張子別ルールのみに設定する
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/shared/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/*.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/*.js
+  Cache-Control: public, max-age=300, must-revalidate
