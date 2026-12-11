@@ -6,6 +6,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const deliveredEmails = [];
+let customFetch = null;
 const context = vm.createContext({
   Headers, Request, Response, URL, TextEncoder, TextDecoder, btoa,
   console: { log() {}, error() {} },
@@ -24,7 +25,8 @@ const context = vm.createContext({
     },
     getRandomValues(values) { return webcrypto.getRandomValues(values); },
   },
-  fetch: async (_url, options) => {
+  fetch: async (url, options) => {
+    if (customFetch) return customFetch(url, options);
     deliveredEmails.push(JSON.parse(options.body));
     return new Response(JSON.stringify({ id: "mail-1" }), { status: 200 });
   },
@@ -394,4 +396,223 @@ test("cleanExpiredとdeleteAccountがverification_attemptsの不要レコード�
   assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM verification_attempts WHERE email_hash = ?").get("hash-member").count, 0);
   assert.ok(entry.queries.some((query) => query.includes("DELETE FROM verification_attempts WHERE email_hash = ?")));
   assert.ok(id);
+});
+
+test("不正なパーセントエンコードを含むCookieでも500にならず未認証扱いになる", async () => {
+  const state = storage();
+  const { id } = seedService(state, "badc22k23456", { flow: "steps", verification: "link", captcha: false });
+  const malformedCookie = `accountarium_session_${id}=%E0%A4%A`;
+
+  const session = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/session`, {
+    method: "GET",
+    headers: { cookie: malformedCookie },
+  }), state.env);
+  assert.equal(session.status, 200);
+  assert.equal((await session.json()).signedIn, false);
+
+  const logout = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/logout`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", cookie: malformedCookie },
+  }), state.env);
+  assert.equal(logout.status, 200);
+  assert.equal((await logout.json()).signedOut, true);
+
+  const accountDelete = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/account`, {
+    method: "DELETE",
+    headers: { origin: "https://test.invalid", cookie: malformedCookie },
+  }), state.env);
+  assert.equal(accountDelete.status, 401);
+});
+
+test("セッションCookieと削除CookieのPathが対象サービスの認証API配下に限定される", async () => {
+  const state = storage();
+  const { id } = seedService(state, "c22kpath2345", { flow: "steps", verification: "link", captcha: false });
+  deliveredEmails.length = 0;
+
+  const signup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.30" },
+    body: JSON.stringify({ email: "cookie@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(signup.status, 202);
+  const token = extractConfirmationToken(deliveredEmails[0]);
+
+  const confirm = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.30" },
+    body: JSON.stringify({ token }),
+  }), state.env);
+  assert.equal(confirm.status, 200);
+  const confirmCookie = confirm.headers.get("set-cookie");
+  assert.ok(confirmCookie?.includes(`Path=/api/accountarium/services/${id}/;`));
+  assert.equal(confirmCookie?.includes("Path=/;"), false);
+
+  const login = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/login`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.30" },
+    body: JSON.stringify({ email: "cookie@example.test", password: "long-password-123" }),
+  }), state.env);
+  assert.equal(login.status, 200);
+  const loginCookie = login.headers.get("set-cookie");
+  assert.ok(loginCookie?.includes(`Path=/api/accountarium/services/${id}/;`));
+  const sessionPair = loginCookie.split(";")[0];
+
+  const logout = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/logout`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", cookie: sessionPair },
+  }), state.env);
+  assert.equal(logout.status, 200);
+  const clearCookie = logout.headers.get("set-cookie");
+  assert.ok(clearCookie?.includes(`Path=/api/accountarium/services/${id}/;`));
+  assert.ok(clearCookie?.includes("Max-Age=0"));
+});
+
+test("signupはIP制限とCAPTCHAの後にメール送信枠を消費しresendもIP制限を先に評価する", async () => {
+  const state = storage();
+  const { id } = seedService(state, "ratest234567", {
+    flow: "steps", verification: "link", captcha: true, turnstileSiteKey: "site-key",
+  });
+  deliveredEmails.length = 0;
+
+  customFetch = async (url, options) => {
+    if (String(url).includes("turnstile/v0/siteverify")) {
+      const payload = JSON.parse(options.body);
+      const valid = payload.response === "valid-turnstile-token";
+      return new Response(JSON.stringify({
+        success: valid,
+        action: "accountarium_signup",
+        hostname: "wakayama.ninja",
+      }), { status: 200 });
+    }
+    deliveredEmails.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ id: "mail-1" }), { status: 200 });
+  };
+
+  try {
+    const env = { ...state.env, RESEND_API_KEY: "test-key", TURNSTILE_SECRET: "secret-key" };
+
+    // CAPTCHA 未通過のリクエストを別々の IP から 6 回送っても、対象メールアドレスの 24 時間送信枠は消費されない。
+    for (let index = 0; index < 6; index += 1) {
+      const failedCaptcha = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+        method: "POST",
+        headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": `203.0.113.${40 + index}` },
+        body: JSON.stringify({
+          email: "victim-quota@example.test",
+          password: "long-password-123",
+          passwordConfirmation: "long-password-123",
+          agreed: true,
+          turnstileToken: "invalid-token",
+        }),
+      }), env);
+      assert.equal(failedCaptcha.status, 400);
+    }
+
+    // 正規の Turnstile トークンで登録すればメール送信枠が残っているため 202 で受理される。
+    const validSignup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+      method: "POST",
+      headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.99" },
+      body: JSON.stringify({
+        email: "victim-quota@example.test",
+        password: "long-password-123",
+        passwordConfirmation: "long-password-123",
+        agreed: true,
+        turnstileToken: "valid-turnstile-token",
+      }),
+    }), env);
+    assert.equal(validSignup.status, 202);
+    assert.equal(deliveredEmails.length, 1);
+
+    // resend で同一 IP の枠（5 回）を使い切った後の 6 回目は、対象メールアドレスの送信枠を消費せずに 429 になる。
+    for (let index = 0; index < 5; index += 1) {
+      const res = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/resend`, {
+        method: "POST",
+        headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.120" },
+        body: JSON.stringify({ email: `noise-${index}@example.test` }),
+      }), env);
+      assert.equal(res.status, 202);
+    }
+    const ipBlockedResend = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/resend`, {
+      method: "POST",
+      headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.120" },
+      body: JSON.stringify({ email: "fresh-target@example.test" }),
+    }), env);
+    assert.equal(ipBlockedResend.status, 429);
+
+    // fresh-target@example.test の email-send 枠は消費されていないため、別 IP から resend しても 202 で受理される。
+    // また、email-send を記録した DO は victim-quota と noise-0..4 の 6 件のみであることを SQLite 上で確認する。
+    const consumedEmails = [...state.authRateLimits.entries()].filter(([key, entry]) => {
+      if (!key.startsWith("email-")) return false;
+      const row = entry.db.prepare("SELECT requests FROM attempts WHERE action = 'email-send'").get();
+      return Boolean(row && row.requests > 0);
+    });
+    assert.equal(consumedEmails.length, 6);
+  } finally {
+    customFetch = null;
+  }
+});
+
+test("確認メール送信失敗時は仮登録を取り消し、同一メールでの再試行時に再送できる", async () => {
+  const state = storage();
+  const { id, entry } = seedService(state, "retryma23456", { flow: "steps", verification: "link", captcha: false });
+  deliveredEmails.length = 0;
+
+  // 1 回目は Resend 側が 502 を返してメール送信に失敗する想定。
+  customFetch = async () => new Response(JSON.stringify({ error: "temporary outage" }), { status: 502 });
+  try {
+    const failed = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+      method: "POST",
+      headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.50" },
+      body: JSON.stringify({ email: "retry@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+    }), { ...state.env, RESEND_API_KEY: "test-key" });
+    assert.equal(failed.status, 503);
+    assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM accounts").get().count, 0);
+  } finally {
+    customFetch = null;
+  }
+
+  // 2 回目は送信復旧後に同一メールで再登録すると仮登録が新規作成されメールが送信される。
+  const retried = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.50" },
+    body: JSON.stringify({ email: "retry@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(retried.status, 202);
+  assert.equal(deliveredEmails.length, 1);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM accounts WHERE status = 'pending'").get().count, 1);
+});
+
+test("確認メールのFrom表示名はHTMLエスケープせず改行除去とRFC 5322クォートのみ行う", async () => {
+  const state = storage();
+  const plainAmp = seedService(
+    state,
+    "ma2f2rm23456",
+    { flow: "steps", verification: "code", captcha: false },
+    { name: "Kishu & Wakayama's Lab" },
+  );
+  const specialChars = seedService(
+    state,
+    "ma2spec23456",
+    { flow: "steps", verification: "link", captcha: false },
+    { name: 'Kishu & "Night"\r\n(Lab) \\ v1.0' },
+  );
+  deliveredEmails.length = 0;
+
+  const first = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${plainAmp.id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.60" },
+    body: JSON.stringify({ email: "amp@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(first.status, 202);
+  assert.equal(deliveredEmails[0].from, "Kishu & Wakayama's Lab <noreply@accounts.wakayama.ninja>");
+  assert.ok(deliveredEmails[0].html.includes("Kishu &amp; Wakayama&#39;s Lab"));
+
+  const second = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${specialChars.id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.61" },
+    body: JSON.stringify({ email: "special@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(second.status, 202);
+  assert.equal(deliveredEmails[1].from, '"Kishu & \\"Night\\"(Lab) \\\\ v1.0" <noreply@accounts.wakayama.ninja>');
+  assert.equal(/[\r\n]/.test(deliveredEmails[1].from), false);
+  assert.ok(deliveredEmails[1].html.includes("Kishu &amp; &quot;Night&quot;"));
 });

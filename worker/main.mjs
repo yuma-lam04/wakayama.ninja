@@ -215,6 +215,11 @@ export class AccountariumServiceStore extends DurableObject {
     return { created: true, status: "pending", email: account.email };
   }
 
+  cancelPendingSignup(emailHash) {
+    // 確認メールの送信に失敗した仮登録を破棄し、同一メールで再登録できるようにする。
+    this.ctx.storage.sql.exec("DELETE FROM accounts WHERE email_hash = ? AND status = 'pending'", emailHash);
+  }
+
   renewVerification(emailHash, verificationHash, verificationExpiresAt, now) {
     this.cleanExpired(now);
     const rows = this.ctx.storage.sql.exec(
@@ -441,6 +446,13 @@ function escapeHtml(value) {
   return value.replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
 }
 
+function formatEmailDisplayName(value) {
+  // From 表示名は HTML エスケープせず、改行除去と RFC 5322 特殊文字のクォートのみ行う。
+  const cleaned = String(value).replace(/[\r\n]+/g, "").trim();
+  if (!/[()<>@,;:\\".\[\]]/.test(cleaned)) return cleaned;
+  return `"${cleaned.replace(/([\\"])/g, "\\$1")}"`;
+}
+
 function cookieName(serviceId) {
   return `accountarium_session_${serviceId}`;
 }
@@ -448,15 +460,22 @@ function cookieName(serviceId) {
 function readCookie(request, name) {
   const cookies = request.headers.get("cookie") || "";
   const found = cookies.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith(`${name}=`));
-  return found ? decodeURIComponent(found.slice(name.length + 1)) : null;
+  if (!found) return null;
+  // 不正な % エンコードを含む Cookie で URIError (500) が発生しないようにする。
+  try {
+    return decodeURIComponent(found.slice(name.length + 1));
+  } catch {
+    return null;
+  }
 }
 
 function sessionCookie(serviceId, value, expiresAt) {
-  return `${cookieName(serviceId)}=${encodeURIComponent(value)}; Path=/; Max-Age=${Math.floor((expiresAt - Date.now()) / 1000)}; Secure; HttpOnly; SameSite=Strict`;
+  // Cookie の送信範囲を対象サービスの認証 API パス配下へ限定する。
+  return `${cookieName(serviceId)}=${encodeURIComponent(value)}; Path=/api/accountarium/services/${serviceId}/; Max-Age=${Math.floor((expiresAt - Date.now()) / 1000)}; Secure; HttpOnly; SameSite=Strict`;
 }
 
 function clearSessionCookie(serviceId) {
-  return `${cookieName(serviceId)}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict`;
+  return `${cookieName(serviceId)}=; Path=/api/accountarium/services/${serviceId}/; Max-Age=0; Secure; HttpOnly; SameSite=Strict`;
 }
 
 function requiresSameOrigin(request) {
@@ -481,7 +500,8 @@ async function sendVerificationEmail(env, service, serviceId, email, token) {
   if (!env.RESEND_API_KEY) return false;
   const isCode = (service.registration || DEFAULT_REGISTRATION).verification === "code";
   const link = `https://wakayama.ninja/accountarium/s/${serviceId}/#confirm=${encodeURIComponent(token)}`;
-  const serviceName = escapeHtml(service.name);
+  const fromDisplayName = formatEmailDisplayName(service.name);
+  const serviceNameHtml = escapeHtml(service.name);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -491,9 +511,10 @@ async function sendVerificationEmail(env, service, serviceId, email, token) {
       "idempotency-key": `accountarium-${serviceId}-${await sha256(token)}`,
     },
     body: JSON.stringify({
-      from: `${serviceName} <noreply@accounts.wakayama.ninja>`, to: [email],
+      from: fromDisplayName ? `${fromDisplayName} <noreply@accounts.wakayama.ninja>` : "noreply@accounts.wakayama.ninja",
+      to: [email],
       subject: `${service.name} のメールアドレスを確認してください`,
-      html: isCode ? `<p>${serviceName} の確認コード: <strong>${token}</strong></p><p>10分間、一度だけ使えます。</p>` : `<p>${serviceName} への登録を確認します。</p><p><a href="${link}">メールアドレスを確認する</a></p><p>30分間、一度だけ使えます。</p>`,
+      html: isCode ? `<p>${serviceNameHtml} の確認コード: <strong>${token}</strong></p><p>10分間、一度だけ使えます。</p>` : `<p>${serviceNameHtml} への登録を確認します。</p><p><a href="${link}">メールアドレスを確認する</a></p><p>30分間、一度だけ使えます。</p>`,
       text: isCode ? `${service.name} の確認コード: ${token}\n10分間、一度だけ使えます。` : `${service.name} への登録を確認します。\n${link}\n30分間、一度だけ使えます。`,
     }),
   });
@@ -703,11 +724,15 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
     if (!validPassword(body.password) || body.password !== body.passwordConfirmation || body.agreed !== true) {
       return accountariumJson({ error: "invalid request" }, { status: 400 });
     }
-    if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("signup", now, 5, 10 * 60 * 1000))) {
+    // IP 制限と CAPTCHA を先に評価し、未通過リクエストで第三者の 24 時間メール送信枠が消費されないようにする。
+    if (!(await ipLimit.consume("signup", now, 5, 10 * 60 * 1000))) {
       return accountariumJson({ error: "try again later" }, { status: 429 });
     }
     if ((service.registration || DEFAULT_REGISTRATION).captcha && !(await verifyTurnstile(env, request, body.turnstileToken))) {
       return accountariumJson({ error: "verification is required" }, { status: 400 });
+    }
+    if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000))) {
+      return accountariumJson({ error: "try again later" }, { status: 429 });
     }
     const salt = randomSecret(16);
     const verificationToken = verificationValue(service);
@@ -717,13 +742,16 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
       verificationExpiresAt: now + (service.registration?.verification === "code" ? 10 * 60 * 1000 : ACCOUNTARIUM_TOKEN_MS), now,
     });
     if (started.created && !(await sendVerificationEmail(env, service, serviceId, email, verificationToken))) {
+      // メール送信失敗時は仮登録を取り消し、同一メールで再試行したときに再送できるようにする。
+      await serviceStore.cancelPendingSignup(emailHash);
       return accountariumJson({ error: "verification email is unavailable" }, { status: 503 });
     }
     return accountariumJson({ accepted: true, message: "確認メールを送信しました。届かない場合は再送してください。" }, { status: 202 });
   }
 
   if (action === "resend" && request.method === "POST") {
-    if (!(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000)) || !(await ipLimit.consume("resend", now, 5, 10 * 60 * 1000))) {
+    // 送信元 IP 制限をメールアドレス単位の送信枠より先に評価する。
+    if (!(await ipLimit.consume("resend", now, 5, 10 * 60 * 1000)) || !(await emailLimit.consume("email-send", now, 5, 24 * 60 * 60 * 1000))) {
       return accountariumJson({ error: "try again later" }, { status: 429 });
     }
     const verificationToken = verificationValue(service);
