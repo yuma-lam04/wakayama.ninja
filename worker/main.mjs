@@ -171,6 +171,11 @@ export class AccountariumServiceStore extends DurableObject {
         )
       `);
       this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS verification_attempts (email_hash TEXT PRIMARY KEY, attempts INTEGER NOT NULL)");
+      // 期限掃除やトークン検索で全表スキャンにならないよう検索条件の列へインデックスを作成する。
+      this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at)");
+      this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS idx_sessions_email_hash ON sessions (email_hash)");
+      this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS idx_accounts_verification_hash ON accounts (verification_hash)");
+      this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS idx_accounts_status_created_at ON accounts (status, created_at)");
     });
   }
 
@@ -237,9 +242,12 @@ export class AccountariumServiceStore extends DurableObject {
   }
 
   getAccount(emailHash, now) {
-    this.cleanExpired(now);
+    // 読み取り専用クエリでは DELETE を走らせず、期限切れの仮登録だけを WHERE 句で除外する。
     const rows = this.ctx.storage.sql.exec(
-      "SELECT email_hash, password_salt, password_hash, status, member_number FROM accounts WHERE email_hash = ?", emailHash,
+      `SELECT email_hash, password_salt, password_hash, status, member_number FROM accounts
+       WHERE email_hash = ? AND (status != 'pending' OR created_at > ?)`,
+      emailHash,
+      now - ACCOUNTARIUM_PENDING_MS,
     ).toArray();
     return rows.length === 0 ? null : rows[0];
   }
@@ -293,10 +301,12 @@ export class AccountariumServiceStore extends DurableObject {
   }
 
   getSession(sessionHash, now) {
-    this.cleanExpired(now);
+    // 読み取り専用クエリでは DELETE を走らせず、セッション有効期限を WHERE 句で判定する。
     const rows = this.ctx.storage.sql.exec(
       `SELECT accounts.member_number FROM sessions JOIN accounts USING(email_hash)
-       WHERE sessions.token_hash = ? AND accounts.status = 'verified'`, sessionHash,
+       WHERE sessions.token_hash = ? AND sessions.expires_at > ? AND accounts.status = 'verified'`,
+      sessionHash,
+      now,
     ).toArray();
     return rows.length === 0 ? null : { memberNumber: rows[0].member_number };
   }
@@ -595,7 +605,10 @@ async function handleAccountariumApi(request, env) {
     }
     const storedPayload = await env.ACCOUNTARIUM_SERVICE_STORE.getByName(resource).getService();
     if (storedPayload === null) return accountariumJson({ error: "service not found" }, { status: 404 });
-    return accountariumJson(request.method === "HEAD" ? null : JSON.parse(storedPayload));
+    // 保存済みサービス定義は不変のため、200 応答のみ短時間の公開キャッシュを許可する。
+    return accountariumJson(request.method === "HEAD" ? null : JSON.parse(storedPayload), {
+      headers: { "cache-control": "public, max-age=300" },
+    });
   }
 
   if (request.method !== "POST" || resource) {

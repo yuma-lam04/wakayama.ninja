@@ -616,3 +616,88 @@ test("確認メールのFrom表示名はHTMLエスケープせず改行除去と
   assert.equal(/[\r\n]/.test(deliveredEmails[1].from), false);
   assert.ok(deliveredEmails[1].html.includes("Kishu &amp; &quot;Night&quot;"));
 });
+
+test("AccountariumServiceStoreが必要なSQLiteインデックスを作成し読み取り時はDELETEを実行しない", async () => {
+  const state = storage();
+  const { entry } = seedService(state, "sq2opt234567", { flow: "steps", verification: "link", captcha: false });
+  const store = entry.instance;
+
+  const indexNames = entry.db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%' ORDER BY name")
+    .all()
+    .map((row) => row.name);
+  assert.deepEqual(indexNames, [
+    "idx_accounts_status_created_at",
+    "idx_accounts_verification_hash",
+    "idx_sessions_email_hash",
+    "idx_sessions_expires_at",
+  ]);
+
+  const now = Date.now();
+  store.beginSignup({
+    email: "verified@example.test",
+    emailHash: "hash-verified",
+    passwordSalt: "salt",
+    passwordHash: "hash",
+    memberNumber: "AC-VERIFIED1",
+    verificationHash: "ver-verified",
+    verificationExpiresAt: now + 600_000,
+    now,
+  });
+  store.confirmVerification("ver-verified", "session-active", now + 60_000, now);
+
+  store.beginSignup({
+    email: "pending-expired@example.test",
+    emailHash: "hash-pending-exp",
+    passwordSalt: "salt",
+    passwordHash: "hash",
+    memberNumber: "AC-PENDEXP1",
+    verificationHash: "ver-pending-exp",
+    verificationExpiresAt: now + 600_000,
+    now,
+  });
+
+  // getSession / getAccount 呼び出し時は DELETE を実行せず、WHERE 条件で期限切れを除外する。
+  entry.queries.length = 0;
+  assert.equal(store.getSession("session-active", now + 30_000)?.memberNumber, "AC-VERIFIED1");
+  assert.equal(store.getSession("session-active", now + 60_000), null);
+  assert.equal(store.getSession("session-active", now + 60_001), null);
+  assert.equal(store.getAccount("hash-pending-exp", now + 1000)?.status, "pending");
+  assert.equal(store.getAccount("hash-pending-exp", now + 7 * 24 * 60 * 60 * 1000), null);
+  assert.equal(store.getAccount("hash-verified", now + 14 * 24 * 60 * 60 * 1000)?.status, "verified");
+
+  const deleteQueries = entry.queries.filter((query) => /^\s*DELETE\b/i.test(query));
+  assert.equal(deleteQueries.length, 0);
+});
+
+test("サービス取得200はpublicキャッシュを返し404や作成・認証系APIはno-storeを維持する", async () => {
+  const state = storage();
+  const created = await create(service(), state);
+  assert.equal(created.status, 201);
+  assert.equal(created.headers.get("cache-control"), "no-store");
+  const { id } = await created.json();
+
+  const getOk = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}`, {
+    method: "GET",
+  }), state.env);
+  assert.equal(getOk.status, 200);
+  assert.equal(getOk.headers.get("cache-control"), "public, max-age=300");
+
+  const headOk = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}`, {
+    method: "HEAD",
+  }), state.env);
+  assert.equal(headOk.status, 200);
+  assert.equal(headOk.headers.get("cache-control"), "public, max-age=300");
+
+  const notFound = await worker.namespace.default.fetch(new Request("https://test.invalid/api/accountarium/services/abcdefghjkmn", {
+    method: "GET",
+  }), state.env);
+  assert.equal(notFound.status, 404);
+  assert.equal(notFound.headers.get("cache-control"), "no-store");
+
+  const session = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/session`, {
+    method: "GET",
+  }), state.env);
+  assert.equal(session.status, 200);
+  assert.equal(session.headers.get("cache-control"), "no-store");
+});
