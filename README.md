@@ -46,14 +46,13 @@
 ```text
 wakayama.ninja/
 ├── .github/workflows/
-│   ├── deploy-cloudflare.yml      # main push／手動実行のCloudflare本番配信
-│   └── deploy.yml                 # 手動実行するVPSロールバック
+│   └── deploy-cloudflare.yml      # main push／手動実行のCloudflare本番配信
 ├── _partials/                      # nav/footer/brand の共通HTML
 ├── shared/                         # 共通CSS・JS・画像・404
 ├── tools/                          # partial展開、配信ツリー生成、sitemap、metadata検証
 ├── apps/                           # 静的サブサイト
 ├── labs/                           # labs.wakayama.ninja 用の学習・可視化サイト
-├── worker/main.mjs                 # あひるカレンダー更新・取得APIとDurable Object
+├── worker/main.mjs                 # あひるカレンダー・Accountarium向けAPIとDurable Object
 ├── archive/                        # 現在は公開しない退避済みサイト・API・復元メモ
 ├── wrangler.main.jsonc             # 本体用Worker・Durable Object・Static Assets設定
 ├── wrangler.labs.jsonc             # labs用Workers Static Assets設定
@@ -90,7 +89,7 @@ npm run build:deploy
 
 `dist/main/` には `apps/` と `shared/`、`dist/labs/` には `labs/` と `shared/` が入ります。`dist/` は生成物なのでGit管理しません。Cloudflareの無料枠を超えるファイル数や25 MiB超のファイルがある場合、生成処理は失敗します。
 
-`build:deploy` は先に `verify` を実行し、成功した場合だけ配信ツリーを作り直します。ソースの生成漏れは自動補正しません。Cloudflare・VPSのデプロイも、コミット済みの生成結果を検証してから配信します。
+`build:deploy` は先に `verify` を実行し、成功した場合だけ配信ツリーを作り直します。ソースの生成漏れは自動補正しません。Cloudflareへのデプロイも、コミット済みの生成結果を検証してから配信します。
 
 Workers Static Assetsとしてローカル確認する場合は、次のどちらかを実行します。
 
@@ -116,29 +115,23 @@ python -m http.server 8000
 
 ## デプロイ
 
-### Cloudflare Workers（本番配信）
-
 本番配信はCloudflare Workers Static Assetsを使用します。
 
 - `.github/workflows/deploy-cloudflare.yml`: `main` pushまたはActions画面からの手動実行でCloudflareへデプロイ
 
-### VPS（手動ロールバック）
-
-`.github/workflows/deploy.yml` はActions画面から手動実行した場合だけVPSへデプロイします。Cloudflareの本番配信に問題がある場合のロールバック先として、VPS用Secretsを保持しています。
-
-Cloudflare側は次の順で検証・配信します。
+ワークフローは次の順で検証・配信します。
 
 1. `npm ci`
 2. `npm run build:deploy`で検証と`dist/main/`・`dist/labs/`の生成
 3. `wakayama-ninja-main`へ`dist/main/`をデプロイ
 4. `wakayama-ninja-labs`へ`dist/labs/`をデプロイ
 
-Cloudflare側は次の2つのWorkers Static Assetsプロジェクトへ分けて配信します。
+次の2つのWorkers Static Assetsプロジェクトへ分けて配信します。
 
-- `wakayama-ninja-main`: `dist/main/` + `/api/duck-calendar` + SQLite-backed Durable Object
+- `wakayama-ninja-main`: `dist/main/` + `/api/duck-calendar`・`/api/accountarium/services` + Durable Object
 - `wakayama-ninja-labs`: `dist/labs/`
 
-Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ次を登録します。
+デプロイ用ワークフローを実行する前に、GitHub Actions Secretsへ次を登録します。
 
 - `CLOUDFLARE_API_TOKEN`: `Edit Cloudflare Workers`権限を持ち、対象アカウントだけに限定したAPIトークン
 - `CLOUDFLARE_ACCOUNT_ID`: 対象CloudflareアカウントのID
@@ -151,9 +144,7 @@ Cloudflare用ワークフローを実行する前に、GitHub Actions Secretsへ
 - `wakayama-ninja-main` → `wakayama.ninja`
 - `wakayama-ninja-labs` → `labs.wakayama.ninja`
 
-VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック期間が終わるまで保持します。VPS廃止時に手動ワークフローと一緒に削除します。
-
-公開ページは静的ファイルです。動的処理は本体の `/api/duck-calendar` に限定し、認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。日別データの`reported`で勉強報告の有無を明示し、未報告日は救出率0%の失敗として表示します。
+公開ページは静的ファイルです。動的処理は本体のWorker API（`/api/duck-calendar` および `/api/accountarium/services`）に限定しており、`/api/duck-calendar` は認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。日別データの`reported`で勉強報告の有無を明示し、未報告日は救出率0%の失敗として表示します。
 
 トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` からのアクセスは `apps/_redirects` により HTTP 301 で `https://wakayama.ninja/` へ転送します。
 
