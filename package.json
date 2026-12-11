@@ -13,6 +13,7 @@
     "dev:labs": "npm run build:deploy && wrangler dev --config wrangler.labs.jsonc --port 8788",
     "dry-run:main": "npm run build:deploy && wrangler deploy --dry-run --config wrangler.main.jsonc",
     "dry-run:labs": "npm run build:deploy && wrangler deploy --dry-run --config wrangler.labs.jsonc",
+    "test": "node tools/run-tests.js",
     "validate:sites": "node tools/validate-sites.js",
     "verify": "npm run validate:sites && npm run check:js && npm run check:generated"
   },
