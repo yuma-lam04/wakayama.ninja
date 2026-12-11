@@ -53,7 +53,8 @@ const partials = Object.create(null);
 for (const file of fs.readdirSync(PARTIALS_DIR)) {
   if (file.endsWith(".html")) {
     const name = path.basename(file, ".html");
-    partials[name] = fs.readFileSync(path.join(PARTIALS_DIR, file), "utf8").trim();
+    // 内部表現は LF に統一し、出力時に対象ファイルの改行コードへ揃える
+    partials[name] = fs.readFileSync(path.join(PARTIALS_DIR, file), "utf8").replace(/\r\n/g, "\n").trim();
   }
 }
 
@@ -158,9 +159,25 @@ function renderLabsCards() {
 }
 
 /**
+ * ファイルの改行コードを判定する。
+ * マーカー内部は再生成で置き換わるため、マーカー外の本文を優先して判定する。
+ */
+function detectEol(content) {
+  const stripped = content
+    .replace(/<!--\s*PARTIAL:(\w+)[^>]*-->[\s\S]*?<!--\s*\/PARTIAL:\1\s*-->/g, "")
+    .replace(/<!--\s*SITES:cards\s*-->[\s\S]*?<!--\s*\/SITES:cards\s*-->/g, "")
+    .replace(/<!--\s*LABS:cards\s*-->[\s\S]*?<!--\s*\/LABS:cards\s*-->/g, "");
+  if (stripped.includes("\r\n")) return "\r\n";
+  // マーカー外に改行がない場合のみ、ファイル全体の改行コードで判定する
+  if (stripped.includes("\n")) return "\n";
+  return content.includes("\r\n") ? "\r\n" : "\n";
+}
+
+/**
  * 1ファイルの中身を変換する。
  */
 function transform(content) {
+  const eol = detectEol(content);
   // <!-- PARTIAL:NAME [attrs] --> ... <!-- /PARTIAL:NAME -->
   const partialRe = /<!--\s*PARTIAL:(\w+)([^>]*)-->[\s\S]*?<!--\s*\/PARTIAL:\1\s*-->/g;
   let result = content.replace(partialRe, (match, name, attrs) => {
@@ -190,7 +207,8 @@ function transform(content) {
     return `<!-- LABS:cards -->\n${body}\n      <!-- /LABS:cards -->`;
   });
 
-  return result;
+  // 生成内容は LF で組み立てているため、最後にファイル本来の改行コードへ揃えて混在を防ぐ
+  return result.replace(/\r\n/g, "\n").replace(/\n/g, eol);
 }
 
 /**

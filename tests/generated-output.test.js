@@ -124,3 +124,37 @@ test("verifyは生成漏れを補正せず、generate後に検証・配信ビル
     assert.ok(app.exists(`dist/${surface}/404.html`));
   }
 });
+
+for (const [label, newline] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
+  test(`${label}の生成済みファイルを再生成しても改行コードを維持し、再実行で更新しない`, (t) => {
+    const app = fixture(t);
+    // リポジトリ側の改行コードに依存しないよう、対象HTMLの改行を揃える
+    const htmlFiles = app.snapshot().map(([file]) => file.replaceAll("\\", "/")).filter((file) => /^(apps|labs|shared)[\\/].*\.html$/.test(file));
+    for (const file of htmlFiles) app.write(file, app.read(file).replace(/\r\n/g, "\n").replace(/\n/g, newline));
+    const expected = Object.fromEntries(htmlFiles.map((file) => [file, app.read(file)]));
+
+    // 生成済みの内容を古い状態にして、再生成で書き込みを発生させる
+    for (const file of ["apps/index.html", "labs/index.html", "labs/404.html"]) {
+      const stale = expected[file].replace(/(<!-- (?:PARTIAL:\w+[^>]*|SITES:cards|LABS:cards) -->)[\s\S]*?(<!-- \/(?:PARTIAL:\w+|SITES:cards|LABS:cards) -->)/, "$1古い生成内容$2");
+      assert.notEqual(stale, expected[file]);
+      app.write(file, stale);
+    }
+    const first = app.run("build-partials.js");
+    succeeds(first);
+    assert.match(first.stdout, /updated:/);
+    for (const file of htmlFiles) {
+      const html = app.read(file);
+      assert.equal(html, expected[file], `${file}が元の改行コードのまま再生成される`);
+      if (newline === "\n") assert.ok(!html.includes("\r"), `${file}にCRが混入している`);
+      else assert.ok(!/(?<!\r)\n/.test(html), `${file}にLF単独の改行が混入している`);
+    }
+
+    // 再実行しても書き込みがなく、検証も通る
+    const before = app.snapshot();
+    const second = app.run("build-partials.js");
+    succeeds(second);
+    assert.doesNotMatch(second.stdout, /updated:/);
+    succeeds(app.run("build-partials.js", ["--check"]));
+    assert.deepEqual(app.snapshot(), before);
+  });
+}

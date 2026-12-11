@@ -32,6 +32,8 @@ function fixture(t) {
     write(path.join("tools", file), fs.readFileSync(path.join(ROOT, "tools", file)));
   }
   return {
+    root,
+    htmlFiles,
     read(relative) { return fs.readFileSync(path.join(root, relative), "utf8"); },
     write,
     remove(relative) { fs.unlinkSync(path.join(root, relative)); },
@@ -124,4 +126,59 @@ test("個別指定では対象だけ生成し、対象外の不明partialは処�
   assert.doesNotMatch(changed[0], /古いnav/);
   assert.equal(app.run(["apps/panda"]).status, 0);
   assert.deepEqual(app.snapshot(), after);
+});
+
+// 改行コードを newline に揃える(テスト用の fixture 準備)
+function withNewline(text, newline) {
+  return text.replace(/\r\n/g, "\n").replace(/\n/g, newline);
+}
+
+// 改行コードが newline だけで構成されている(混在していない)ことを確認する
+function assertOnlyNewline(text, newline, label) {
+  if (newline === "\n") assert.ok(!text.includes("\r"), `${label}: LFファイルにCRが混入している`);
+  else assert.ok(!/(?<!\r)\n/.test(text), `${label}: CRLFファイルにLF単独の改行が混入している`);
+}
+
+for (const [fileLabel, fileNewline] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
+  for (const [partialLabel, partialNewline] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
+    test(`${fileLabel}のHTMLを${partialLabel}のpartialで再生成しても改行コードを維持し、再実行で更新しない`, (t) => {
+      const app = fixture(t);
+      // リポジトリ側の改行コードに依存しないよう、全HTMLとpartialの改行を揃える
+      for (const file of app.htmlFiles) app.write(file, withNewline(app.read(file), fileNewline));
+      for (const file of fs.readdirSync(path.join(app.root, "_partials"))) {
+        const relative = path.join("_partials", file);
+        app.write(relative, withNewline(app.read(relative), partialNewline));
+      }
+      const expected = app.snapshot();
+
+      // 生成結果が古い状態を作り、partialとカード両方の書き換えを発生させる
+      const top = app.read("apps/index.html");
+      app.write("apps/index.html", top.replace(/(<!-- SITES:cards -->)[\s\S]*?(<!-- \/SITES:cards -->)/, "$1古いカード$2"));
+      const panda = app.read("apps/panda/index.html");
+      app.write("apps/panda/index.html", panda.replace(/(<!-- PARTIAL:nav[^>]*-->)[\s\S]*?(<!-- \/PARTIAL:nav -->)/, "$1古いnav$2"));
+
+      const first = app.run();
+      assert.equal(first.status, 0, first.stderr);
+      assert.match(first.stdout, /updated:/);
+      const after = app.snapshot();
+      assert.deepEqual(after, expected, "元の改行コードのまま既存の生成内容へ戻る");
+      app.htmlFiles.forEach((file, index) => assertOnlyNewline(after[index], fileNewline, file));
+
+      // 再実行しても書き込みが発生しない
+      const second = app.run();
+      assert.equal(second.status, 0, second.stderr);
+      assert.doesNotMatch(second.stdout, /updated:/);
+      assert.deepEqual(app.snapshot(), expected);
+    });
+  }
+}
+
+test("マーカー外にCRLFが含まれる混在ファイルはCRLFへ揃える", (t) => {
+  const app = fixture(t);
+  app.write("apps/panda/index.html", "<p>a</p>\r\n<!-- PARTIAL:footer --><!-- /PARTIAL:footer -->\n<p>b</p>\n");
+  const result = app.run(["apps/panda"]);
+  assert.equal(result.status, 0, result.stderr);
+  const html = app.read("apps/panda/index.html");
+  assertOnlyNewline(html, "\r\n", "apps/panda/index.html");
+  assert.equal(app.run(["apps/panda"]).stdout.includes("updated:"), false);
 });
