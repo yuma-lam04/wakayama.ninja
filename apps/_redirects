@@ -1,0 +1,9 @@
+# 旧URLを新トップおよびlabs側へHTTP 301で恒久転送する
+/top https://wakayama.ninja/ 301
+/top/ https://wakayama.ninja/ 301
+/sort https://labs.wakayama.ninja/sort 301
+/sort/ https://labs.wakayama.ninja/sort 301
+/search https://labs.wakayama.ninja/search 301
+/search/ https://labs.wakayama.ninja/search 301
+/tree https://labs.wakayama.ninja/tree 301
+/tree/ https://labs.wakayama.ninja/tree 301

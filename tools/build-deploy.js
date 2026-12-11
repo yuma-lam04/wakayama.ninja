@@ -76,6 +76,11 @@ function validateOutput(target) {
     path.join(target.output, "shared", "nav.js"),
   ];
 
+  // 本体の旧URL転送ルールが配信ツリーへ確実に含まれることを検証する。
+  if (target.name === "main") {
+    requiredFiles.push(path.join(target.output, "_redirects"));
+  }
+
   for (const requiredFile of requiredFiles) {
     if (!fs.existsSync(requiredFile)) {
       throw new Error(`required deploy file not found: ${path.relative(ROOT, requiredFile)}`);

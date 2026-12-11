@@ -155,7 +155,7 @@ VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック�
 
 公開ページは静的ファイルです。動的処理は本体の `/api/duck-calendar` に限定し、認証付きPUTで月別JSONを保存、GETで公開用JSONを返します。日別データの`reported`で勉強報告の有無を明示し、未報告日は救出率0%の失敗として表示します。
 
-トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` へのリダイレクト設定は移行時に外しました。
+トップページはドメイン直下(`https://wakayama.ninja/`)へ移行済みです。旧 `/top` からのアクセスは `apps/_redirects` により HTTP 301 で `https://wakayama.ninja/` へ転送します。
 
 ## 開発メモ
 
@@ -168,7 +168,7 @@ VPS用Secrets（`VPS_HOST`、`VPS_USER`、`VPS_SSH_KEY`）はロールバック�
 - `_partials/labsFooter.html` はlabsトップ・本体へのリンクとブランド表示を持ち、両サイトをフッターから相互移動できます
 - `shared/shared.css` が共通デザイントークンと基本コンポーネントのソースです
 - 新しいサイトを公開するときは該当する `sites.json` と、必要に応じてnavを更新します。sitemapは `tools/build-sitemap.js` で両方とも生成します
-- 旧 `/sort`、`/search`、`/tree` は labs 側へ移行済みで、`apps/` 側にはリダイレクト用の受け皿だけを残しています
+- 旧 `/top`、`/sort`、`/search`、`/tree` は `apps/_redirects` により HTTP 301 で転送します（`/top` は `https://wakayama.ninja/`、`/sort`・`/search`・`/tree` は `labs.wakayama.ninja` 側へ転送）
 - `retro-top` はトップページ下部の「旧式トップ」リンクから公開しています
 - `mikan-factory` は未公開の作業中サイトです
 - `duck-calendar` はトップカード・常設nav・sitemapへ載せず、Discordの結果メッセージから直接案内します
