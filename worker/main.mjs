@@ -193,6 +193,8 @@ export class AccountariumServiceStore extends DurableObject {
   cleanExpired(now) {
     this.ctx.storage.sql.exec("DELETE FROM sessions WHERE expires_at <= ?", now);
     this.ctx.storage.sql.exec("DELETE FROM accounts WHERE status = 'pending' AND created_at <= ?", now - ACCOUNTARIUM_PENDING_MS);
+    // 保留中アカウントが存在しないメールアドレスの試行履歴を残さないように削除する。
+    this.ctx.storage.sql.exec("DELETE FROM verification_attempts WHERE email_hash NOT IN (SELECT email_hash FROM accounts WHERE status = 'pending')");
   }
 
   beginSignup(account) {
@@ -237,13 +239,20 @@ export class AccountariumServiceStore extends DurableObject {
     return rows.length === 0 ? null : rows[0];
   }
 
-  confirmVerification(verificationHash, sessionHash, sessionExpiresAt, now) {
+  confirmVerification(verificationHash, sessionHash, sessionExpiresAt, now, expectedEmailHash = null) {
     this.cleanExpired(now);
-    const rows = this.ctx.storage.sql.exec(
-      `SELECT email_hash, member_number FROM accounts
-       WHERE status = 'pending' AND verification_hash = ? AND verification_expires_at > ?`,
-      verificationHash, now,
-    ).toArray();
+    // code 方式では指定メールアドレスの email_hash も一致する保留アカウントだけを確認対象にする。
+    const rows = expectedEmailHash !== null
+      ? this.ctx.storage.sql.exec(
+        `SELECT email_hash, member_number FROM accounts
+         WHERE status = 'pending' AND verification_hash = ? AND verification_expires_at > ? AND email_hash = ?`,
+        verificationHash, now, expectedEmailHash,
+      ).toArray()
+      : this.ctx.storage.sql.exec(
+        `SELECT email_hash, member_number FROM accounts
+         WHERE status = 'pending' AND verification_hash = ? AND verification_expires_at > ?`,
+        verificationHash, now,
+      ).toArray();
     if (rows.length === 0) return null;
     const account = rows[0];
     this.ctx.storage.sql.exec(
@@ -297,6 +306,8 @@ export class AccountariumServiceStore extends DurableObject {
     if (rows.length === 0) return false;
     this.ctx.storage.sql.exec("DELETE FROM sessions WHERE email_hash = ?", rows[0].email_hash);
     this.ctx.storage.sql.exec("DELETE FROM accounts WHERE email_hash = ?", rows[0].email_hash);
+    // 退会時に該当アカウントの試行回数レコードも明示的に削除する。
+    this.ctx.storage.sql.exec("DELETE FROM verification_attempts WHERE email_hash = ?", rows[0].email_hash);
     return true;
   }
 }
@@ -666,10 +677,14 @@ async function handleAccountariumAuth(request, env, serviceId, action) {
     }
     const verificationHash = await sha256(body.token);
     const codeEmail = codeMode ? normalizeEmail(body.email) : null;
-    if (codeMode && (!codeEmail || !(await serviceStore.consumeVerificationAttempt(await sha256(codeEmail))))) return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
+    // code 方式では試行回数カウントと同じ email_hash を confirmVerification へ渡して検証する。
+    const codeEmailHash = codeEmail ? await sha256(codeEmail) : null;
+    if (codeMode && (!codeEmailHash || !(await serviceStore.consumeVerificationAttempt(codeEmailHash)))) {
+      return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
+    }
     const sessionToken = randomSecret();
     const expiresAt = now + ACCOUNTARIUM_SESSION_MS;
-    const confirmed = await serviceStore.confirmVerification(verificationHash, await sha256(sessionToken), expiresAt, now);
+    const confirmed = await serviceStore.confirmVerification(verificationHash, await sha256(sessionToken), expiresAt, now, codeEmailHash);
     if (!confirmed) return accountariumJson({ error: "confirmation link is invalid or expired" }, { status: 400 });
     return accountariumJson({ signedIn: true, memberNumber: confirmed.memberNumber }, {
       headers: { "set-cookie": sessionCookie(serviceId, sessionToken, expiresAt) },

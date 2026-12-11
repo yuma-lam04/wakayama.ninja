@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { webcrypto, timingSafeEqual } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import vm from "node:vm";
 
@@ -32,7 +33,13 @@ const worker = new vm.SourceTextModule(await readFile(new URL("../worker/main.mj
 await worker.link((specifier) => {
   assert.equal(specifier, "cloudflare:workers");
   return new vm.SyntheticModule(["DurableObject"], function () {
-    this.setExport("DurableObject", class {});
+    // DurableObject 実クラスがコンストラクタで this.ctx / this.env を参照できるよう保持する。
+    this.setExport("DurableObject", class {
+      constructor(ctx, env) {
+        this.ctx = ctx;
+        this.env = env;
+      }
+    });
   }, { context });
 });
 await worker.evaluate();
@@ -46,54 +53,93 @@ function service() {
   };
 }
 
+// Node.js 標準の node:sqlite を Cloudflare Durable Objects の ctx.storage.sql.exec 互換で包む。
+function createSqlContext() {
+  const db = new DatabaseSync(":memory:");
+  const queries = [];
+  const ctx = {
+    blockConcurrencyWhile(fn) {
+      return fn();
+    },
+    storage: {
+      sql: {
+        exec(query, ...params) {
+          queries.push(query);
+          const statement = db.prepare(query);
+          const trimmed = query.trimStart().toUpperCase();
+          const rows = /^(SELECT|PRAGMA|WITH|EXPLAIN)\b/.test(trimmed)
+            ? statement.all(...params)
+            : (statement.run(...params), []);
+          return {
+            toArray() {
+              return rows;
+            },
+          };
+        },
+      },
+    },
+  };
+  return { ctx, db, queries };
+}
+
 function storage() {
-  const saved = new Map();
-  const accounts = new Map();
-  const rateRequests = new Map();
-  const idempotency = new Map();
+  const serviceStores = new Map();
+  const rateLimits = new Map();
+  const authRateLimits = new Map();
+  const getOrCreate = (map, key, DurableClass) => {
+    if (!map.has(key)) {
+      const sql = createSqlContext();
+      map.set(key, { ...sql, instance: new DurableClass(sql.ctx, {}) });
+    }
+    return map.get(key);
+  };
   return {
-    saved,
-    accounts,
+    serviceStores,
+    rateLimits,
+    authRateLimits,
+    get saved() {
+      const map = new Map();
+      for (const [id, entry] of serviceStores) {
+        const payload = entry.instance.getService();
+        if (payload !== null) map.set(id, payload);
+      }
+      return map;
+    },
     env: {
-      ACCOUNTARIUM_SERVICE_STORE: { getByName(id) { return {
-        getService: () => saved.get(id) ?? null,
-        createService: (payload) => {
-          if (saved.has(id)) return false;
-          saved.set(id, payload);
-          return true;
-        },
-        beginSignup: (account) => {
-          accounts.set(`${id}:${account.emailHash}`, {
-            email_hash: account.emailHash,
-            email: account.email,
-            password_salt: account.passwordSalt,
-            password_hash: account.passwordHash,
-            status: "pending",
-            member_number: account.memberNumber,
-            verification_hash: account.verificationHash,
-          });
-          return { created: true, status: "pending", email: account.email };
-        },
-        getAccount: (emailHash) => accounts.get(`${id}:${emailHash}`) ?? null,
-        createSession: (emailHash) => {
-          const account = accounts.get(`${id}:${emailHash}`);
-          return account && account.status === "verified" ? { memberNumber: account.member_number } : null;
-        },
-      }; } },
-      ACCOUNTARIUM_RATE_LIMIT: { getByName(id) { return {
-        consume: (_now, limit) => {
-          const count = rateRequests.get(id) || 0;
-          if (count >= limit) return false;
-          rateRequests.set(id, count + 1);
-          return true;
-        },
-        getSavedServiceId: (requestId) => idempotency.get(`${id}:${requestId}`) ?? null,
-        saveServiceId: (requestId, serviceId) => idempotency.set(`${id}:${requestId}`, serviceId),
-      }; } },
-      ACCOUNTARIUM_AUTH_RATE_LIMIT: { getByName() { return { consume: () => true }; } },
+      ACCOUNTARIUM_SERVICE_STORE: {
+        getByName: (id) => getOrCreate(serviceStores, id, worker.namespace.AccountariumServiceStore).instance,
+      },
+      ACCOUNTARIUM_RATE_LIMIT: {
+        getByName: (id) => getOrCreate(rateLimits, id, worker.namespace.AccountariumRateLimit).instance,
+      },
+      ACCOUNTARIUM_AUTH_RATE_LIMIT: {
+        getByName: (id) => getOrCreate(authRateLimits, id, worker.namespace.AccountariumAuthRateLimit).instance,
+      },
       ASSETS: { fetch: async (request) => new Response(request.url) },
     },
   };
+}
+
+function seedService(state, id, registration = { flow: "steps", verification: "code", captcha: false }, overrides = {}) {
+  const createdAt = new Date().toISOString();
+  const payload = {
+    ...service(),
+    ...overrides,
+    id,
+    createdAt,
+    templateVersion: 2,
+    registration,
+  };
+  const store = state.env.ACCOUNTARIUM_SERVICE_STORE.getByName(id);
+  assert.equal(store.createService(JSON.stringify(payload), createdAt), true);
+  return { id, payload, entry: state.serviceStores.get(id) };
+}
+
+function extractConfirmationToken(email) {
+  const codeMatch = /確認コード:\s*(\d{6})/.exec(email.text);
+  if (codeMatch) return codeMatch[1];
+  const linkMatch = /#confirm=([^\s]+)/.exec(email.text);
+  return linkMatch ? decodeURIComponent(linkMatch[1]) : null;
 }
 
 async function create(data, state, requestId = crypto.randomUUID()) {
@@ -174,8 +220,7 @@ test("登録開始は確認メールを送れた場合だけ受理し、URLフ�
 
 test("PBKDF2反復回数がCloudflare Workers上限（100,000回以下）に収まりsignupとloginが成功する", async () => {
   const state = storage();
-  const created = await create(service(), state);
-  const { id } = await created.json();
+  const { id } = seedService(state, "pbkdf2test23", { flow: "steps", verification: "link", captcha: false });
   deliveredEmails.length = 0;
 
   const signup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
@@ -184,11 +229,16 @@ test("PBKDF2反復回数がCloudflare Workers上限（100,000回以下）に収�
     body: JSON.stringify({ email: "member@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
   }), { ...state.env, RESEND_API_KEY: "test-key" });
   assert.equal(signup.status, 202);
+  const token = extractConfirmationToken(deliveredEmails[0]);
+  assert.ok(token);
 
-  // 登録されたアカウントを認証済みにして login 経路の PBKDF2 照合も上限内で通ることを確認する。
-  const storedAccount = [...state.accounts.values()][0];
-  assert.ok(storedAccount);
-  storedAccount.status = "verified";
+  const confirm = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.1" },
+    body: JSON.stringify({ token }),
+  }), state.env);
+  assert.equal(confirm.status, 200);
+  const confirmBody = await confirm.json();
 
   const login = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/login`, {
     method: "POST",
@@ -198,7 +248,7 @@ test("PBKDF2反復回数がCloudflare Workers上限（100,000回以下）に収�
   assert.equal(login.status, 200);
   const loginBody = await login.json();
   assert.equal(loginBody.signedIn, true);
-  assert.equal(loginBody.memberNumber, storedAccount.member_number);
+  assert.equal(loginBody.memberNumber, confirmBody.memberNumber);
 
   const wrongPassword = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/login`, {
     method: "POST",
@@ -206,4 +256,142 @@ test("PBKDF2反復回数がCloudflare Workers上限（100,000回以下）に収�
     body: JSON.stringify({ email: "member@example.test", password: "wrong-password-123" }),
   }), state.env);
   assert.equal(wrongPassword.status, 401);
+});
+
+test("code方式の確認コード検証は正規メールアドレスでのみ成功し別メールアドレスでの流用を拒否する", async () => {
+  const state = storage();
+  const { id, entry } = seedService(state, "cadetest2345", { flow: "steps", verification: "code", captcha: false });
+  deliveredEmails.length = 0;
+
+  const signup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+    body: JSON.stringify({ email: "victim@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(signup.status, 202);
+  const code = extractConfirmationToken(deliveredEmails[0]);
+  assert.match(code, /^\d{6}$/);
+
+  // 別メールアドレスを指定して正しい確認コードを送っても拒否される。
+  const hijacked = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.11" },
+    body: JSON.stringify({ email: "attacker@example.test", token: code }),
+  }), state.env);
+  assert.equal(hijacked.status, 400);
+
+  // 正規メールアドレスで正しい確認コードを送れば認証に成功し、試行履歴が消える。
+  const confirmed = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+    body: JSON.stringify({ email: "victim@example.test", token: code }),
+  }), state.env);
+  assert.equal(confirmed.status, 200);
+  const body = await confirmed.json();
+  assert.equal(body.signedIn, true);
+  assert.match(body.memberNumber, /^AC-/);
+
+  // cleanExpired が走った時点で、存在しない attacker 側の試行履歴も含め verification_attempts は空になる。
+  const attempts = entry.db.prepare("SELECT * FROM verification_attempts").all();
+  assert.equal(attempts.length, 0);
+});
+
+test("code方式で別メールアドレスを次々変えても対象コードを突破できず同一メール5回超過で拒否される", async () => {
+  const state = storage();
+  const { id } = seedService(state, "cabrute23456", { flow: "steps", verification: "code", captcha: false });
+  deliveredEmails.length = 0;
+
+  const signup = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/signup`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.20" },
+    body: JSON.stringify({ email: "target@example.test", password: "long-password-123", passwordConfirmation: "long-password-123", agreed: true }),
+  }), { ...state.env, RESEND_API_KEY: "test-key" });
+  assert.equal(signup.status, 202);
+  const validCode = extractConfirmationToken(deliveredEmails[0]);
+  const wrongCode = validCode === "000000" ? "111111" : "000000";
+
+  // 攻撃者が別メールアドレスを毎回変えて正しいコードを送っても突破できない。
+  for (let index = 0; index < 8; index += 1) {
+    const attempt = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+      method: "POST",
+      headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.21" },
+      body: JSON.stringify({ email: `other-${index}@example.test`, token: validCode }),
+    }), state.env);
+    assert.equal(attempt.status, 400);
+  }
+
+  // 同一メールアドレスで誤ったコードを 5 回試行した後は、6 回目に正しいコードを送っても拒否される。
+  for (let index = 0; index < 5; index += 1) {
+    const attempt = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+      method: "POST",
+      headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.20" },
+      body: JSON.stringify({ email: "target@example.test", token: wrongCode }),
+    }), state.env);
+    assert.equal(attempt.status, 400);
+  }
+
+  const sixthAttempt = await worker.namespace.default.fetch(new Request(`https://test.invalid/api/accountarium/services/${id}/confirm`, {
+    method: "POST",
+    headers: { origin: "https://test.invalid", "content-type": "application/json", "CF-Connecting-IP": "203.0.113.20" },
+    body: JSON.stringify({ email: "target@example.test", token: validCode }),
+  }), state.env);
+  assert.equal(sixthAttempt.status, 400);
+});
+
+test("cleanExpiredとdeleteAccountがverification_attemptsの不要レコードを削除する", async () => {
+  const state = storage();
+  const { id, entry } = seedService(state, "ceandb234567", { flow: "steps", verification: "code", captcha: false });
+  const store = entry.instance;
+  const now = Date.now();
+
+  // pending アカウント 1 件と、未登録ダミーメールアドレスの試行履歴を作成する。
+  store.beginSignup({
+    email: "pending@example.test",
+    emailHash: "hash-pending",
+    passwordSalt: "salt",
+    passwordHash: "hash",
+    memberNumber: "AC-PENDING1",
+    verificationHash: "ver-pending",
+    verificationExpiresAt: now + 600_000,
+    now,
+  });
+  store.consumeVerificationAttempt("hash-pending");
+  store.consumeVerificationAttempt("hash-orphan");
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM verification_attempts").get().count, 2);
+
+  // 未登録メールアドレスの試行履歴だけが cleanExpired で削除され、有効な pending 分は残る。
+  store.cleanExpired(now + 1000);
+  assert.deepEqual(
+    entry.db.prepare("SELECT email_hash FROM verification_attempts").all().map((row) => row.email_hash),
+    ["hash-pending"],
+  );
+
+  // pending の保持期限（7日）を過ぎると pending アカウントと共に試行履歴も削除される。
+  store.cleanExpired(now + 7 * 24 * 60 * 60 * 1000);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM accounts").get().count, 0);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM verification_attempts").get().count, 0);
+
+  // deleteAccount でも sessions / accounts とあわせて verification_attempts 削除クエリを実行し行を消す。
+  store.beginSignup({
+    email: "member@example.test",
+    emailHash: "hash-member",
+    passwordSalt: "salt",
+    passwordHash: "hash",
+    memberNumber: "AC-MEMBER1",
+    verificationHash: "ver-member",
+    verificationExpiresAt: now + 600_000,
+    now,
+  });
+  const confirmed = store.confirmVerification("ver-member", "session-member", now + 600_000, now, "hash-member");
+  assert.equal(confirmed?.memberNumber, "AC-MEMBER1");
+  store.consumeVerificationAttempt("hash-member");
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM verification_attempts WHERE email_hash = ?").get("hash-member").count, 1);
+
+  entry.queries.length = 0;
+  assert.equal(store.deleteAccount("session-member", now + 1000), true);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM sessions WHERE email_hash = ?").get("hash-member").count, 0);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM accounts WHERE email_hash = ?").get("hash-member").count, 0);
+  assert.equal(entry.db.prepare("SELECT COUNT(*) AS count FROM verification_attempts WHERE email_hash = ?").get("hash-member").count, 0);
+  assert.ok(entry.queries.some((query) => query.includes("DELETE FROM verification_attempts WHERE email_hash = ?")));
+  assert.ok(id);
 });
