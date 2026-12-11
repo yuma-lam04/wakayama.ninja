@@ -210,3 +210,72 @@ test("build-deploy.js 実行で dist/main/_headers と dist/labs/_headers が生
     );
   }
 });
+
+/**
+ * PNGファイルのシグネチャとIHDRチャンクから画像幅・高さを読み取る。
+ */
+function readPngDimensions(filePath) {
+  const buf = fs.readFileSync(filePath);
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.ok(buf.length >= 24, `${filePath} のPNGヘッダ長が不足しています`);
+  assert.ok(buf.subarray(0, 8).equals(pngSignature), `${filePath} がPNGシグネチャを持ちます`);
+  assert.equal(buf.subarray(12, 16).toString("ascii"), "IHDR", `${filePath} の先頭チャンクがIHDRです`);
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  };
+}
+
+/**
+ * 公開対象の追跡済みHTMLファイル一覧を取得する（archive/ や未追跡ファイルは対象外）。
+ */
+function listTrackedPublicHtmlFiles() {
+  const gitResult = spawnSync("git", ["ls-files", "apps", "labs", "shared/404.html"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  assert.ifError(gitResult.error);
+  assert.equal(gitResult.status, 0, gitResult.stderr);
+  return gitResult.stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((rel) => rel.endsWith(".html"));
+}
+
+test("公開対象HTMLとcreate-site.jsの /shared/favicon.png リンクに sizes=\"512x512\" が明示されている", () => {
+  const htmlFiles = listTrackedPublicHtmlFiles();
+  assert.ok(htmlFiles.length > 0, "公開対象HTMLが1件以上見つかる");
+
+  const targets = [...htmlFiles, "tools/create-site.js"];
+  let checkedCount = 0;
+
+  for (const rel of targets) {
+    const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    const faviconLinks = content.match(/<link\b[^>]*href="\/shared\/favicon\.png"[^>]*>/g) || [];
+    for (const tag of faviconLinks) {
+      checkedCount += 1;
+      assert.match(
+        tag,
+        /\bsizes="512x512"/,
+        `${rel} の /shared/favicon.png リンクに sizes="512x512" がありません: ${tag}`
+      );
+    }
+  }
+
+  assert.ok(checkedCount >= 26, `favicon.png リンクの検証件数が想定より少ないです (${checkedCount}件)`);
+});
+
+test("共通PNG 4 件が有効なPNGであり解像度が維持されている", () => {
+  const expectedDimensions = [
+    ["shared/og-image.png", 1200, 630],
+    ["shared/favicon.png", 512, 512],
+    ["shared/favicon-192.png", 192, 192],
+    ["shared/apple-touch-icon.png", 180, 180],
+  ];
+
+  for (const [rel, width, height] of expectedDimensions) {
+    const filePath = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(filePath), `${rel} が存在する`);
+    assert.deepEqual(readPngDimensions(filePath), { width, height }, `${rel} の解像度が維持されている`);
+  }
+});
