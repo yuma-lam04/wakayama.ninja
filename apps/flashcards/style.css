@@ -82,7 +82,7 @@
 }
 
 .tab-button.is-active {
-  color: var(--wa-ink);
+  color: var(--wa-orange-button-text);
   border-color: var(--wa-orange);
   background: var(--wa-orange);
 }

@@ -529,7 +529,7 @@ main {
 
 .algorithm-tabs input:checked + span {
   background: var(--wa-orange);
-  color: var(--wa-ink);
+  color: var(--wa-orange-button-text);
 }
 
 .subject-field {

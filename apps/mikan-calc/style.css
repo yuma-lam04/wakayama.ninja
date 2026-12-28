@@ -130,7 +130,7 @@ main {
 
 .key--eq {
   background-color: var(--wa-orange);
-  color: var(--wa-ink);
+  color: var(--wa-orange-button-text);
   border-color: var(--wa-orange);
   grid-column: span 2;
 }

@@ -37,6 +37,9 @@
 
   --wa-cream: #FFFDF8;        /* ログ・見出し行などの生成り背景 */
 
+  /* オレンジで塗ったボタンと選択中のタブの文字色 */
+  --wa-orange-button-text: var(--wa-white);
+
   /* 教材サイト(labs)の状態色。可視化盤面で「意味」を持つ色はこの層を参照する。 */
   --state-focus: var(--wa-orange);       /* 注目中・現在位置(背景/装飾用) */
   --state-settled: var(--wa-green);      /* 確定・成功・ヒット・一致 */
@@ -152,7 +155,7 @@ body.nav-open {
   min-height: 2.75rem;
   padding: 0.7rem 2.5rem;
   background-color: var(--wa-orange);
-  color: var(--wa-ink);
+  color: var(--wa-orange-button-text);
   border: none;
   border-radius: 6px;
   font-size: 1rem;

@@ -71,7 +71,7 @@
 .part-tool[aria-pressed="true"] { border-color: var(--wa-orange); background: var(--wa-orange-pale); }
 .part-icon { width: 36px; height: 24px; overflow: visible; }
 .playback { display: flex; align-items: center; gap: 9px; flex-shrink: 0; font-size: 11px; }
-.playback #playButton { background: var(--wa-orange); border-color: var(--wa-orange); min-width: 60px; }
+.playback #playButton { background: var(--wa-orange); border-color: var(--wa-orange); color: var(--wa-orange-button-text); min-width: 60px; }
 .playback label { display: flex; align-items: center; gap: 7px; color: var(--wa-gray); }
 #timeText { font: 12px monospace; color: var(--wa-ink-light); white-space: nowrap; }
 .panel-tabs { flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: var(--wa-cream); border-top: 1px solid var(--wa-gray-light); min-height: 36px; }
