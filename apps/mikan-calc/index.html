@@ -74,16 +74,20 @@
 
   <main id="main">
     <div class="calc-wrap">
-      <!-- PARTIAL:brand -->
+      <section class="calc" aria-labelledby="calc-title">
+        <div class="calc-nameplate">
+          <h1 class="calc-title" id="calc-title">
+            <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 7Q10 3 5 3Q6 7 12 7M12 7Q13 2 20 2Q19 7 12 7" fill="var(--wa-green)"/>
+              <ellipse cx="12" cy="14.3" rx="10" ry="8" fill="var(--wa-orange)"/>
+              <path d="M5.5 13q.5-2.1 2.5-3" fill="none" stroke="var(--wa-orange-pale)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            みかん電卓
+          </h1>
+          <!-- PARTIAL:brand -->
 <p class="site-label">wakayama.ninja</p>
 <!-- /PARTIAL:brand -->
-      <h1 class="calc-title">みかん電卓</h1>
-      <p class="lead">
-        計算するとみかんが降ってきます。<br>
-        マイナスの計算結果は、積もったみかんが天に召されます。
-      </p>
-
-      <section class="calc" aria-label="電卓">
+        </div>
         <div class="calc-display">
           <div class="calc-expr" id="expr">&nbsp;</div>
           <div class="calc-result" id="result">0</div>
@@ -91,8 +95,8 @@
 
         <div class="calc-keys">
           <button class="key key--util" data-act="clear">AC</button>
-          <button class="key" data-val="(">(</button>
-          <button class="key" data-val=")">)</button>
+          <button class="key key--util" data-val="(">(</button>
+          <button class="key key--util" data-val=")">)</button>
           <button class="key key--op" data-val="/">÷</button>
 
           <button class="key" data-val="7">7</button>
