@@ -526,18 +526,10 @@
   display: none;
 }
 
+/* 集中表示では図の下に詳細を置き、縦に収まらない分は外枠でスクロールする。 */
 .tree-shell.is-expanded .graph-layout {
-  flex: 1 1 auto;
+  flex-shrink: 0;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 0;
-}
-
-.tree-shell.is-expanded .graph-panel {
-  min-height: 0;
-}
-
-.tree-shell.is-expanded .detail-panel {
-  position: static;
 }
 
 .tree-shell.is-expanded .citrus-graph {
@@ -575,14 +567,14 @@ body.has-expanded-tree {
 }
 
 @media (min-width: 960px) {
+  /* 通常表示では詳細を別の列に置き、品種情報が長くてもズーム操作を図内に保つ。 */
+  .graph-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+
   .detail-panel {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    width: 20rem;
-    z-index: 5;
     background-color: var(--wa-white);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   }
 }
 
