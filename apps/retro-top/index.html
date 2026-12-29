@@ -20,7 +20,7 @@
   <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
-  <meta name="theme-color" content="#c0c0c0">
+  <meta name="theme-color" content="#090931">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -35,27 +35,25 @@
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/shared/shared.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="retro-shell">
+<body data-theme="night">
+  <main id="main" class="retro-shell">
     <header class="retro-header">
-      <p class="retro-warning">◆◆◆ このページは旧式表示モードです ◆◆◆</p>
-      <div class="retro-title-row">
-        <img src="/shared/favicon-192.png" width="64" height="64" alt="" class="retro-logo">
-        <div>
-          <p class="retro-kicker">Since 2026 / Sorry, Japanese only / no warranty</p>
-          <h1>ようこそ wakayama.ninja へ</h1>
-        </div>
+      <div class="retro-coast">
+        <div aria-hidden="true" class="sparkles">✦</div>
+        <h1>
+          <span class="greet"><b style="--i:0">★</b><b style="--i:1">よ</b><b style="--i:2">う</b><b style="--i:3">こ</b><b style="--i:4">そ</b><b style="--i:5">！</b><b style="--i:6">★</b></span>
+          <img src="title.png" alt="wakayama.ninja" width="392" height="64">
+        </h1>
+        <p>Since 2026　/　Japanese only</p>
       </div>
-      <p class="retro-marquee" aria-label="お知らせ">
-        <span>★ キリ番を踏んだ方は心の中で報告してください ★ 無断リンク歓迎 ★ 和歌山に関する特に必要のないページを収集中 ★</span>
-      </p>
-      <p class="retro-blink">！！！！！ 推奨環境 Internet Explorer 5.5 / 800x600 / 256色 ！！！！！</p>
+      <div class="retro-marquee">
+        <button type="button" id="marqueeToggle" aria-label="お知らせを停止" title="お知らせを停止">Ⅱ</button>
+        <p><span>☆彡　キリ番を踏んだ方は心の中で報告してください　☆彡　みかん同盟 会員募集中！！　☆彡　次のキリ番は <b class="next-hit">????</b> です　☆彡　相互リンク大歓迎 (^o^)／</span></p>
+      </div>
     </header>
 
     <nav class="retro-top-links" aria-label="旧式トップリンク">
@@ -66,67 +64,33 @@
       <a href="developer/">開発者紹介</a>
     </nav>
 
-    <section class="retro-alerts" aria-label="重要そうなお知らせ">
-      <p class="retro-rainbow">★☆★ みかん同盟 会員募集中 ★☆★</p>
-      <p class="retro-spin">更新ボタンを連打しないでください</p>
-      <p class="retro-free-link">このサイトはリンクフリーです。たぶん。</p>
-      <p class="retro-sync" id="retroStatus">現在のリンク集と同期中です...</p>
-    </section>
-
+    <div class="switches">
+      <div class="wall"><b>壁紙<span>変更 ⇒</span></b>
+        <button type="button" data-wall="auto" aria-pressed="true" title="日本時間の6時に海、16時に夕焼け、18時に星空に切り替えます">自動</button>
+        <button type="button" data-wall="day" aria-pressed="false">海</button>
+        <button type="button" data-wall="sunset" aria-pressed="false">夕焼け</button>
+        <button type="button" data-wall="night" aria-pressed="false">★ 星空</button>
+        <button type="button" data-wall="orange" aria-pressed="false">みかん</button>
+      </div>
+      <label class="trail-option"><input type="checkbox" id="trail" checked> マウスのあとに星</label>
+      <button type="button" id="panic"><span>☞</span> 絶対に押すな！</button>
+    </div>
     <div class="retro-grid">
-      <aside class="retro-side" aria-label="メニュー">
-        <section class="retro-box">
-          <h2>★ メニュー ★</h2>
-          <ul class="retro-menu" id="retroCategoryMenu">
-            <li><button type="button" data-category="all" class="is-active">全部見る</button></li>
-            <li><button type="button" data-category="joke">ネタ</button></li>
-            <li><button type="button" data-category="education">教育</button></li>
-            <li><button type="button" data-category="vr">VR</button></li>
-          </ul>
-        </section>
+      <section class="retro-box retro-categories">
+        <h2>★ メニュー ★</h2>
+        <ul class="retro-menu" id="retroCategoryMenu">
+          <li><button type="button" data-category="all" aria-pressed="true">全部見る</button></li>
+          <li><button type="button" data-category="joke" aria-pressed="false">ネタ</button></li>
+          <li><button type="button" data-category="education" aria-pressed="false">教育</button></li>
+          <li><button type="button" data-category="vr" aria-pressed="false">VR</button></li>
+        </ul>
+      </section>
 
-        <section class="retro-box">
-          <h2>カウンター</h2>
-          <p class="retro-counter" id="retroCounter" aria-label="このブラウザでの訪問カウンター">
-            <span>0</span><span>0</span><span>0</span><span>0</span><span>7</span><span>3</span>
-          </p>
-          <p class="retro-note">初回に決まった番号から、このブラウザ内だけで増えます。</p>
-          <button type="button" class="retro-reset" id="counterReset">初期値に戻す</button>
-        </section>
-
-        <section class="retro-box">
-          <h2>リンク</h2>
-          <ul class="retro-mini-links">
-            <li><a href="/">通常トップ</a></li>
-            <li><a href="/shared/404.html">迷子案内</a></li>
-            <li><a href="#whats-new">更新履歴</a></li>
-            <li><a href="developer/">開発者紹介</a></li>
-            <li><a href="mailto:webmaster@example.invalid">管理人へメール</a></li>
-          </ul>
-        </section>
-
-        <section class="retro-box retro-under">
-          <h2>工事中</h2>
-          <p>最終同期: 2026/06/27　見た目だけ旧式です...</p>
-          <ul class="retro-mystery-links">
-            <li><a href="/mikan-calc">みかん同盟</a></li>
-            <li><a href="#site-list">秘密のリンク集</a></li>
-            <li><a href="#guestbook">旧掲示板CGI跡地</a></li>
-          </ul>
-        </section>
-      </aside>
-
+      <!-- 分類メニューの次に一覧へTabキーで進めるよう、おまけは一覧の後に置く。 -->
       <div class="retro-main">
-        <section class="retro-box retro-welcome">
-          <h2>■ このホームページについて</h2>
-          <p>
-            和歌山のことを考えながら作られた、小さなウェブページの集合体です。
-            こちらは気分だけ古い、でも中身は今のリンク集です。
-          </p>
-        </section>
-
         <section class="retro-box" id="site-list">
-          <h2>■ サイト一覧</h2>
+          <h2>◆ サイト一覧 ◆ <span id="retroStatus" role="status">読込中…</span></h2>
+          <p class="retro-welcome"><strong class="new">ＮＥＷ!!</strong>　管理人より　朝6時に海、16時に夕焼け、18時に星空になります。みかんは手動です。</p>
           <div class="retro-table-wrap">
             <table class="retro-table">
               <thead>
@@ -163,21 +127,77 @@
           </div>
         </section>
 
-        <section class="retro-box retro-banner-area" aria-label="バナー">
-          <a class="retro-banner" href="/">wakayama.ninja</a>
-          <a class="retro-banner retro-banner--mikan" href="/mikan-calc">Mikan Calc</a>
-          <a class="retro-banner retro-banner--edu" href="https://labs.wakayama.ninja/tree">Tree Lesson</a>
-          <a class="retro-banner retro-banner--tech" href="/tech-zoo">Tech Zoo</a>
+        <section class="retro-box retro-banner-area">
+          <h2>■ バナー置き場</h2>
+          <div class="retro-banners">
+            <a href="/" aria-label="wakayama.ninja" title="通常トップ"></a>
+            <a href="/mikan-calc" aria-label="Mikan Calc" title="みかん電卓"></a>
+            <a href="https://labs.wakayama.ninja/tree" aria-label="Tree Lesson" title="木構造"></a>
+            <a href="/tech-zoo" aria-label="Tech Zoo" title="技術観測所"></a>
+          </div>
+          <p>リンクフリーです。たぶん。</p>
         </section>
       </div>
+
+      <aside class="retro-side" aria-label="おまけ">
+        <section class="retro-box retro-visits">
+          <h2>あなたは…</h2>
+          <p class="retro-counter" id="retroCounter" aria-label="このブラウザでの訪問カウンター">
+            <span>0</span><span>0</span><span>0</span><span>0</span><span>7</span><span>3</span>
+          </p>
+          <p>人目のお客様です！</p>
+          <p class="retro-note" id="lucky">※ このブラウザ内でカウント</p>
+          <button type="button" class="retro-reset" id="counterReset">初期値に戻す</button>
+        </section>
+
+        <section class="retro-box club">
+          <h2>★ 所属同盟 ★</h2>
+          <button type="button" id="join">
+            <img src="mikan.png" width="32" height="32" alt="">
+            <span>みかん同盟<small>MIKAN UNION</small></span>
+          </button>
+          <p>↑ あなたも入りませんか？</p>
+        </section>
+        <section class="retro-box">
+          <h2>★ 厳選リンク ★</h2>
+          <ul class="retro-mini-links">
+            <li><a href="/mikan-calc">みかん電卓</a></li>
+            <li><a href="/shared/404.html">迷子案内</a></li>
+            <li><a href="mailto:webmaster@example.invalid">管理人へメール</a></li>
+          </ul>
+        </section>
+        <p class="retro-under">工事中</p>
+      </aside>
     </div>
 
     <footer class="retro-local-footer">
-      <p>Copyright (C) <span id="footerYear">2026</span> wakayama.ninja 管理人. このページは雰囲気で運用されています。</p>
-      <p><a href="/">通常トップへ戻る</a></p>
+      <p>推奨環境　Internet Explorer 5.5 / 800×600 / 256色</p>
+      <p>Copyright (C) <span id="footerYear">2026</span> wakayama.ninja 管理人</p>
+      <p>［ <a href="#main">ページの先頭へ</a> ］ ［ <a href="/">通常トップへ戻る</a> ］</p>
     </footer>
   </main>
 
+  <dialog id="secret" aria-labelledby="secret-title">
+    <form method="dialog">
+      <header>
+        <b id="secret-title">みかん同盟　入会のお知らせ</b>
+        <button value="close" aria-label="閉じる">×</button>
+      </header>
+      <div class="inside">
+        <p id="secret-hello">押しましたね？</p>
+        <div class="pass">
+          <img width="72" height="72" src="mikan.png" alt="">
+          <div>
+            <small>★ MIKAN UNION ★</small>
+            <h2>みかん同盟 会員証</h2>
+            <b>No. <span id="member"></span></b>
+          </div>
+        </div>
+        <p>活動内容　こたつでみかんを食べる。<br>年会費　みかん１個（各自で食べてください）</p>
+        <button value="close" class="exit">なかったことにする</button>
+      </div>
+    </form>
+  </dialog>
   <script src="script.js" defer></script>
 </body>
 </html>
