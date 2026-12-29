@@ -260,13 +260,13 @@ function setupCanvasSize() {
   return size;
 }
 
-function drawMikanShell(cx, cy, radius) {
+function drawMikanShell(cx, cy, radius, fillColor = "#E88A00") {
   const peel = radius * 0.095;
   const pith = radius * 0.038;
 
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, TAU);
-  ctx.fillStyle = "#E88A00";
+  ctx.fillStyle = fillColor;
   ctx.fill();
 
   ctx.beginPath();
@@ -305,17 +305,8 @@ function drawMikanStem(cx, cy, radius, rotation) {
 }
 
 function drawEmptyWheel(cx, cy, radius) {
-  drawMikanShell(cx, cy, radius);
-
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * 0.73, 0, TAU);
-  ctx.fillStyle = "#FFF3E0";
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * 0.09, 0, TAU);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill();
+  // 項目がないときは皮の内側を一色にして、中央の案内だけを表示する。
+  drawMikanShell(cx, cy, radius, "#FFF3E0");
 
   ctx.fillStyle = "#6B7280";
   ctx.font = "700 15px 'Noto Sans JP', sans-serif";
