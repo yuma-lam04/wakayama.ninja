@@ -1,484 +1,927 @@
-html {
-  overflow-x: hidden;
-}
-
 body {
-  overflow-x: hidden;
-  color: #000;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 10px, rgba(255, 0, 255, 0.18) 10px 12px),
-    radial-gradient(circle at 8px 8px, rgba(255, 255, 0, 0.5) 0 1px, transparent 2px),
-    linear-gradient(90deg, rgba(0, 0, 128, 0.06) 1px, transparent 1px),
-    linear-gradient(rgba(0, 0, 128, 0.06) 1px, transparent 1px),
-    #9cc;
-  background-size: 16px 16px;
-  font-family: "MS PGothic", "Osaka", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  min-height: 100vh;
+  background: #b8e6f7 url("tile.png");
+  font: 15px/1.55 "MS PGothic", "Osaka", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  letter-spacing: normal;
+  font-feature-settings: normal;
+  color: #172844;
 }
 
 .retro-shell {
-  width: min(100% - 1rem, 62rem);
+  width: min(100% - 24px, 1024px);
   max-width: none;
-  padding: 0.75rem 0.5rem 1.25rem;
+  padding: 12px 0 20px;
+}
+
+a,
+.retro-menu button {
+  color: #0000cd;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #5d2184;
+}
+
+a:hover,
+.retro-menu button:hover {
+  color: #c00;
+  background-color: #ffff88;
+}
+
+.retro-shell :focus-visible {
+  outline: 2px dashed #ac1800;
+  outline-offset: 1px;
 }
 
 .retro-header,
-.retro-box {
+.retro-box,
+.retro-local-footer {
   border: 3px ridge #fff;
-  background: #ffffcc;
+  box-shadow: 1px 1px #517697;
+  background: #fffedc;
 }
 
-.retro-header {
-  margin-bottom: 0.75rem;
-  padding: 0.75rem;
+.retro-coast {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: #8fdafe url("coast.png") center / 100% 100% no-repeat;
+  height: clamp(126px, 16.66vw, 160px);
+  image-rendering: pixelated;
   text-align: center;
 }
 
-.retro-warning {
-  margin: 0 0 0.5rem;
-  color: #f00;
-  background: #ff0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.4;
+.retro-coast h1 {
+  font: bold 15px/1.3 "MS PGothic", sans-serif;
+  letter-spacing: 0.15em;
+  color: #00347e;
+  text-shadow: 1px 1px white, -1px -1px white;
 }
 
-.retro-title-row {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: center;
+.retro-coast img {
+  display: block;
+  width: min(392px, 53vw);
+  height: auto;
+  margin: 3px auto 6px;
 }
 
-.retro-logo {
-  image-rendering: auto;
-  border: 2px outset #fff;
-  background: #fff;
-}
-
-.retro-kicker {
-  margin: 0 0 0.2rem;
-  color: #800000;
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.retro-header h1 {
-  margin: 0;
-  color: #00f;
-  font-size: clamp(1.45rem, 4vw, 2.1rem);
-  line-height: 1.25;
-  text-decoration: underline;
-  text-shadow: 2px 2px 0 #ff0;
+.retro-coast p {
+  padding: 1px 8px;
+  color: #fff;
+  background: #073679;
+  font: bold 12px/1.3 "Courier New", monospace;
 }
 
 .retro-marquee {
+  display: flex;
+  border-top: 2px ridge white;
+  color: #97ff76;
+  background: #061525;
+}
+
+.retro-marquee p {
+  flex: 1;
   overflow: hidden;
-  margin: 0.75rem 0 0;
-  border: 1px inset #fff;
-  background: #000;
-  color: #0f0;
-  font-size: 0.9rem;
+  line-height: 30px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
 .retro-marquee span {
   display: inline-block;
+  padding-inline: 12px;
   min-width: 100%;
-  padding: 0.1rem 0.5rem;
-  animation: retro-scroll 18s linear infinite;
+  animation: scroll-news 30s linear infinite;
 }
 
-.retro-blink {
-  margin: 0.6rem 0 0;
-  color: #ff0;
-  background: #f00;
-  font-family: "Comic Sans MS", "MS PGothic", cursive;
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.5;
-  animation: retro-blink 0.8s steps(2, start) infinite;
+@keyframes scroll-news {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+#marqueeToggle,
+.retro-reset {
+  background: #e2e2de;
+  border: 2px outset white;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 13px;
+  color: #111;
+  cursor: pointer;
+}
+
+#marqueeToggle {
+  min-width: 34px;
+  align-self: start;
+  min-height: 30px;
+  font-weight: bold;
+}
+
+#marqueeToggle:active,
+.retro-reset:active,
+.retro-top-links a:active {
+  border-style: inset;
+}
+
+.retro-marquee.is-stopped .repeat {
+  display: none;
+}
+
+.retro-marquee.is-stopped span {
+  padding: 0;
+  animation: none;
+}
+
+.retro-marquee.is-stopped p {
+  padding: 2px 8px;
+  white-space: normal;
+  line-height: 1.7;
 }
 
 .retro-top-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
-  padding: 0.35rem;
-  border: 2px outset #fff;
-  background: #ffc;
-  font-size: 0.88rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 8px 0 12px;
+  background: #c3c9cf;
+  border: 1px solid #526789;
 }
 
 .retro-top-links a {
-  padding: 0 0.4rem;
-  border-right: 1px solid #800080;
-  color: #00e;
-}
-
-.retro-alerts {
-  display: grid;
-  gap: 0.35rem;
-  margin-bottom: 0.75rem;
-  padding: 0.5rem;
-  border: 3px dashed #f00;
-  background: #ff0;
+  padding: 5px 0;
+  border: 2px outset #fff;
   text-align: center;
+  font-weight: bold;
+  background-color: #f1f2ee;
 }
 
-.retro-alerts p {
-  margin: 0;
-  font-family: "Comic Sans MS", "MS Mincho", cursive;
-  font-weight: 700;
-}
-
-.retro-rainbow {
-  color: #f00;
-  animation: retro-rainbow 1.4s linear infinite;
-}
-
-.retro-spin {
-  display: inline-block;
-  color: #00f;
-  animation: retro-tilt 1.2s ease-in-out infinite;
-}
-
-.retro-free-link {
-  color: #008000;
-}
-
-.retro-sync {
-  color: #800000;
-  background: #fff;
-  border: 1px inset #fff;
-}
-
-.retro-top-links a:last-child {
-  border-right: 0;
+.retro-top-links a:hover {
+  background-color: #ffffad;
 }
 
 .retro-grid {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 12px;
 }
 
-.retro-side,
-.retro-main {
+.retro-main,
+.retro-side {
   display: grid;
-  gap: 0.75rem;
   align-content: start;
+  gap: 12px;
   min-width: 0;
+}
+
+.retro-main {
+  grid-area: 1 / 2 / 3 / 3;
 }
 
 .retro-box {
-  padding: 0.75rem;
   min-width: 0;
+  padding: 9px;
 }
 
 .retro-box h2 {
-  margin: -0.75rem -0.75rem 0.65rem;
-  padding: 0.25rem 0.5rem;
-  color: #ff0;
-  background: #800080;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin: -9px -9px 9px;
+  padding: 3px 8px;
+  font-size: 15px;
+  color: #fff;
+  background: linear-gradient(90deg, #003082, #0866b8);
 }
 
-.retro-box p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-}
-
-.retro-menu,
-.retro-mini-links,
-.retro-news {
-  margin: 0;
-  padding-left: 1.25rem;
+.retro-side h2,
+.retro-categories h2 {
+  justify-content: center;
+  color: #fff881;
 }
 
 .retro-menu {
-  list-style: "◇ ";
-}
-
-.retro-menu li + li,
-.retro-mini-links li + li,
-.retro-news li + li {
-  margin-top: 0.2rem;
+  list-style: none;
 }
 
 .retro-menu button {
-  padding: 0;
-  border: 0;
-  color: #0000ee;
-  background: transparent;
-  font: inherit;
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
   text-align: left;
-  text-decoration: underline;
+  font: inherit;
+  background: transparent;
   cursor: pointer;
 }
 
-.retro-menu button:visited,
-.retro-mini-links a:visited,
-.retro-table a:visited {
-  color: #551a8b;
+.retro-menu button::before {
+  content: "◇ ";
 }
 
-.retro-menu button.is-active {
-  color: #f00;
-  font-weight: 700;
+.retro-menu button[aria-pressed="true"] {
+  background: #fff08b;
+  font-weight: bold;
+  color: #a32503;
+  text-decoration: none;
+}
+
+.retro-menu button[aria-pressed="true"]::before {
+  content: "▶ ";
+  font-size: 12px;
+}
+
+.retro-visits,
+.retro-banner-area,
+.retro-local-footer {
+  text-align: center;
 }
 
 .retro-counter {
   display: flex;
-  gap: 2px;
-  margin-bottom: 0.45rem;
+  margin: 4px auto;
+  justify-content: center;
+  gap: 1px;
+  font: bold 22px/1.3 "Courier New", monospace;
 }
 
 .retro-counter span {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.75rem;
-  border: 2px inset #fff;
-  color: #00ff66;
-  background: #000;
-  font-family: "Courier New", monospace;
-  font-size: 1rem;
-  line-height: 1;
+  width: 23px;
+  border: 2px inset #eee;
+  color: #43ff74;
+  background: #071110;
 }
 
 .retro-note {
-  color: #333;
-  font-size: 0.78rem !important;
+  font-size: 12px;
+  margin: 4px 0;
 }
 
-.retro-reset {
-  margin-top: 0.45rem;
-  padding: 0.1rem 0.5rem;
-  border: 2px outset #fff;
-  color: #000;
-  background: #ddd;
-  font: inherit;
-  font-size: 0.75rem;
-  cursor: pointer;
+.retro-mini-links,
+.retro-news {
+  padding-left: 20px;
+  list-style: square;
+  line-height: 1.9;
 }
 
-.retro-reset:active {
-  border-style: inset;
+.retro-under {
+  border-block: 7px solid;
+  border-image: repeating-linear-gradient(-45deg, #1b212a 0 8px, #ffda1a 8px 16px) 7;
+  background: #fff7a5;
+  text-align: center;
+  font-weight: bold;
+  color: #9e1704;
+  letter-spacing: 0.5em;
+  padding: 3px 0 3px 0.5em;
 }
 
-.retro-under p {
-  color: #f00;
-  font-weight: 700;
+#retroStatus {
+  font-size: 12px;
+  font-weight: normal;
 }
 
-.retro-mystery-links {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-}
-
-.retro-mystery-links a {
-  color: #00e;
-  font-weight: 700;
-}
-
-.retro-mystery-links li:nth-child(2) a {
-  color: #f0f;
-}
-
-.retro-table-wrap {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  border: 1px inset #fff;
+.retro-welcome {
+  margin-bottom: 7px;
+  font-size: 14px;
 }
 
 .retro-table {
-  width: 100%;
-  min-width: 42rem;
   border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
   background: #fff;
-  font-size: 0.86rem;
 }
 
 .retro-table th,
 .retro-table td {
-  border: 1px solid #808080;
-  padding: 0.35rem 0.45rem;
-  vertical-align: top;
+  border: 1px solid #8196ae;
+  text-align: left;
+  padding: 6px;
 }
 
 .retro-table th {
-  color: #fff;
-  background: #000080;
-  text-align: left;
+  background: #d5e7fd;
+  color: #072978;
+  padding-block: 3px;
 }
 
-.retro-table tr:nth-child(even) td {
-  background: #e0ffff;
+/* スマホでセル間の余白も同じ色になるよう、行全体に背景を付ける。 */
+.retro-table tbody tr:nth-child(even) {
+  background: #eafbff;
 }
 
-.retro-table a {
-  color: #0000ee;
-  font-weight: 700;
+.retro-name {
+  width: 184px;
+  font-weight: bold;
 }
 
 .retro-category {
   white-space: nowrap;
-  color: #800000;
-  font-weight: 700;
+  width: 43px;
+  color: #852b12;
+  font-weight: bold;
 }
 
 .retro-date {
+  width: 94px;
+  color: #45455f;
+  font: 13px "Courier New", monospace;
   white-space: nowrap;
-  font-family: "Courier New", monospace;
 }
 
-.retro-banner-area {
+/* サイト名の左に各16pxのドット絵を並べる。 */
+.retro-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 5px;
+  width: 16px;
+  height: 16px;
+  background: url("icons.png") no-repeat;
+  image-rendering: pixelated;
+}
+
+.icon-1 { background-position-x: -16px; }
+.icon-2 { background-position-x: -32px; }
+.icon-3 { background-position-x: -48px; }
+.icon-4 { background-position-x: -64px; }
+.icon-5 { background-position-x: -80px; }
+.icon-6 { background-position-x: -96px; }
+.icon-7 { background-position-x: -112px; }
+.icon-8 { background-position-x: -128px; }
+
+.retro-news {
+  font-size: 14px;
+}
+
+.retro-banners {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 6px;
   justify-content: center;
-  background: #ffccff;
+  margin: 12px 0 5px;
 }
 
-.retro-banner {
-  display: inline-grid;
-  place-items: center;
-  width: 11rem;
-  min-height: 2rem;
-  border: 2px outset #fff;
-  color: #ffff00;
-  background: #000080;
-  font-family: "Courier New", monospace;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
+.retro-banners a {
+  width: 88px;
+  height: 31px;
+  background-image: url("banners.png");
+  image-rendering: pixelated;
 }
 
-.retro-banner--mikan {
-  color: #000;
-  background: #ffcc66;
+.retro-banners a:nth-child(2) { background-position-y: -31px; }
+.retro-banners a:nth-child(3) { background-position-y: -62px; }
+.retro-banners a:nth-child(4) { background-position-y: -93px; }
+
+.retro-banners a:hover {
+  outline: 2px solid #e13d00;
 }
 
-.retro-banner--edu {
-  color: #fff;
-  background: #006400;
-}
-
-.retro-banner--tech {
-  color: #fff;
-  background: #800080;
-}
-
-.retro-guestbook {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.retro-guestbook p {
-  padding: 0.35rem 0.45rem;
-  border: 1px dotted #800080;
-  background: #fff;
+.retro-banner-area p,
+.retro-local-footer {
+  font-size: 13px;
 }
 
 .retro-local-footer {
-  margin-top: 0.75rem;
-  padding: 0.6rem;
-  border: 3px ridge #fff;
-  color: #000;
-  background: #ffc;
-  text-align: center;
-  font-size: 0.8rem;
-}
-
-.retro-local-footer p {
-  margin: 0.15rem 0;
-}
-
-@keyframes retro-scroll {
-  from {
-    transform: translateX(100%);
-  }
-
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes retro-blink {
-  50% {
-    visibility: hidden;
-  }
-}
-
-@keyframes retro-rainbow {
-  0% {
-    color: #f00;
-  }
-
-  20% {
-    color: #f0f;
-  }
-
-  40% {
-    color: #00f;
-  }
-
-  60% {
-    color: #008000;
-  }
-
-  80% {
-    color: #f60;
-  }
-
-  100% {
-    color: #f00;
-  }
-}
-
-@keyframes retro-tilt {
-  0%, 100% {
-    transform: rotate(-2deg) scale(1);
-  }
-
-  50% {
-    transform: rotate(2deg) scale(1.08);
-  }
+  margin-top: 12px;
+  padding: 8px;
+  line-height: 1.9;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .retro-marquee span,
-  .retro-blink,
-  .retro-rainbow,
-  .retro-spin {
-    animation: none;
+  #marqueeToggle, .retro-marquee .repeat { display: none; }
+  .retro-marquee span { animation: none; padding: 0; }
+  .retro-marquee p {
+    white-space: normal;
+    padding: 4px 8px;
+    line-height: 1.6;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 830px) {
   .retro-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
   }
 
-  .retro-title-row {
-    align-items: flex-start;
+  .retro-side {
+    grid-row: 3;
+    grid-template-columns: 1fr 1fr;
   }
 
-  .retro-logo {
-    width: 48px;
-    height: 48px;
-  }
+  .retro-main { grid-area: 2 / 1; }
+  .retro-under { grid-column: 1 / -1; }
+  .retro-categories { padding: 2px; }
+  .retro-categories h2 { display: none; }
+  .retro-menu { display: flex; }
+  .retro-menu li { flex: auto; }
+  .retro-menu button { text-align: center; padding: 7px 0; }
+  .retro-menu button:not([aria-pressed="true"])::before { content: none; }
+}
 
+@media (max-width: 660px) {
   .retro-shell {
-    width: min(100% - 0.5rem, 62rem);
-    padding-top: 4rem;
+    width: min(100% - 12px, 620px);
+    padding-top: 6px;
   }
+
+  .retro-coast {
+    height: clamp(86px, 25vw, 126px);
+    background-image: url("coast-narrow.png");
+  }
+  .retro-coast img { width: 57vw; margin-block: 2px; }
+  .retro-coast h1 { font-size: 12px; }
+  .retro-coast p { font-size: 10px; }
+  .retro-top-links a { font-size: 14px; }
+  .retro-grid, .retro-main, .retro-side { gap: 8px; }
+  .retro-side { grid-template-columns: minmax(0, 1fr); }
+
+  /* 狭い画面では表の1行を名前・説明・分類と日付の3段にする。 */
+  .retro-table, .retro-table tbody { display: block; }
+  .retro-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .retro-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 8px;
+    gap: 3px;
+    border: 1px solid #8196ae;
+  }
+
+  .retro-table tr + tr { border-top: 0; }
+  .retro-table td { width: auto; padding: 0; border: 0; }
+  .retro-name { grid-area: 1 / 1 / 2 / 3; font-size: 16px; }
+  .retro-table td:nth-child(3), .retro-table td[colspan] { grid-column: 1 / -1; }
+  .retro-category, .retro-date { grid-row: 3; font-size: 12px; }
+  .retro-welcome { font-size: 13px; }
+  #retroStatus { font-size: 11px; }
+}
+
+@media (max-width: 440px) {
+  .retro-banners { max-width: 200px; margin-inline: auto; }
+  #site-list h2 { flex-wrap: wrap; }
+  #retroStatus { margin-left: auto; }
+}
+
+/* 壁紙と看板 */
+body[data-theme="sunset"] {
+  background-color: #ffd1a1;
+  background-image:
+    linear-gradient(#de8e713d 1px, transparent 1px),
+    linear-gradient(90deg, #de8e713d 1px, transparent 1px),
+    conic-gradient(#ffbe91 25%, transparent 0 50%, #ffbe91 0 75%, transparent 0);
+  background-size: 8px 8px, 8px 8px, 32px 32px;
+}
+
+[data-theme="sunset"] .retro-coast {
+  background-image: url("sunset.png");
+}
+
+[data-theme="sunset"] .sparkles {
+  display: none;
+}
+
+[data-theme="sunset"] :is(.retro-coast p, .switches) {
+  background: #442044;
+  color: #fff4c7;
+}
+
+[data-theme="sunset"] .retro-box h2 {
+  background: linear-gradient(90deg, #582052, #9c3737);
+}
+
+[data-theme="sunset"] .retro-table th {
+  background: #ffdec0;
+  color: #602449;
+}
+
+[data-theme="sunset"] .retro-table tbody tr:nth-child(even) {
+  background: #fff4e5;
+}
+
+body[data-theme="night"] {
+  background: #030320 url("stars.png");
+  color: #fff;
+}
+
+body[data-theme="orange"] {
+  background: #ffdf78 url("tiles.png");
+}
+
+[data-theme="night"] .retro-coast {
+  background-image: url("night.png");
+}
+
+[data-theme="night"] .retro-coast p {
+  background: #100837;
+  color: #ffeb80;
+}
+
+.retro-coast {
+  position: relative;
+  overflow: hidden;
+}
+
+.sparkles {
+  position: absolute;
+  left: 13%;
+  top: 24%;
+  color: #fff9ab;
+  font-size: 20px;
+  text-shadow: 7vw 5vh white,54vw 4vh #fe8ef5,48vw -2vh #c3faff,6vw -2vh #fff,44vw 9vh #fff;
+  animation: shine 1.4s steps(4) infinite alternate;
+}
+
+@keyframes shine  { to { opacity: .15 }  }
+
+.greet b {
+  display: inline-block;
+  color: hsl(calc(var(--i)*50) 100% 70%);
+  font-size: 20px;
+  letter-spacing: 5px;
+  text-shadow: 2px 2px #100627,-1px -1px #100627;
+  animation: wave 1.6s steps(7) infinite;
+  animation-delay: calc(var(--i)*-.12s);
+}
+
+@keyframes wave  { 35% { transform: translateY(-5px) } 70% { transform: translateY(2px) }  }
+
+.retro-top-links {
+  margin: 5px 0;
+  background: #aaa;
+}
+
+.retro-top-links a {
+  background: #ddd;
+  color: #120299;
+}
+
+/* 壁紙切り替え */
+.switches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 28px;
+  padding: 5px 6px;
+  margin: 5px 0 9px;
+  text-align: center;
+  border: 2px groove #fce7ff;
+  background: #160e3f;
+  color: #fff;
+  font-size: 14px;
+}
+
+.wall {
+  color: #ffda68;
+}
+
+.wall button, #panic, #secret button {
+  background: #ddd;
+  border: 2px outset #fff;
+  padding: 2px 9px;
+  line-height: 1.5;
+  color: #14142e;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.wall button[aria-pressed=true], #panic:active, #secret button:active {
+  background: #ffefa6;
+  border-style: inset;
+}
+
+#panic {
+  color: #bf0000;
+}
+
+#panic span {
+  display: inline-block;
+  color: #121442;
+  animation: nudge .8s steps(2) infinite alternate;
+}
+
+@keyframes nudge { to { transform: translateX(-5px) }  }
+
+#trail {
+  vertical-align: -1px;
+}
+
+.retro-marquee b {
+  color: #fefe31;
+}
+
+/* 星空では表とメニューも暗い配色にする。 */
+[data-theme="night"] :is(.retro-box, .retro-local-footer) {
+  border: 3px ridge #b0b4ef;
+  background: #080932;
+}
+
+[data-theme="night"] .retro-box h2 {
+  color: #fffc66;
+  background: linear-gradient(90deg,#39117f,#141690 60%,#43168c);
+  border-bottom: 1px solid #ab75f3;
+}
+
+[data-theme="night"] :is(.retro-box a, .retro-menu button, .retro-local-footer a) {
+  color: #72f8ff;
+}
+
+[data-theme="night"] :is(.retro-box a, .retro-menu button, .retro-local-footer a):hover {
+  color: #f10059;
+}
+
+[data-theme="night"] .retro-menu button[aria-pressed=true] {
+  color: yellow;
+  background: #682389;
+}
+
+[data-theme="night"] .retro-table {
+  background: #090931;
+}
+
+[data-theme="night"] .retro-table :is(td, th, tr) {
+  border-color: #5d59a4;
+}
+
+[data-theme="night"] .retro-table th {
+  background: #31235d;
+  color: #f6dbff;
+}
+
+[data-theme="night"] .retro-table tbody tr:nth-child(even) {
+  background: #161645;
+}
+
+[data-theme="night"] .retro-category {
+  color: #ffb2f9;
+}
+
+[data-theme="night"] .retro-date {
+  color: #d7cffc;
+}
+
+[data-theme="night"] .retro-under {
+  color: #990400;
+}
+
+[data-theme="night"] .retro-icon {
+  filter: drop-shadow(0 0 1px #ffffcc);
+}
+
+.retro-counter span {
+  color: #0bff6f;
+}
+
+.new {
+  display: inline-block;
+  padding: 0 4px;
+  background: #ffea20;
+  color: red;
+  border: 2px outset #ffa900;
+  font: italic bold 14px/1.3 Arial,sans-serif;
+  animation: twirl 2.8s steps(18) infinite;
+}
+
+@keyframes twirl { 0%, 38% { transform: rotate(-8deg) rotateX(0deg) } 70%, 100% { transform: rotate(-8deg) rotateX(360deg) }  }
+
+.retro-grid, .retro-side, .retro-main {
+  gap: 8px;
+}
+
+/* みかん同盟と会員証 */
+.club {
+  text-align: center;
+}
+
+.club p {
+  font-size: 12px;
+}
+
+#join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 5px;
+  background: repeating-linear-gradient(135deg,#ffe973 0 4px,#ffcd47 4px 8px);
+  border: 3px outset #ff9533;
+  color: #8d2100;
+  font-size: 16px;
+  line-height: 1.15;
+  font-weight: bold;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+#join img, .fruit, .pass img {
+  image-rendering: pixelated;
+}
+
+#join img {
+  animation: bob 1.2s steps(4) infinite alternate;
+}
+
+@keyframes bob { to { transform: rotate(-16deg) translateY(-2px) }  }
+
+#join small {
+  display: block;
+  font:  bold 11px/1 monospace;
+}
+
+.trail, .fruit {
+  position: fixed;
+  pointer-events: none;
+  user-select: none;
+}
+
+.trail {
+  z-index: 99;
+  font: normal 24px/1 sans-serif;
+  text-shadow: 1px 1px #271562,-1px -1px #271562;
+}
+
+#secret {
+  width: min(94%,425px);
+  max-width: none;
+  overflow: visible;
+  background: #c7c7c7;
+  margin: auto;
+  outline: 1px solid #111;
+  box-shadow: 5px 6px #02021099;
+  border: 3px outset #fff;
+  padding: 2px;
+  font-size: 15px;
+}
+
+#secret::backdrop {
+  background: #02011463;
+}
+
+#secret form {
+  position: relative;
+  background: #c7c7c7;
+  z-index: 1;
+}
+
+#secret header {
+  background: linear-gradient(90deg,navy,#087ac5);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 5px;
+}
+
+#secret header button {
+  font: bold 16px/1 Arial;
+  padding: 1px 4px;
+}
+
+.inside {
+  padding: 16px 6px;
+  text-align: center;
+  font-size: 14px;
+}
+
+#secret-hello {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.pass {
+  margin: 14px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 5px double #a45603;
+  box-shadow: 2px 2px #666;
+  width: 92%;
+  background: repeating-linear-gradient(-45deg,#fff2ad 0 5px,#ffe88e 5px 10px);
+  padding: 12px 4px;
+  color: #713300;
+}
+
+.pass small {
+  font: bold 12px monospace;
+  letter-spacing: 2px;
+}
+
+.pass h2 {
+  font-size: 22px;
+  color: #b53500;
+}
+
+.pass b {
+  font: 700 16px monospace;
+}
+
+#secret .exit {
+  margin-top: 16px;
+  outline: 1px dotted #111;
+  outline-offset: -5px;
+  padding: 5px 20px;
+}
+
+.fruit {
+  top: -74px;
+  z-index: 0;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .trail-option {
+    display: none;
+  }
+
+}
+
+@media (max-width: 660px){
+  [data-theme="sunset"] .retro-coast {
+    background-image: url("sunset-small.png");
+  }
+
+  [data-theme="night"] .retro-coast {
+    background-image: url("night-small.png");
+  }
+
+  .greet b {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .switches {
+    gap: 6px 14px;
+    font-size: 12px;
+  }
+
+  .wall {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .wall button {
+    padding-inline: 5px;
+  }
+
+  .switches button {
+    font-size: 13px;
+  }
+
+  #panic {
+    padding-inline: 4px;
+  }
+
+  .sparkles {
+    display: none;
+  }
+
+  .pass img {
+    width: 49px;
+    height: 49px;
+  }
+
+  .pass h2 {
+    font-size: 17px;
+  }
+
+  .pass small {
+    font-size: 10px;
+  }
+
+  #secret-hello {
+    font-size: 14px;
+  }
+
+  .inside {
+    font-size: 12px;
+  }
+
+}
+
+@media (max-width: 375px) {
+  .wall b span { display: none; }
+  .wall button { padding-inline: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-option {
+    display: none;
+  }
+
+  .greet b, .sparkles, #panic span, .new, #join img {
+    animation: none;
+  }
+
 }

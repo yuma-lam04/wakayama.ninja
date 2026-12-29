@@ -247,13 +247,15 @@ test("公開対象HTMLとcreate-site.jsの /shared/favicon.png リンクに size
   assert.ok(htmlFiles.length > 0, "公開対象HTMLが1件以上見つかる");
 
   const targets = [...htmlFiles, "tools/create-site.js"];
-  let checkedCount = 0;
 
   for (const rel of targets) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     const faviconLinks = content.match(/<link\b[^>]*href="\/shared\/favicon\.png"[^>]*>/g) || [];
+    // htmxの読み込み用HTML断片を除き、各ページと新規サイト用テンプレートでリンクの有無も確認する。
+    if (rel !== "apps/tech-zoo/snippet.html") {
+      assert.ok(faviconLinks.length > 0, `${rel} に /shared/favicon.png リンクがありません`);
+    }
     for (const tag of faviconLinks) {
-      checkedCount += 1;
       assert.match(
         tag,
         /\bsizes="512x512"/,
@@ -261,8 +263,6 @@ test("公開対象HTMLとcreate-site.jsの /shared/favicon.png リンクに size
       );
     }
   }
-
-  assert.ok(checkedCount >= 26, `favicon.png リンクの検証件数が想定より少ないです (${checkedCount}件)`);
 });
 
 test("共通PNG 4 件が有効なPNGであり解像度が維持されている", () => {
