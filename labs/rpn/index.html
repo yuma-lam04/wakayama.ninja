@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>逆ポーランド記法変換機 | labs.wakayama.ninja</title>
+  <meta name="description" content="四則演算の式を中置記法と逆ポーランド記法（後置記法）の間で相互に変換します。">
+  <meta property="og:title" content="逆ポーランド記法変換機 | labs.wakayama.ninja">
+  <meta property="og:description" content="四則演算の式を中置記法と逆ポーランド記法（後置記法）の間で相互に変換します。">
+  <meta property="og:url" content="https://labs.wakayama.ninja/rpn">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://labs.wakayama.ninja/shared/og-image.png">
+  <link rel="canonical" href="https://labs.wakayama.ninja/rpn">
+  <link rel="icon" href="/shared/favicon.png" type="image/png" sizes="512x512">
+  <link rel="icon" href="/shared/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/shared/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/shared/apple-touch-icon.png">
+  <meta name="theme-color" content="#FF9900">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "逆ポーランド記法変換機",
+    "description": "四則演算の式を中置記法と逆ポーランド記法（後置記法）の間で相互に変換します。",
+    "url": "https://labs.wakayama.ninja/rpn",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "labs.wakayama.ninja",
+      "url": "https://labs.wakayama.ninja/"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PARTIAL:labsNav active=rpn -->
+<a class="skip-link" href="#main">本文へスキップ</a>
+<nav class="global-nav" id="globalNav">
+  <button class="nav-toggle" id="navToggle" aria-label="メニューを開く">
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+    <span class="nav-toggle-line"></span>
+  </button>
+  <div class="nav-overlay" id="navOverlay">
+    <div class="nav-panel">
+      <button class="nav-close" id="navClose" aria-label="メニューを閉じる">×</button>
+      <ul class="nav-links">
+        <li data-key="top"><a href="/">labs トップ</a></li>
+        <li data-key="tree"><a href="/tree">和歌山ツリー</a></li>
+        <li data-key="search"><a href="/search">和歌山探索</a></li>
+        <li data-key="sort"><a href="/sort">和歌山ソート</a></li>
+        <li data-key="dijkstra"><a href="/dijkstra">ダイクストラ法</a></li>
+        <li data-key="rpn" class="nav-active"><a aria-current="page" href="/rpn">逆ポーランド記法変換機</a></li>
+        <li data-key="logic-circuit"><a href="/logic-circuit">論理回路</a></li>
+        <li data-key="wakayama-main"><a href="https://wakayama.ninja/">wakayama.ninja</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- /PARTIAL:labsNav -->
+
+  <main id="main">
+    <header class="site-header">
+      <p class="site-label">labs.wakayama.ninja</p>
+      <h1 class="site-title">逆ポーランド記法変換機</h1>
+      <p class="site-tagline">中置記法と逆ポーランド記法（後置記法）を相互に変換します。</p>
+    </header>
+
+    <form id="converter" autocomplete="off">
+      <div class="directions" role="radiogroup" aria-label="変換方向">
+        <label>
+          <input type="radio" name="direction" value="rpn" checked>
+          <span>中置 → 逆ポーランド</span>
+        </label>
+        <label>
+          <input type="radio" name="direction" value="infix">
+          <span>逆ポーランド → 中置</span>
+        </label>
+      </div>
+
+      <label for="expression">数式（中置記法）</label>
+      <div class="hints">
+        <p class="hint" id="hint">整数・小数、英字1文字の変数、<code>+ - * /</code> と丸括弧が使えます。</p>
+        <p class="hint" id="rpnHint" hidden>数値・変数・演算子をスペースで区切ってください。</p>
+      </div>
+      <div class="input-row">
+        <input id="expression" type="text" spellcheck="false"
+          autocapitalize="off" aria-describedby="hint error">
+        <button class="btn-primary" type="submit">変換</button>
+      </div>
+      <p id="error" role="alert"></p>
+
+      <label for="result">逆ポーランド記法</label>
+      <output id="result" for="expression" aria-live="polite"></output>
+    </form>
+  </main>
+
+<!-- PARTIAL:labsFooter -->
+<footer class="global-footer">
+  <div class="footer-inner">
+    <p class="footer-top"><a href="/">labs トップへ</a> / <a href="https://wakayama.ninja/">wakayama.ninjaへ</a></p>
+    <p class="footer-brand">© <span id="footerYear">2026</span> labs.wakayama.ninja</p>
+  </div>
+</footer>
+<!-- /PARTIAL:labsFooter -->
+  <script src="/shared/nav.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

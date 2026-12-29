@@ -44,6 +44,17 @@
     "wip": false
   },
   {
+    "key": "rpn",
+    "title": "逆ポーランド記法変換機",
+    "icon": "RPN",
+    "description": "四則演算の式を中置記法と逆ポーランド記法（後置記法）の間で相互に変換します。",
+    "url": "/rpn",
+    "category": "algorithm",
+    "tags": ["逆ポーランド記法", "中置記法", "後置記法", "RPN", "スタック"],
+    "added": "2026-12-30",
+    "wip": false
+  },
+  {
     "key": "logic-circuit",
     "title": "論理回路",
     "icon": "01",
