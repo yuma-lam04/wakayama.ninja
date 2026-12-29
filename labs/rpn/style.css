@@ -1,0 +1,138 @@
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 42rem;
+  padding-top: clamp(3rem, 9vh, 6rem);
+}
+
+.site-header h1 {
+  font-size: clamp(1.25rem, 6vw, 1.75rem);
+}
+
+.directions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--wa-gray-light);
+  border-radius: 6px;
+  background: var(--wa-white);
+}
+
+/* タブの見た目にしつつ、矢印キーで選べるラジオボタンを使う。 */
+.directions label {
+  position: relative;
+  cursor: pointer;
+}
+
+.directions input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.directions span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 4px;
+  font-size: clamp(0.75rem, 3.8vw, 1rem);
+  color: var(--wa-ink-light);
+}
+
+.directions input:checked + span {
+  background: var(--wa-orange);
+  color: var(--wa-orange-button-text);
+}
+
+.directions input:focus-visible + span {
+  outline: 2px solid var(--wa-ink);
+  outline-offset: 2px;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+}
+
+/* 説明文を同じセルに重ね、折り返しが多い方の高さを両方向で確保する。 */
+.hints {
+  display: grid;
+}
+
+.hint[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.hint {
+  grid-area: 1 / 1;
+  color: var(--wa-ink-light);
+  font-size: var(--wa-text-meta);
+}
+
+#expression,
+output,
+code {
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+#expression {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  color: var(--wa-ink);
+  background: var(--wa-white);
+  border: 1px solid var(--wa-gray);
+  border-radius: 6px;
+  font-size: 1.25rem;
+}
+
+label[for="result"] {
+  margin-top: 2rem;
+}
+
+#error:not(:empty) {
+  margin-top: 0.5rem;
+  color: var(--wa-orange-text);
+  font-size: var(--wa-text-body);
+}
+
+#expression[aria-invalid="true"] {
+  border-color: var(--state-miss);
+}
+
+output {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--wa-white);
+  min-height: 4.25rem;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    margin-bottom: 2rem;
+  }
+
+  .btn-primary {
+    padding-inline: 1.25rem;
+  }
+}
