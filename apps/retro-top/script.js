@@ -13,16 +13,6 @@ const SITE_ICONS = [
 const SITE_DATA_PATHS = ["../sites.json", "/sites.json", "/apps/sites.json"];
 const COUNTER_KEY = "wakayamaRetroTopCounter";
 const COUNTER_BASE_KEY = "wakayamaRetroTopCounterBase";
-const RETRO_ARCHIVE_NEWS = [
-  {
-    date: "2026-06-27",
-    text: "和歌山クイズを公開対象から外し、倉庫へ移動しました。",
-  },
-  {
-    date: "2026-06-27",
-    text: "旧式トップページを現在の公開状態に同期しました。",
-  },
-];
 
 function onReady(callback) {
   if (document.readyState === "loading") {
@@ -112,28 +102,27 @@ function renderSites(sites, category) {
 
 function renderNews(sites) {
   const news = document.getElementById("retroNews");
+  if (!news) return;
 
-  if (!news) {
-    return;
-  }
-
-  const latest = [...sites]
-    .filter((site) => site.added)
-    .sort((a, b) => String(b.added).localeCompare(String(a.added)))
-    .slice(0, 5);
-
-  const siteNews = latest.map((site) => ({
-    date: site.added,
-    text: `${site.title} をリンク集に掲載しました。`,
+  // HTMLの更新履歴は通信失敗時もそのまま読めるようにする。
+  const entries = Array.from(news.children, (item) => ({
+    date: item.querySelector("time").dateTime,
+    item,
   }));
 
-  news.innerHTML = [...RETRO_ARCHIVE_NEWS, ...siteNews]
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, 7)
-    .map((item) => {
-      return `<li>${escapeHtml(formatDate(item.date))} ${escapeHtml(item.text)}</li>`;
-    })
-    .join("");
+  for (const site of sites) {
+    if (site.wip || !site.added) continue;
+
+    const item = document.createElement("li");
+    const time = document.createElement("time");
+    time.dateTime = site.added;
+    time.textContent = formatDate(site.added);
+    item.append(time, ` ${site.title}をリンク集に掲載しました。`);
+    entries.push({ date: site.added, item });
+  }
+
+  entries.sort((a, b) => b.date.localeCompare(a.date));
+  news.replaceChildren(...entries.slice(0, 5).map((entry) => entry.item));
 }
 
 function renderStatus(sites, count) {

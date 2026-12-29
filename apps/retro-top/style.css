@@ -355,17 +355,6 @@ a:hover,
   font-size: 14px;
 }
 
-.retro-guestbook {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.retro-guestbook p {
-  padding: 0.35rem 0.45rem;
-  border: 1px dotted #800080;
-  background: #fff;
-}
-
 .retro-banners {
   display: flex;
   flex-wrap: wrap;
