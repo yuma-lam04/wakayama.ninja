@@ -1,44 +1,179 @@
 main {
-  padding-top: 5rem;
+  max-width: 64rem;
+  padding-top: 4rem;
 }
 
 .site-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .vr-preview {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border: 1px solid var(--wa-gray-light);
+  height: clamp(390px, 64svh, 680px);
   border-radius: 8px;
-  background: var(--wa-white);
+  background: #132820;
+  color: white;
 }
 
-.vr-preview a-scene {
+.vr-preview a-scene,
+#viewControl,
+.loading {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: 400px;
+  height: 100%;
+}
+
+#viewControl {
+  touch-action: none;
+  cursor: grab;
+}
+
+#viewControl:active {
+  cursor: grabbing;
+}
+
+#viewControl:focus-visible {
+  outline: 3px solid var(--wa-orange);
+  outline-offset: -4px;
+}
+
+#viewpoints,
+.tools {
+  position: absolute;
+  display: flex;
+  border-radius: 6px;
+  background: rgb(12 21 17 / 73%);
+}
+
+#viewpoints {
+  left: 1rem;
+  top: 1rem;
+  padding: 3px;
+}
+
+.tools {
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.vr-preview button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+#viewpoints button {
+  padding: 0.42rem 1.15rem;
+  min-height: 2.5rem;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.vr-preview button:focus-visible {
+  outline: 3px solid var(--wa-orange-light);
+}
+
+.vr-preview button:hover {
+  background: rgb(255 255 255 / 13%);
+}
+
+#viewpoints button[aria-pressed="true"] {
+  background: var(--wa-white);
+  color: var(--wa-ink);
+}
+
+.tools button {
+  width: 44px;
+  height: 44px;
+}
+
+.tools svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tools button:not(.active) .on,
+.tools button.active .off {
+  display: none;
+}
+
+.loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 1rem;
+  background: rgb(12 22 17 / 65%);
+  font-size: 0.95rem;
 }
 
 .vr-actions {
   display: grid;
   justify-items: center;
-  gap: 0.85rem;
-  margin-top: 1.25rem;
-  margin-bottom: 2.5rem;
-}
-
-.vr-message {
+  gap: 1rem;
+  margin: 0.8rem 0 1.5rem;
   color: var(--wa-ink-light);
   font-size: 0.9rem;
-  text-align: center;
+}
+
+.vr-preview:fullscreen,
+.vr-preview.expanded {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.vr-preview.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+}
+
+body.view-expanded {
+  overflow: hidden;
 }
 
 @media (max-width: 560px) {
   main {
-    padding-top: 4.5rem;
+    padding: 4rem 0.75rem 1rem;
   }
 
-  .vr-preview a-scene {
-    height: 300px;
+  .site-header {
+    margin-bottom: 1rem;
+  }
+
+  .subtitle {
+    font-size: 0.88rem;
+  }
+
+  .vr-preview {
+    height: clamp(340px, 62svh, 600px);
+  }
+
+  #viewpoints {
+    left: 0.65rem;
+    top: 0.65rem;
+  }
+
+  #viewpoints button {
+    padding-inline: 0.9rem;
+  }
+
+  .tools {
+    right: 0.65rem;
+    bottom: 0.65rem;
   }
 }
