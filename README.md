@@ -5,7 +5,7 @@
 静的なサブサイトを、`wakayama.ninja` と `labs.wakayama.ninja` の2面で公開しています。
 本体だけは `studybot` 連携用の小さなWorker APIとDurable Objectを併設しています。
 
-- `apps/sites.json`: 本体トップに載る公開サイト（現在9件）
+- `apps/sites.json`: 本体トップに載る公開サイト（現在8件）
 - `labs/sites.json`: labsトップに載る教材（現在6件）
 - `archive/quiz/`: 公開対象外の旧FastAPIクイズ
 - `archive/labs/`: 公開対象外へ退避したlabs教材
@@ -20,7 +20,6 @@
 | [/panda](https://wakayama.ninja/panda) | パンダチェッカー | アドベンチャーワールドのパンダ数表示 |
 | [/fortune](https://wakayama.ninja/fortune) | 今日の和歌山おみくじ | 日替わりの和歌山おみくじ |
 | [/kenmindo](https://wakayama.ninja/kenmindo) | 和歌山県民度診断 | 10問で和歌山県民度を判定 |
-| [/flashcards](https://wakayama.ninja/flashcards) | 資格単語帳 | ブラウザ内で使う資格勉強用単語帳 |
 | [/mikan-calc](https://wakayama.ninja/mikan-calc) | みかん電卓 | 計算するとみかんが降ってくる電卓 |
 | [/citrus-tree](https://wakayama.ninja/citrus-tree) | 柑橘交配ツリー | 柑橘品種の交配関係グラフ |
 | [/roulette](https://wakayama.ninja/roulette) | みかんルーレット | みかん断面が回る汎用ルーレット |
