@@ -226,7 +226,6 @@ function cacheDom() {
   ui.algorithmWorst = document.getElementById("algorithmWorst");
   ui.modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
   ui.orderInputs = Array.from(document.querySelectorAll('input[name="order"]'));
-  ui.sizeField = document.getElementById("sizeField");
   ui.sizeSlider = document.getElementById("sizeSlider");
   ui.sizeValue = document.getElementById("sizeValue");
   ui.speedSlider = document.getElementById("speedSlider");
@@ -290,7 +289,6 @@ function bindEvents() {
   ui.sizeSlider.addEventListener("input", () => {
     state.count = Number(ui.sizeSlider.value);
     state.mikanCount = state.count;
-    ui.sizeValue.textContent = String(state.count);
     stopAndKeepCurrent();
     setDataset(buildDataset());
     syncControls();
@@ -326,13 +324,14 @@ function syncControls() {
   ui.orderInputs.forEach((input) => {
     input.checked = input.value === state.order;
   });
-  ui.sizeSlider.value = String(state.mikanCount);
-  ui.sizeValue.textContent = String(state.mode === "mountain" ? MOUNTAIN_ITEMS.length : state.mikanCount);
+  // 山では実際の件数を表示し、みかんに戻したときの設定は保持する。
+  ui.sizeSlider.disabled = state.mode === "mountain";
+  ui.sizeSlider.value = String(state.count);
+  ui.sizeValue.textContent = ui.sizeSlider.disabled ? `${state.count}（固定）` : String(state.count);
   ui.speedSlider.value = String(state.speed);
   ui.speedValue.textContent = String(state.speed);
   updateSliderFill(ui.sizeSlider);
   updateSliderFill(ui.speedSlider);
-  ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
   ui.chartNote.textContent = getChartNote();
   updateVisualizationVisibility();
   updateAlgorithmInfo();
