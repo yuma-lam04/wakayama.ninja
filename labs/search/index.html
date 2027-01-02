@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/shared/shared.css">
-  <link rel="stylesheet" href="style.css?v=20260527-queue-visual">
+  <link rel="stylesheet" href="style.css?v=20270103-search-controls">
 </head>
 <body>
 <!-- PARTIAL:labsNav active=search -->
@@ -75,6 +75,13 @@
     </header>
 
     <section class="search-shell" id="searchShell" aria-label="探索ビジュアライザ">
+      <div class="playback-bar" id="playbackBar" role="group" aria-label="再生操作">
+        <button class="btn-primary" id="playbackToggle" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5L14 8 3 14.5z"/></svg>
+          <span>再生</span>
+        </button>
+      </div>
+
       <section class="maze-panel" id="mazePanel" aria-label="迷路">
         <div class="panel-heading">
           <div>
@@ -86,6 +93,7 @@
             <span><i class="legend-goal"></i>目標</span>
             <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>探索済み</span>
+            <span class="current-key"><i class="legend-current"></i>現在</span>
             <span><i class="legend-path"></i>経路</span>
           </div>
         </div>
@@ -123,6 +131,7 @@
             <span><i class="legend-goal"></i>目標</span>
             <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>探索済み</span>
+            <span class="current-key"><i class="legend-current"></i>現在</span>
             <span><i class="legend-path"></i>経路</span>
           </div>
         </div>
@@ -143,6 +152,7 @@
             <span><i class="legend-goal"></i>目標</span>
             <span><i class="legend-frontier"></i>待機中</span>
             <span><i class="legend-visited"></i>確認済み</span>
+            <span class="current-key"><i class="legend-current"></i>現在</span>
             <span><i class="legend-path"></i>発見経路</span>
           </div>
         </div>
@@ -170,7 +180,16 @@
       -->
 
       <aside class="side-panel" aria-label="探索状態">
-        <section class="control-panel">
+        <div class="search-summary">
+          <strong id="searchPhase"></strong>
+          <span id="searchMessage"></span>
+        </div>
+        <div class="panel-tabs" role="tablist" aria-label="探索情報">
+          <button type="button" id="settingsTab" role="tab" aria-selected="true" aria-controls="settingsPanel">設定</button>
+          <button type="button" id="detailsTab" role="tab" aria-selected="false" aria-controls="detailsPanel" tabindex="-1">詳細</button>
+        </div>
+
+        <section class="control-panel" id="settingsPanel">
           <h2 class="section-title">操作</h2>
           <label class="select-field subject-field">
             <span>題材</span>
@@ -207,6 +226,7 @@
             <span>拡大表示</span>
           </label>
 
+          <span class="algorithm-label">アルゴリズム</span>
           <div class="algorithm-tabs" id="algorithmTabs" role="radiogroup" aria-label="探索アルゴリズム">
             <label>
               <input type="radio" name="algorithm" value="bfs" checked>
@@ -249,22 +269,31 @@
             </label>
           </div>
 
-          <div class="step-controls">
+          <div class="step-controls" id="stepControls">
             <button class="btn-ghost" id="resetButton" type="button">リセット</button>
             <button class="btn-ghost" id="newMazeButton" type="button">迷路生成</button>
-            <button class="btn-secondary" id="backButton" type="button">一つ戻る</button>
-            <button class="btn-secondary" id="stepButton" type="button">一つ進む</button>
+            <button class="btn-secondary" id="backButton" type="button">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12h1.8V2zm10 0L5 8l8 6z"/></svg>
+              一つ戻る
+            </button>
+            <button class="btn-secondary" id="stepButton" type="button">
+              一つ進む
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2v12h-1.8V2zM3 2l8 6-8 6z"/></svg>
+            </button>
             <button class="btn-secondary" id="pauseButton" type="button">一時停止</button>
             <button class="btn-primary" id="playButton" type="button">再生</button>
           </div>
 
-          <label class="range-field">
+          <label class="range-field" id="speedField">
             <span>速度 <strong id="speedValue">45</strong></span>
             <input id="speedSlider" type="range" min="1" max="100" value="45">
           </label>
         </section>
 
-        <section class="structure-panel">
+        <div id="detailsPanel"></div>
+        <div class="board-actions" id="boardActions"></div>
+
+        <section class="structure-panel" id="structurePanel">
           <div class="panel-heading compact">
             <div>
               <h2 id="structureTitle" class="section-title">Queue</h2>
@@ -274,7 +303,7 @@
           <ol class="structure-list" id="structureList" aria-label="探索候補リスト"></ol>
         </section>
 
-        <section class="status-panel">
+        <section class="status-panel" id="statusPanel">
           <h2 class="section-title">状態</h2>
           <dl class="stat-grid">
             <div>
@@ -321,6 +350,6 @@
 </footer>
 <!-- /PARTIAL:labsFooter -->
   <script src="/shared/nav.js" defer></script>
-  <script src="script.js?v=20260527-queue-visual" defer></script>
+  <script src="script.js?v=20270103-search-controls" defer></script>
 </body>
 </html>

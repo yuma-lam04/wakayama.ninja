@@ -34,22 +34,6 @@ main {
   align-items: start;
 }
 
-.search-shell.is-tree-expanded {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.search-shell.is-tree-expanded .tree-panel {
-  min-height: min(72vh, 46rem);
-}
-
-.search-shell.is-tree-expanded .tree-board {
-  min-height: min(72vh, 46rem);
-}
-
-.search-shell.is-tree-expanded .side-panel {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .maze-panel,
 .sudoku-panel,
 .knight-panel,
@@ -675,6 +659,418 @@ main {
   --info-modal-max-height: min(88vh, 46rem);
 }
 
+.playback-bar,
+.step-controls svg,
+.search-summary,
+.panel-tabs,
+#detailsPanel,
+.board-actions,
+.algorithm-label,
+.maze-legend .current-key {
+  display: none;
+}
+
+@media (width > 960px) {
+  main {
+    padding-top: 0;
+  }
+
+  .site-header {
+    display: grid;
+    align-content: center;
+    gap: 0.2rem;
+    height: 5.5rem;
+    padding: 0;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .site-header :is(.site-label, h1) {
+    margin: 0;
+  }
+
+  .site-header h1 {
+    font-size: 1.55rem;
+  }
+
+  .site-tagline,
+  .search-shell > section .panel-heading p,
+  .control-panel h2,
+  .step-controls,
+  .status-panel :is(h2, .status-text) {
+    display: none;
+  }
+
+  /* 盤面と右欄の高さを揃え、探索候補の増減で操作位置を動かさない。 */
+  .search-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 30%;
+    align-items: stretch;
+    gap: 0.8rem;
+    height: clamp(34rem, 100dvh - 6.5rem, 46rem);
+    line-height: 1.5;
+  }
+
+  .playback-bar,
+  .side-panel {
+    display: grid;
+    background: var(--wa-white);
+    border: 1px solid var(--wa-gray-light);
+    border-radius: 8px;
+    padding: 0.9rem;
+  }
+
+  .playback-bar {
+    grid-template-columns: minmax(0, 1.9fr) 1fr 1.1fr 1fr;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .playback-bar button,
+  .board-actions button {
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.45rem;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+
+  .playback-bar button:disabled {
+    cursor: default;
+    opacity: 0.55;
+    background: var(--wa-white);
+  }
+
+  .playback-bar svg {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+  }
+
+  .range-field {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    margin: 0 0.45rem 0 0;
+  }
+
+  .range-field strong {
+    display: inline-block;
+    width: 2.2em;
+    margin-left: 0.2em;
+  }
+
+  #speedSlider {
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    background: linear-gradient(to right,
+      var(--wa-orange) var(--slider-fill, 44.44%), var(--wa-gray-light) var(--slider-fill, 44.44%)
+    ) center / 100% 5px no-repeat;
+    cursor: pointer;
+  }
+
+  #speedSlider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--wa-orange);
+  }
+
+  #speedSlider::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--wa-orange);
+  }
+
+  /* 見出しを除く領域に、各盤面を縦横比を保って収める。 */
+  .search-shell > section {
+    container-type: size;
+    display: grid;
+    grid-template: 2.5rem minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 0.9rem;
+  }
+
+  .search-shell > section .panel-heading {
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .panel-heading h2 {
+    margin: 0;
+  }
+
+  .maze-legend {
+    gap: 0.35rem 0.6rem;
+  }
+
+  .maze-legend .current-key {
+    display: inline-flex;
+  }
+
+  .maze-grid,
+  .knight-board,
+  .sudoku-board {
+    place-self: center;
+    width: min(100%, 100cqh - 2.5rem);
+    max-width: none;
+  }
+
+  .maze-grid {
+    width: min(100%, (100cqh - 2.5rem) * 17 / 13);
+    grid-template-rows: repeat(13, minmax(0, 1fr));
+  }
+
+  .maze-cell,
+  .knight-cell {
+    aspect-ratio: auto;
+    font-size: 1rem;
+  }
+
+  .knight-board {
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+  }
+
+  .maze-panel .legend-current,
+  .maze-cell.is-current {
+    outline: 2px solid var(--wa-orange);
+    outline-offset: -2px;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .maze-panel .legend-current {
+    background: var(--wa-white);
+  }
+
+  .maze-cell.is-current:not(.is-start) {
+    background: var(--wa-orange-pale);
+  }
+
+  .maze-cell.is-current:empty::after {
+    content: "";
+    width: 32%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--wa-orange);
+  }
+
+  .tree-panel {
+    overflow: auto;
+  }
+
+  .tree-panel .panel-heading {
+    position: sticky;
+    left: 0.9rem;
+  }
+
+  .tree-board {
+    container-type: size;
+    min-height: 0;
+  }
+
+  .tree-node {
+    width: min(4.6rem, 11cqw, 14cqh, 80cqw / var(--leaf-gaps));
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0.18rem;
+    font-size: min(0.7rem, 1.75cqw, 2.45cqh, 17cqw / var(--leaf-gaps));
+    word-break: normal;
+  }
+
+  .search-shell:not(.is-tree-expanded) .tree-board.is-dense .tree-node {
+    min-height: 3.4rem;
+    aspect-ratio: auto;
+    border-radius: 0.45rem;
+    font-size: clamp(0.56rem, 1.5cqw, 0.67rem);
+    line-height: 1.05;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .side-panel {
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .search-summary {
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    min-height: 4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 5px;
+    background: var(--wa-bg);
+    color: var(--wa-ink-light);
+    font-size: 0.86rem;
+  }
+
+  .search-summary strong,
+  .panel-tabs button[aria-selected="true"] {
+    color: var(--wa-orange-text);
+  }
+
+  .panel-tabs,
+  .board-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-tabs {
+    border-bottom: 1px solid var(--wa-gray-light);
+  }
+
+  .panel-tabs button {
+    min-height: 2.75rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--wa-ink-light);
+    cursor: pointer;
+  }
+
+  .panel-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--wa-orange);
+  }
+
+  .board-actions {
+    gap: 0.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--wa-gray-light);
+  }
+
+  .side-panel section {
+    padding: 0;
+    border: 0;
+  }
+
+  .control-panel {
+    overflow: auto;
+  }
+
+  .select-field select {
+    appearance: auto;
+    font-size: 0.93rem;
+  }
+
+  .algorithm-label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--wa-ink-light);
+    margin-bottom: 0.35rem;
+  }
+
+  .algorithm-tabs,
+  .algorithm-tabs span {
+    border-radius: 999px;
+  }
+
+  .algorithm-tabs span {
+    min-height: 2rem;
+    font-size: 0.94rem;
+  }
+
+  .algorithm-tabs input:focus-visible + span {
+    outline: 2px solid var(--wa-ink);
+  }
+
+  .control-panel:has(#algorithmTabs.hidden) .algorithm-label,
+  .control-panel:has([value="bfs"]:checked) label:has(#dfsOrderSelect),
+  .control-panel:has([value="dfs"]:checked) label:has(#bfsOrderSelect) {
+    display: none;
+  }
+
+  #detailsPanel,
+  .structure-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  #detailsPanel {
+    gap: 1rem;
+  }
+
+  .stat-grid div:nth-child(-n+2) {
+    border: none;
+    padding: 0;
+  }
+
+  .stat-grid dt {
+    font-size: 0.8rem;
+  }
+
+  .structure-list {
+    display: grid;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .structure-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.42rem 0.7rem;
+    border: none;
+    color: var(--wa-ink);
+    background: var(--wa-bg);
+    font-weight: 400;
+  }
+
+  .structure-list li.is-next {
+    color: var(--wa-orange-text);
+    background: var(--wa-orange-pale);
+    font-weight: 700;
+  }
+
+  .structure-panel .panel-heading > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  /* 拡大時も再生操作と設定を残し、広い木は盤面内で横に移動できるようにする。 */
+  main:has(.is-tree-expanded) {
+    max-width: none;
+  }
+
+  .search-shell.is-tree-expanded {
+    grid-template-columns: minmax(0, 1fr) min(30%, 21rem);
+    height: max(34rem, 100dvh - 6.5rem);
+  }
+
+  .is-tree-expanded .tree-board {
+    min-width: max(66rem, var(--leaf-gaps) * 4.6rem);
+  }
+}
+
+@media (width > 960px) and (height < 730px) {
+  .control-panel:has(#treeSizeField:not(.hidden)) .subject-field {
+    margin-bottom: 0.45rem;
+  }
+
+  .control-panel:has(#treeSizeField:not(.hidden)) .select-field {
+    gap: 0.15rem;
+  }
+
+  .control-panel:has(#treeSizeField:not(.hidden)) select {
+    min-height: 2.1rem;
+    padding-block: 0.25rem;
+  }
+
+  .control-panel:has(#treeSizeField:not(.hidden)) .algorithm-tabs {
+    margin-bottom: 0;
+  }
+}
+
 @media (max-width: 960px) {
   .search-shell {
     grid-template-columns: 1fr;
@@ -682,6 +1078,10 @@ main {
 
   .side-panel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .search-shell.is-tree-expanded :is(.tree-panel, .tree-board) {
+    min-height: min(72vh, 46rem);
   }
 
   .search-shell.is-tree-expanded .side-panel {

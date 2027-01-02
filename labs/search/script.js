@@ -269,6 +269,14 @@ const state = {
 };
 
 const els = {};
+const desktopLayout = window.matchMedia("(width > 960px)");
+const PLAY_ICON = "M3 1.5L14 8 3 14.5z";
+const PLAYBACK_PHASES = {
+  ready: { label: "再生", title: "待機中", icon: PLAY_ICON },
+  running: { label: "一時停止", title: "探索中", icon: "M3 2h3.5v12H3zM9.5 2H13v12H9.5z" },
+  paused: { label: "再開", title: "一時停止中", icon: PLAY_ICON },
+  finished: { label: "もう一度", title: "完了", icon: "M3 1v5h5L6.3 4.3A4.6 4.6 0 1 1 3.9 9H1.5A7 7 0 1 0 4.6 2.6z" },
+};
 
 const keyOf = (cell) => `${cell.row},${cell.col}`;
 
@@ -665,6 +673,10 @@ function populateTreeTargets() {
 
 function buildTreeBoard() {
   els.treeBoard.innerHTML = "";
+  // 葉が多い木でも隣り合うノードの間隔を取る。
+  const leaves = state.tree.nodes.filter((node) => !node.children.length).length;
+  els.treeBoard.style.setProperty("--leaf-gaps", Math.max(1, leaves - 1));
+  els.treeBoard.classList.toggle("is-dense", leaves > 11);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.classList.add("tree-edges");
   svg.setAttribute("viewBox", "0 0 100 100");
@@ -1601,6 +1613,12 @@ function pause() {
   }
 }
 
+// 自動再生をボタンで止めた場合は、次の描画を待たず操作可能な状態に戻す。
+function pausePlayback() {
+  pause();
+  renderPlayback();
+}
+
 function setAlgorithm(value) {
   state.algorithm = value;
   resetSearch(false);
@@ -1629,33 +1647,52 @@ function setStatus(message) {
   els.statusText.textContent = message;
 }
 
+// 題材が変わっても、再生ボタンと右上の表示は同じ状態から更新する。
+function renderPlayback() {
+  const started = state.history.length > 0;
+  els.playButton.disabled = state.running;
+  els.pauseButton.disabled = !state.running;
+  els.backButton.disabled = !started || (state.running && !desktopLayout.matches);
+  els.stepButton.disabled = desktopLayout.matches && state.finished;
+
+  if (!desktopLayout.matches) {
+    return;
+  }
+
+  const phase = state.finished ? "finished" : state.running ? "running" : started ? "paused" : "ready";
+  const { label, title, icon } = PLAYBACK_PHASES[phase];
+  els.playbackToggle.querySelector("span").textContent = label;
+  els.playbackToggle.querySelector("path").setAttribute("d", icon);
+  els.searchPhase.textContent = title;
+
+  if (phase === "ready") {
+    els.searchMessage.textContent = state.subject === "sudoku" ? "空きマスを順に調べます"
+      : state.subject === "tree" ? "根から探索します" : "開始位置から探索します";
+  } else if (state.finished || state.subject === "sudoku") {
+    els.searchMessage.textContent = els.statusText.textContent;
+  } else {
+    els.searchMessage.textContent = els.currentCell.textContent + " を確認";
+  }
+}
+
 function render() {
   renderSubject();
-
   if (state.subject === "sudoku") {
     renderSudoku();
-    renderStructure();
-    return;
-  }
-
-  if (state.subject === "knight") {
+  } else if (state.subject === "knight") {
     renderKnight();
-    renderStructure();
-    return;
-  }
-
-  if (state.subject === "tree") {
+  } else if (state.subject === "tree") {
     renderTree();
-    renderStructure();
-    return;
-  }
-
-  if (state.subject === "island") {
+  } else if (state.subject === "island") {
     renderIsland();
-    renderStructure();
-    return;
+  } else {
+    renderMaze();
   }
+  renderPlayback();
+  renderStructure();
+}
 
+function renderMaze() {
   const frontierKeys = new Set(state.frontier.map(keyOf));
   const pathKeys = new Set(state.solvedPath.map(keyOf));
 
@@ -1708,10 +1745,6 @@ function render() {
   els.visitedCount.textContent = state.visited.size;
   els.frontierCount.textContent = state.frontier.length;
   els.pathLength.textContent = state.solvedPath.length ? String(state.solvedPath.length - 1) : "未確定";
-  els.playButton.disabled = state.running;
-  els.pauseButton.disabled = !state.running;
-  els.backButton.disabled = state.running || state.history.length === 0;
-  renderStructure();
 }
 
 function renderSubject() {
@@ -1752,9 +1785,6 @@ function renderSudoku() {
   els.pathLength.textContent = sudoku.backtracks;
   els.structureTitle.textContent = SUBJECTS.sudoku.title;
   els.structureNote.textContent = SUBJECTS.sudoku.note;
-  els.playButton.disabled = state.running;
-  els.pauseButton.disabled = !state.running;
-  els.backButton.disabled = state.running || state.history.length === 0;
 
   els.sudokuBoard.querySelectorAll(".sudoku-cell").forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1798,9 +1828,6 @@ function renderKnight() {
   els.visitedCount.textContent = knight.visited.size;
   els.frontierCount.textContent = knight.frontier.length;
   els.pathLength.textContent = knight.solvedPath.length ? String(knight.solvedPath.length - 1) : "未確定";
-  els.playButton.disabled = state.running;
-  els.pauseButton.disabled = !state.running;
-  els.backButton.disabled = state.running || state.history.length === 0;
 
   knight.cells.forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1857,9 +1884,6 @@ function renderTree() {
   els.visitedCount.textContent = tree.visited.size;
   els.frontierCount.textContent = tree.frontier.length;
   els.pathLength.textContent = target ? `${target.depth + 1}層` : "-";
-  els.playButton.disabled = state.running;
-  els.pauseButton.disabled = !state.running;
-  els.backButton.disabled = state.running || state.history.length === 0;
 
   els.treeBoard.querySelectorAll(".tree-node").forEach((nodeEl) => {
     const id = nodeEl.dataset.id;
@@ -1884,6 +1908,16 @@ function renderTree() {
     }
     nodeEl.className = classNames.join(" ");
   });
+
+  // 拡大した木が横に収まりきらない場合だけ、注目ノードを表示範囲に戻す。
+  if (desktopLayout.matches && state.treeExpanded) {
+    const panel = els.treePanel;
+    const node = current || tree.nodeMap.get(tree.rootId);
+    const x = els.treeBoard.clientWidth * node.x / 100;
+    if (x < panel.scrollLeft + 48 || x > panel.scrollLeft + panel.clientWidth - 80) {
+      panel.scrollLeft = x - panel.clientWidth / 2;
+    }
+  }
 
   els.treeBoard.querySelectorAll(".tree-edge").forEach((edge) => {
     const classNames = ["tree-edge"];
@@ -1911,9 +1945,6 @@ function renderIsland() {
   els.visitedCount.textContent = island.visited.size;
   els.frontierCount.textContent = island.frontier.length;
   els.pathLength.textContent = island.islandCount;
-  els.playButton.disabled = state.running;
-  els.pauseButton.disabled = !state.running;
-  els.backButton.disabled = state.running || state.history.length === 0;
 
   island.cells.forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -1952,7 +1983,13 @@ function renderIsland() {
 
 function appendStructureItem(label, index = 0) {
   const item = document.createElement("li");
-  item.textContent = index === 0 ? `次: ${label}` : label;
+  if (desktopLayout.matches) {
+    const position = document.createElement("span");
+    position.textContent = index === 0 ? "次" : (index + 1) + "番目";
+    item.append(position, label);
+  } else {
+    item.textContent = index === 0 ? "次: " + label : label;
+  }
   if (index === 0) {
     item.classList.add("is-next");
   }
@@ -1973,6 +2010,10 @@ function renderStructure() {
       els.structureList.appendChild(item);
     });
     return;
+  }
+
+  if (desktopLayout.matches) {
+    els.structureNote.textContent = state.algorithm === "bfs" ? "先入れ先出し" : "後入れ先出し";
   }
 
   if (state.subject === "knight") {
@@ -2041,6 +2082,19 @@ function renderStructure() {
 
 function cacheElements() {
   [
+    "playbackBar",
+    "playbackToggle",
+    "speedField",
+    "stepControls",
+    "boardActions",
+    "searchPhase",
+    "searchMessage",
+    "settingsTab",
+    "detailsTab",
+    "settingsPanel",
+    "detailsPanel",
+    "statusPanel",
+    "structurePanel",
     "mazeGrid",
     "searchShell",
     "mazePanel",
@@ -2096,7 +2150,69 @@ function cacheElements() {
   });
 }
 
+// タブの切り替えでは探索や履歴に触れず、表示するパネルだけを変更する。
+function selectPanel(selectedTab) {
+  for (const tab of [els.settingsTab, els.detailsTab]) {
+    const selected = tab === selectedTab;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).classList.toggle("hidden", !selected);
+  }
+}
+
+// 同じ操作部品を移動し、ウィンドウ幅を変えても値とイベントを引き継ぐ。
+function syncLayout() {
+  const desktop = desktopLayout.matches;
+  if (desktop) {
+    // 右欄には実際に使われる探索順を表示する。
+    els.bfsOrderSelect.value = state.orders.bfs;
+    els.dfsOrderSelect.value = state.orders.dfs;
+    els.playbackBar.prepend(els.speedField, els.backButton);
+    els.playbackBar.append(els.stepButton);
+    els.boardActions.append(els.resetButton, els.newMazeButton);
+    els.detailsPanel.append(els.statusPanel, els.structurePanel);
+    selectPanel(els.detailsTab.getAttribute("aria-selected") === "true" ? els.detailsTab : els.settingsTab);
+  } else {
+    els.stepControls.prepend(els.resetButton, els.newMazeButton, els.backButton, els.stepButton);
+    els.settingsPanel.append(els.speedField);
+    els.boardActions.after(els.structurePanel, els.statusPanel);
+    els.settingsPanel.classList.remove("hidden");
+  }
+  for (const panel of [els.settingsPanel, els.detailsPanel]) {
+    if (desktop) {
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", panel === els.settingsPanel ? "settingsTab" : "detailsTab");
+    } else {
+      panel.removeAttribute("role");
+      panel.removeAttribute("aria-labelledby");
+    }
+  }
+}
+
 function bindEvents() {
+  desktopLayout.addEventListener("change", () => {
+    syncLayout();
+    render();
+  });
+  for (const tab of [els.settingsTab, els.detailsTab]) {
+    tab.addEventListener("click", () => selectPanel(tab));
+    tab.addEventListener("keydown", (event) => {
+      const other = tab === els.settingsTab ? els.detailsTab : els.settingsTab;
+      const next = { ArrowLeft: other, ArrowRight: other, Home: els.settingsTab, End: els.detailsTab }[event.key];
+      if (next) {
+        event.preventDefault();
+        selectPanel(next);
+        next.focus();
+      }
+    });
+  }
+  els.playbackToggle.addEventListener("click", () => {
+    if (state.running) {
+      pausePlayback();
+    } else {
+      play();
+    }
+  });
   els.subjectSelect.addEventListener("change", (event) => setSubject(event.target.value));
   els.sudokuSizeSelect.addEventListener("change", (event) => {
     state.sudokuSize = Number(event.target.value);
@@ -2138,7 +2254,7 @@ function bindEvents() {
     button.addEventListener("click", () => showInfoModal(button.dataset.info, button));
   });
   els.playButton.addEventListener("click", play);
-  els.pauseButton.addEventListener("click", pause);
+  els.pauseButton.addEventListener("click", pausePlayback);
   els.backButton.addEventListener("click", stepBackward);
   els.stepButton.addEventListener("click", () => {
     pause();
@@ -2149,6 +2265,7 @@ function bindEvents() {
   els.speedSlider.addEventListener("input", (event) => {
     state.speed = Number(event.target.value);
     els.speedValue.textContent = state.speed;
+    els.speedSlider.style.setProperty("--slider-fill", ((state.speed - 1) / 99) * 100 + "%");
   });
 }
 
@@ -2169,6 +2286,7 @@ function showInfoModal(type, trigger) {
 function initPage() {
   cacheElements();
   bindEvents();
+  syncLayout();
   buildMaze();
   buildSudokuBoard();
   state.knight = createKnightState(0);
