@@ -31,6 +31,13 @@ const SORT_STATUS = {
   done: "完了"
 };
 
+const PLAYBACK_LABELS = {
+  idle: "再生",
+  running: "一時停止",
+  paused: "再開",
+  done: "もう一度"
+};
+
 const ALGORITHM_INFO = {
   bubble: {
     title: "バブルソート",
@@ -121,6 +128,7 @@ const state = {
   speed: 40,
   items: [],
   baselineItems: [],
+  playbackItems: [],
   generator: null,
   running: false,
   paused: false,
@@ -223,6 +231,8 @@ function cacheDom() {
   ui.sizeValue = document.getElementById("sizeValue");
   ui.speedSlider = document.getElementById("speedSlider");
   ui.speedValue = document.getElementById("speedValue");
+  ui.playbackButton = document.getElementById("playbackButton");
+  ui.playbackLabel = document.getElementById("playbackLabel");
   ui.startButton = document.getElementById("startButton");
   ui.pauseButton = document.getElementById("pauseButton");
   ui.shuffleButton = document.getElementById("shuffleButton");
@@ -289,6 +299,7 @@ function bindEvents() {
   ui.speedSlider.addEventListener("input", () => {
     state.speed = Number(ui.speedSlider.value);
     ui.speedValue.textContent = String(state.speed);
+    updateSliderFill(ui.speedSlider);
   });
 
   window.addEventListener("resize", () => {
@@ -297,10 +308,17 @@ function bindEvents() {
     }
   });
 
+  ui.playbackButton.addEventListener("click", handlePlayback);
   ui.startButton.addEventListener("click", handleStart);
   ui.pauseButton.addEventListener("click", pauseSort);
   ui.shuffleButton.addEventListener("click", handleShuffle);
   ui.resetButton.addEventListener("click", handleReset);
+}
+
+// PC版のスライダーで、最小値からつまみまでをオレンジにする。
+function updateSliderFill(slider) {
+  const ratio = (slider.valueAsNumber - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+  slider.style.setProperty("--slider-fill", ratio * 100 + "%");
 }
 
 function syncControls() {
@@ -312,6 +330,8 @@ function syncControls() {
   ui.sizeValue.textContent = String(state.mode === "mountain" ? MOUNTAIN_ITEMS.length : state.mikanCount);
   ui.speedSlider.value = String(state.speed);
   ui.speedValue.textContent = String(state.speed);
+  updateSliderFill(ui.sizeSlider);
+  updateSliderFill(ui.speedSlider);
   ui.sizeField.classList.toggle("hidden", state.mode === "mountain");
   ui.chartNote.textContent = getChartNote();
   updateVisualizationVisibility();
@@ -360,6 +380,13 @@ function getChartNote() {
 }
 
 function updateButtons() {
+  // 描画のたびに読み上げが発生しないよう、状態が変わった時だけ更新する。
+  if (ui.playbackButton.dataset.status !== state.status) {
+    ui.playbackButton.dataset.status = state.status;
+    ui.playbackButton.classList.toggle("btn-primary", !state.running);
+    ui.playbackButton.classList.toggle("btn-secondary", state.running);
+    ui.playbackLabel.textContent = PLAYBACK_LABELS[state.status];
+  }
   ui.startButton.textContent = state.paused ? "再開" : "再生";
   ui.pauseButton.disabled = !state.running;
 }
@@ -389,6 +416,19 @@ function updateVisualizationVisibility() {
   ui.chartTitle.textContent = distributionMode ? "配列と作業領域" : "並べ替えのようす";
 }
 
+function handlePlayback() {
+  if (state.running) {
+    pauseSort();
+    return;
+  }
+
+  // 「元の並びに戻す」と区別し、直前の再生を始めたときの並びを使う。
+  if (state.status === "done") {
+    state.items = cloneItems(state.playbackItems);
+  }
+  handleStart();
+}
+
 function handleStart() {
   if (state.running) {
     return;
@@ -404,6 +444,7 @@ function handleStart() {
     return;
   }
 
+  state.playbackItems = cloneItems(state.items);
   state.generator = window.SortAlgorithms.createGenerator(
     state.algorithm,
     state.items,
@@ -421,9 +462,7 @@ function handleStart() {
   state.heapSize = state.algorithm === "heap" ? state.items.length : 0;
   state.showAllLabels = false;
   state.distribution = null;
-  updateButtons();
-  updateCounters();
-  renderChart({ animate: false });
+  renderAll({ animate: false });
   scheduleNextTick(0);
 }
 
